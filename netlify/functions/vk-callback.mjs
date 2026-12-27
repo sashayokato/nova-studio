@@ -50,8 +50,13 @@ async function handleMessage(m) {
   if (["помощь", "команды", "help"].includes(cmd)) return send(peerId, "✦ КОМАНДЫ NOVA\n\nстата — статистика\nпрофиль — твой профиль\nбаланс — NOVA Coins\nтоп — рейтинг\nигры — мини-игры\nменю — кнопочная панель\n\nАдмин-команды: варн ID причина, снятьварн ID. Доступны владельцу.");
   if (["стата", "стат", "статистика"].includes(cmd)) {
     const all = await store.list({ prefix: "nova/users/" });
-    const users = all.blobs || [];
-    return send(peerId, `📊 СТАТИСТИКА NOVA\n\n👥 Известных участников: ${users.length}\n💬 Сообщений учтено: ${users.reduce((n,x)=>n+(x.metadata?.messages || 0),0)}\n\nСтатистика собирается с момента подключения бота.`, mainKeyboard());
+    const users = [];
+    for (const item of (all.blobs || []).slice(0, 500)) {
+      const u = await store.get(item.key, { type: "json" });
+      if (u) users.push(u);
+    }
+    const totalMessages = users.reduce((n, u) => n + (u.messages || 0), 0);
+    return send(peerId, `📊 СТАТИСТИКА NOVA\n\n👥 Известных участников: ${users.length}\n💬 Сообщений учтено: ${totalMessages}\n\nСтатистика собирается с момента подключения бота.`, mainKeyboard());
   }
   if (["профиль", "мой профиль"].includes(cmd)) return send(peerId, `👤 ПРОФИЛЬ NOVA\nID: ${userId}\nРоль: ${user.role}\nУровень: ${Math.floor((user.xp || 0) / 100) + 1}\nОпыт: ${user.xp || 0}\nСообщения: ${user.messages || 0}\nПредупреждения: ${user.warns || 0}`, mainKeyboard());
   if (["баланс", "деньги"].includes(cmd)) return send(peerId, `💰 ТВОЙ БАЛАНС\n${user.coins || 0} NOVA Coins\n\nНаграды и игры появятся в следующих модулях.`, mainKeyboard());
