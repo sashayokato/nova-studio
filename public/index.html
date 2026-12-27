@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>NOVA STUDIO — цифровое творчество</title>
+<style>
+:root{--bg:#08090c;--panel:#111319;--line:#292d36;--muted:#a6aab4;--white:#f5f6f8;--glow:rgba(255,255,255,.18)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#252a35 0%,transparent 42%),var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif;line-height:1.55}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:rgba(8,9,12,.82);backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}
+nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:900;letter-spacing:.18em}.brand span{color:#9da3af}
+.links{display:flex;gap:26px;color:#c4c7ce;font-size:14px}.links a:hover{color:white}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px;border:1px solid #e8ebf2;border-radius:4px;background:#f2f3f5;color:#090a0d;font-weight:800;letter-spacing:.04em;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--glow)}.btn.ghost{background:transparent;color:#fff;border-color:#555b68}.btn.small{padding:10px 14px;font-size:13px}
+.hero{min-height:590px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff17;border-radius:50%;width:620px;height:620px;transform:rotate(-25deg);box-shadow:0 0 90px #fff1,inset 0 0 80px #fff1}
+.hero:after{width:850px;height:330px;transform:rotate(-24deg);border-color:#ffffff30}
+.hero-content{position:relative;z-index:1;padding:80px 0}.eyebrow{font-size:11px;letter-spacing:.42em;color:#aeb3be;text-transform:uppercase}
+h1{font-size:clamp(54px,10vw,112px);line-height:.95;letter-spacing:.12em;margin:22px 0 8px;text-shadow:0 0 35px #fff3}
+.submark{letter-spacing:.65em;font-size:14px;margin-left:.65em;color:#d7dae0}.hero p{max-width:570px;color:#b8bdc7;margin:28px auto 30px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+section{padding:88px 0}.section-kicker{font-size:11px;letter-spacing:.35em;color:#9da3af;text-transform:uppercase}
+h2{font-size:clamp(30px,5vw,48px);margin:10px 0 12px;letter-spacing:.04em}.intro{color:var(--muted);max-width:650px;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:linear-gradient(145deg,#171a22,#0e1015);border:1px solid var(--line);padding:25px;min-height:180px}.card .num{font-size:12px;color:#8f96a4;letter-spacing:.2em}.card h3{margin:22px 0 8px;font-size:19px}.card p{margin:0;color:var(--muted);font-size:14px}
+.order-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:35px;align-items:start}.contact-panel{border:1px solid var(--line);padding:25px;background:#101218}.contact-panel p{color:var(--muted)}.contact-buttons{display:grid;gap:10px;margin-top:20px}
+form{display:grid;gap:14px}.field{display:grid;gap:7px}label{font-size:13px;color:#c8cbd2}input,textarea,select{width:100%;padding:14px;background:#0b0d12;border:1px solid #343944;color:white;border-radius:3px;font:inherit;outline:none}input:focus,textarea:focus,select:focus{border-color:#cdd2dc}textarea{min-height:120px;resize:vertical}.form-note{font-size:12px;color:#8e95a2}
+.reviews{display:grid;grid-template-columns:1fr 1fr;gap:30px}.review-list{display:grid;gap:12px;align-content:start}.review{border:1px solid var(--line);padding:18px;background:#101218}.review strong{display:block}.review small{color:#8f96a4}.review p{margin:10px 0 0;color:#d1d4db;white-space:pre-wrap}.empty{color:var(--muted);border:1px dashed #343944;padding:22px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:#9298a4;font-size:13px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:760px){.links{display:none}.hero{min-height:520px}.grid{grid-template-columns:1fr}.order-layout,.reviews{grid-template-columns:1fr}section{padding:65px 0}.wrap{width:min(100% - 30px,1120px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="#top">NOVA <span>STUDIO</span></a><div class="links"><a href="#services">Услуги</a><a href="#order">Заказать</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a></div><a class="btn small" href="#order">Оставить заявку</a></nav></div></header>
+<main id="top">
+<section class="hero"><div class="hero-content wrap"><div class="eyebrow">Create • Inspire • Evolve</div><h1>NOVA</h1><div class="submark">STUDIO</div><p>Превращаем идеи в визуальные решения. Современный стиль, внимание к деталям и индивидуальный подход к каждому проекту.</p><div class="hero-actions"><a class="btn" href="#order">Оформить заказ ↗</a><a class="btn ghost" href="#services">Наши услуги</a></div></div></section>
+<section id="services"><div class="wrap"><div class="section-kicker">01 / Что мы делаем</div><h2>ТВОЯ ИДЕЯ — НАШ ДИЗАЙН</h2><p class="intro">Выбери направление или расскажи о своей задаче — обсудим детали и подберём решение. Список ниже можно заменить на ваши реальные услуги.</p><div class="grid">
+<article class="card"><div class="num">01 — VISUAL</div><h3>Графический дизайн</h3><p>Визуальные материалы, оформление и графика в едином стиле.</p></article>
+<article class="card"><div class="num">02 — BRAND</div><h3>Аватарки и баннеры</h3><p>Оформление сообществ, каналов и личных страниц.</p></article>
+<article class="card"><div class="num">03 — CUSTOM</div><h3>Индивидуальные проекты</h3><p>Нестандартные идеи и творческие задачи под ваш запрос.</p></article>
+</div></div></section>
+<section id="order"><div class="wrap"><div class="section-kicker">02 / Начнём проект</div><h2>ОФОРМИТЬ ЗАКАЗ</h2><p class="intro">Заполни форму — подготовим сообщение, которое можно отправить нам в VK или Telegram.</p><div class="order-layout">
+<div class="contact-panel"><div class="section-kicker">Связаться напрямую</div><h3>Есть вопросы?</h3><p>Напиши нам в удобный мессенджер. Обсудим идею, сроки и детали заказа.</p><div class="contact-buttons"><a class="btn" href="https://vk.ru/orgaps" target="_blank" rel="noopener">Написать во ВКонтакте ↗</a><a class="btn ghost" href="https://t.me/vlodt" target="_blank" rel="noopener">Написать в Telegram ↗</a></div></div>
+<form id="orderForm"><div class="field"><label for="name">Твоё имя</label><input id="name" required placeholder="Как к тебе обращаться?"></div><div class="field"><label for="service">Что нужно сделать?</label><select id="service"><option>Аватарка</option><option>Баннер</option><option>Оформление сообщества</option><option>Другое / индивидуальный заказ</option></select></div><div class="field"><label for="details">Опиши заказ</label><textarea id="details" required placeholder="Расскажи о своей идее, пожеланиях и сроках..."></textarea></div><div class="field"><label for="budget">Бюджет (необязательно)</label><input id="budget" placeholder="Например, 500 ₽"></div><button class="btn" type="submit">Подготовить сообщение ↗</button><div class="form-note">После нажатия выбери мессенджер. Сообщение скопируется — останется вставить его в чат и отправить.</div><div id="orderResult" class="form-note" aria-live="polite"></div><div class="hero-actions" id="orderLinks" hidden><a class="btn small" href="https://vk.ru/orgaps" target="_blank" rel="noopener">Открыть VK</a><a class="btn ghost small" href="https://t.me/vlodt" target="_blank" rel="noopener">Открыть Telegram</a></div></form>
+</div></div></section>
+<section id="reviews"><div class="wrap"><div class="section-kicker">03 / Мнение клиентов</div><h2>ОТЗЫВЫ</h2><p class="intro">Поделись впечатлением о работе NOVA STUDIO.</p><div class="reviews"><form id="reviewForm"><div class="field"><label for="reviewName">Имя</label><input id="reviewName" required maxlength="40" placeholder="Твоё имя"></div><div class="field"><label for="rating">Оценка</label><select id="rating"><option value="5">★★★★★ — 5/5</option><option value="4">★★★★☆ — 4/5</option><option value="3">★★★☆☆ — 3/5</option><option value="2">★★☆☆☆ — 2/5</option><option value="1">★☆☆☆☆ — 1/5</option></select></div><div class="field"><label for="reviewText">Твой отзыв</label><textarea id="reviewText" required maxlength="600" placeholder="Расскажи, что понравилось..."></textarea></div><button class="btn" type="submit">Опубликовать отзыв</button><div class="form-note">Отзывы сохраняются на сайте и публикуются после проверки модератором.</div></form><div class="review-list" id="reviewList" aria-live="polite"><div class="empty">Пока отзывов нет. Будь первым!</div></div></div></div></section>
+<section id="contacts"><div class="wrap"><div class="section-kicker">04 / На связи</div><h2>ДАВАЙ СОЗДАДИМ ЧТО-ТО КРУТОЕ</h2><p class="intro">Расскажи о своей задумке — NOVA STUDIO поможет воплотить её в жизнь.</p><div class="hero-actions" style="justify-content:flex-start"><a class="btn" href="https://vk.ru/orgaps" target="_blank" rel="noopener">ВКонтакте ↗</a><a class="btn ghost" href="https://t.me/vlodt" target="_blank" rel="noopener">Telegram ↗</a></div></div></section>
+</main>
+<footer><div class="wrap foot"><span>© <span id="year"></span> NOVA STUDIO</span><span>CREATE • INSPIRE • EVOLVE</span></div></footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+
+const orderForm=document.getElementById('orderForm');
+orderForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const payload={
+  name:document.getElementById('name').value.trim(),
+  service:document.getElementById('service').value,
+  details:document.getElementById('details').value.trim(),
+  budget:document.getElementById('budget').value.trim()
+ };
+ const result=document.getElementById('orderResult');
+ result.textContent='Отправляем заявку…';
+ try{
+  const res=await fetch('/.netlify/functions/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.error||'Не удалось отправить заявку');
+  const message=`Здравствуйте! Оставил(а) заявку на сайте NOVA STUDIO.\nИмя: ${payload.name}\nУслуга: ${payload.service}\nОписание: ${payload.details}\nБюджет: ${payload.budget||'Не указан'}\nНомер заявки: ${data.id}`;
+  try{await navigator.clipboard.writeText(message);result.textContent='Заявка сохранена! Текст скопирован — можешь отправить его нам в VK или Telegram.';}
+  catch{result.textContent='Заявка сохранена! Напиши нам в VK или Telegram и укажи номер: '+data.id;}
+  document.getElementById('orderLinks').hidden=false;
+  orderForm.reset();
+ }catch(err){result.textContent=err.message+' Проверь подключение и попробуй ещё раз.';}
+});
+
+async function renderReviews(){
+ const list=document.getElementById('reviewList');
+ list.innerHTML='<div class="empty">Загружаем отзывы…</div>';
+ try{
+  const res=await fetch('/.netlify/functions/reviews');
+  if(!res.ok) throw new Error('load failed');
+  const items=await res.json();
+  if(!items.length){list.innerHTML='<div class="empty">Пока опубликованных отзывов нет. Будь первым!</div>';return;}
+  list.innerHTML=items.map(r=>`<article class="review"><strong>${escapeHtml(r.name)}</strong><small>${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)} · ${escapeHtml(r.date)}</small><p>${escapeHtml(r.text)}</p></article>`).join('');
+ }catch{list.innerHTML='<div class="empty">Не удалось загрузить отзывы. Попробуй обновить страницу.</div>';}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('reviewForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ const payload={name:document.getElementById('reviewName').value.trim(),rating:Number(document.getElementById('rating').value),text:document.getElementById('reviewText').value.trim()};
+ button.disabled=true;button.textContent='Отправляем…';
+ try{
+  const res=await fetch('/.netlify/functions/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'Ошибка');
+  form.reset();alert('Спасибо! Отзыв отправлен на модерацию и появится после проверки.');
+ }catch(err){alert(err.message+' Попробуй ещё раз.');}
+ finally{button.disabled=false;button.textContent='Опубликовать отзыв';}
+});
+renderReviews();
+</script>
+</body></html>
