@@ -1,50 +1,64 @@
 # NOVA BOT — VK edition
 
-NOVA BOT supports VK community messages and group conversations through VK Callback API.
+NOVA BOT is a VK community bot for community messages and group conversations. It uses VK Callback API, Netlify Functions and Netlify Blobs.
 
 ## Netlify environment variables
 
-Set these in Netlify → Project configuration → Environment variables:
+Add these in Netlify → Project configuration → Environment variables:
 
-- `VK_GROUP_TOKEN` — community access token with message permissions.
-- `VK_GROUP_ID` — numeric community ID, without minus sign.
-- `VK_CALLBACK_SECRET` — secret string configured in VK Callback API.
-- `VK_CONFIRMATION_CODE` — confirmation string shown by VK.
-- `NOVA_OWNER_IDS` — comma-separated VK user IDs allowed to use owner commands.
+- `VK_GROUP_TOKEN` — community access token with permission to send messages.
+- `VK_GROUP_ID` — numeric community ID (without minus sign).
+- `VK_CALLBACK_SECRET` — Callback API secret key.
+- `VK_CONFIRMATION_CODE` — confirmation string shown in VK Callback API.
+- `NOVA_OWNER_IDS` — comma-separated numeric VK user IDs of bot owners.
 
-Never commit real tokens or secrets to GitHub.
+Never commit access tokens, secret keys or confirmation values to GitHub.
 
-## Callback setup
+## Callback API
 
 Callback URL:
-`https://YOUR-SITE.netlify.app/.netlify/functions/vk-callback`
+`https://YOUR-NETLIFY-DOMAIN/.netlify/functions/vk-callback`
 
 In VK community management → API → Callback API:
-1. Add server with the callback URL above.
-2. Select API version 5.199 (or a version supported by the community settings).
+1. Add a server with the callback URL.
+2. Choose API version 5.199 (or the version available in VK settings).
 3. Subscribe to `message_new`.
-4. Copy the secret key into `VK_CALLBACK_SECRET`.
-5. Copy the confirmation code into `VK_CONFIRMATION_CODE`.
-6. Set the community ID and access token in Netlify.
-7. Redeploy after adding environment variables.
+4. Copy the secret key to `VK_CALLBACK_SECRET`.
+5. Copy the confirmation code to `VK_CONFIRMATION_CODE`.
+6. Set `VK_GROUP_ID`, `VK_GROUP_TOKEN` and `NOVA_OWNER_IDS` in Netlify.
+7. Redeploy after setting environment variables.
+8. Confirm the server in VK.
 
-VK sends a confirmation event first. The function returns the configured confirmation code, then acknowledges incoming events with `ok`.
+The function handles both community private messages and conversation messages received as `message_new` events. VK community settings must allow messages, and the bot must be added to the conversation.
 
-## Commands
+## Commands currently implemented
 
 - `меню`, `старт` — main keyboard
 - `помощь`, `команды` — command list
-- `стата`, `статистика` — activity overview
-- `профиль` — personal profile
+- `стата`, `статистика` — tracked bot profiles and messages
+- `профиль` — profile, role, XP, warnings and coins
 - `баланс` — NOVA Coins
+- `ежедневно` — daily 100-coin reward
+- `перевод ID сумма` — transfer coins
 - `топ` — XP leaderboard
-- `игры` — game center
-- `кубик` — dice mini-game
-- `варн ID причина` — owner-only warning
+- `игры` — game menu
+- `кубик` — dice reward
+- `число`, then `угадай 3` — number guessing game
+- `варн ID причина` — warning for a user in bot database (staff role)
+- `снятьварн ID` — remove a warning (staff role)
+- `роль ID название роли` — set role (owner only)
+- `монеты ID сумма` — set balance (owner only)
 
-## Important MVP notes
+## Role hierarchy
 
-- Statistics begin accumulating after the bot is connected; historical VK message history is not imported.
-- Current profile storage uses Netlify Blobs.
-- VK community bots can only moderate users/actions where VK API permissions and community capabilities allow it. This MVP does not pretend to provide a chat mute or ban where VK does not expose a supported method.
-- Role management, ticketing, anti-raid, and expanded games are planned modules, not yet implemented.
+Владелец, Создатель, Заместитель, Главный администратор, Администратор, Модератор, Помощник, Пользователь.
+
+Set the owner's VK numeric ID in `NOVA_OWNER_IDS`. Owner-only role and balance controls will not work until configured.
+
+## MVP limitations
+
+- Statistics begin after the bot is connected; historical VK messages are not imported.
+- Profiles and bot-side moderation records are stored in Netlify Blobs.
+- Warning records do not themselves mute or ban VK accounts. Actual VK moderation actions need their own supported VK API methods and permission checks and are not represented as implemented here.
+- The current MVP does not yet include a full staff web console, ticket workflows, anti-raid automation, custom per-command permission editor or full AI chat.
+- Netlify Functions are request-based. For very high message volume, move the bot worker to a persistent server/queue.
