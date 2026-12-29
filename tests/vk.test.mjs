@@ -2,6 +2,37 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createCallback } from "../netlify/functions/vk-callback.mjs";
 import { createStore } from "./store.mjs";
+import { handle, keyboard } from "../netlify/lib/bot-commands.mjs";
+
+test("Все команды справки распознаются через слеш и без него",()=>{
+  const commands=`info хелпрежим stats getid приз баланс дуэль дуэльбиз семья война передать топ положить снять благо топблаго buyvip промо открытьдепозит закрытьдепозит правила рулетка рулеткабиз купитьбиз продатьбиз бизнес ппрод снятьбиз топбиз проверка аукцион ставка налог магазин start подписка снятьвип bug
+kick mute unmute warn unwarn getban ban getwarn warnhistory staff setnick removenick nlist nonick getnick alt getacc warnlist clear mutelist mutelogs mclear getbynick aban delete логбан пинг
+unban addmoder removerole zov onlinelist banlist inactivelist nickhistory логадм invlogs ssetnick
+quiet addsenmoder rnickall sremovenick skick логкик
+unpin gsrnick gssnick gsrole gsrrole
+addzsa server settings clearwarn title srroleall srnickall`.split(/\s+/);
+  for(const name of commands) for(const prefix of ["/",""]){
+    const state={users:{},audit:[],games:{}};
+    const result=handle(state,{peer_id:2000000042,from_id:10,text:prefix+name},{group:123,owners:new Set([10])},Date.now());
+    assert.ok(result?.effect || result?.message,name);
+    assert.doesNotMatch(result?.message??"",/Команда не найдена/,name);
+  }
+});
+
+test("Каждая кнопка открывает доступный экран, меню укладывается в лимиты VK",()=>{
+  for(const menu of "main room profile chat moderation team reports family money business games guesses guide logs".split(" ")){
+    const board=JSON.parse(keyboard(menu,true));
+    assert.ok(board.buttons.length<=6 && board.buttons.flat().length<=10,menu);
+    for (const {action} of board.buttons.flat()){
+      assert.ok(action.label.length<=40 && action.payload.length<255);
+      const state={users:{},audit:[],games:{}}, m={peer_id:2000000042,from_id:10,payload:action.payload};
+      const r=handle(state,m,{group:123,owners:new Set([10])},Date.now());
+      assert.ok(r?.message && !r.effect,action.label);
+      assert.ok(r.message.length<4096);
+      if(menu!=="games" && menu!=="guesses") assert.equal(state.users[10].coins,JSON.parse(action.payload).cmd==="ежедневно"?200:100);
+    }
+  }
+});
 
 const owner = 10, alice = 20, bob = 30, chat = 2_000_000_042;
 const settings = {
