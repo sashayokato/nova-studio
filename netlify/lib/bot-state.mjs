@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 
 export const roles = [
-  "Пользователь", "Помощник", "Модератор", "Администратор",
-  "Главный администратор", "Заместитель", "Создатель", "Владелец"
+  "Пользователь", "Помощник", "Модератор", "Старший модератор", "Администратор",
+  "Старший администратор", "Главный администратор", "Зам. спец. администратора",
+  "Специальный администратор", "Заместитель", "Создатель", "Владелец"
 ];
 export const readEnv = key => globalThis.Netlify?.env?.get(key) ?? process.env[key] ?? "";
 export const getBotStore = async () => (await import("@netlify/blobs")).getStore({
@@ -32,6 +33,17 @@ export function asRole(user, owners) {
   // A stale saved role must never grant owner privileges.
   return roles.includes(user.role) && user.role !== roles.at(-1) ? user.role : roles[0];
 }
+export function chatRole(state, peer, id, cfg) {
+  id = Number(id);
+  if (cfg.owners.has(id)) return roles.at(-1);
+  const global = asRole(state.users[id] || {id}, cfg.owners);
+  const room = state.chats?.[peer];
+  if (!room) return global;
+  const local = room.roles?.[id];
+  const rank = Math.max(roles.indexOf(global), local === roles.at(-1) ? 0 : roles.indexOf(local));
+  return room.suspended?.[id] && rank <= 6 ? roles[0] : roles[rank];
+}
+
 export function member(state, id, now) {
   return state.users[id] ??= {
     id, role: roles[0], coins: 100, xp: 0, messages: 0, warns: 0,

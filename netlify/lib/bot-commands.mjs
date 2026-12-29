@@ -1,31 +1,13 @@
 import { randomInt } from "node:crypto";
-import { asRole, audit, isId, member, roles, stats } from "./bot-state.mjs";
-
-const main = [
-  [["📊 Статистика","стата","primary"],["👤 Профиль","профиль"]],
-  [["🎮 Игры","игры","positive"],["💰 Баланс","баланс"]],
-  [["🏆 Топ","топ"],["🎁 Забрать бонус","ежедневно","primary"]],
-  [["💸 Как перевести","как перевести"],["🛡 Управление","управление"]],
-  [["📖 Все команды","помощь"]]
-];
-const games = [
-  [["🎲 Кубик","кубик","positive"],["🔢 Угадай число","число"]],
-  [["↩ Главное меню","меню"]]
-];
-const guesses = [
-  ...[[1,2,3],[4,5]].map(row => row.map(n => [String(n), "угадай " + n, "primary"])),
-  [["↩ Главное меню", "меню"]]
-];
-
-export function keyboard(name, inline) {
-  const rows = { main, games, guesses }[name];
-  return JSON.stringify({
-    ...(inline ? { inline: true } : { one_time: false, inline: false }),
-    buttons: rows.map(row => row.map(([label, cmd, color = "secondary"]) => ({
-      action: { type: "text", label, payload: JSON.stringify({ cmd }) }, color
-    })))
-  });
-}
+import { audit, chatRole, isId, member, roles, stats } from "./bot-state.mjs";
+import { guide } from "./bot-menu.mjs";
+export { keyboard } from "./bot-menu.mjs";
+import { greet, handleChat, recordChat } from "./bot-chat.mjs";
+import { handleAccess } from "./bot-access.mjs";
+import { handleModeration, intercept } from "./bot-moderation.mjs";
+import { handleFamily } from "./bot-family.mjs";
+import { handleTeam } from "./bot-team.mjs";
+import { handleEconomy } from "./bot-economy.mjs";
 const howToTag = "Набери @ и выбери человека из списка VK. Или ответь на его сообщение в чате и напиши команду без имени.";
 const examples = {
   transfer:"перевести @Иван 25", warn:"предупредить @Иван спам", unwarn:"снять предупреждение @Иван",
@@ -44,13 +26,17 @@ const manageHelp = (owner, moderator) => [
     : "Роли и начисление монет доступны владельцу бота.",
   "Роли и предупреждения общие для всех чатов NOVA. Права в самом VK не меняются."
 ].join("\n\n");
-const help = "✦ Команды NOVA\n\nпрофиль — твой уровень и роль\nбаланс — сколько у тебя монет\n" +
-  "бонус — забрать 100 монет раз в день\nтоп — лидеры по опыту\nстатистика — активность сообщества\n\n" +
-  "игры — выбрать игру\nкубик — бросить кубик\nчисло — начать игру, затем «угадай 3»\n\n" +
-  "Перевод монет — «" + examples.transfer + "».\n" + howToTag +
-  "\n\nуправление — роли, предупреждения и монеты\nменю — открыть кнопки";
-
+const direct = ["kick","ban","unban","mute","unmute","getban","getnick","nickhistory","removenick",
+  "addmoder","removerole","addsenmoder","addzsa","aban","gsrole","gsrrole","gssnick","gsrnick","ssetnick","sremovenick","skick","getid","stats"];
 const aliases = new Map([
+  ...direct.map(cmd=>[cmd,cmd]), ["передать","transfer"],["warn","warn"],["unwarn","unwarn"],
+  ["кик","kick"],["бан","ban"],["разбан","unban"],["мут","mute"],["размут","unmute"],
+  ["снять мут","unmute"],["снять бан","unban"],["варны","warnings"],["getwarn","warnings"],
+  ["история","history"],["warnhistory","history"],["setnick","nick"],["ник","nick"],
+  ["принять","enlist"],["уволить","dismiss"],["ранг","rank"],["повысить","promote"],
+  ["понизить","demote"],["жалоба","complain"],["семья пригласить","famInvite"],
+  ["семья ранг","famRank"],["семья выгнать","famKick"],["дуэль","duel"],["дуэльбиз","bizduel"],
+  ["доступбиз","bizaccess"],["профиль","stats"],["айди","getid"],
   ["назначить","assign"], ["выдать роль","assign"], ["роль","assign"],
   ["снять роль","remove"], ["разжаловать","remove"],
   ["предупредить","warn"], ["выдать предупреждение","warn"], ["варн","warn"],
@@ -66,8 +52,9 @@ const roleAliases = new Map([
   ["помощником","Помощник"], ["пользователем","Пользователь"], ["заместителем","Заместитель"],
   ["создателем","Создатель"], ["модератором","Модератор"], ["администратором","Администратор"]
 ]);
-const tag = /(?:^|\s)(?:\[id(\d+)\|[^\[\]|\r\n]+\]|[@*]id(\d+)|(?:https?:\/\/)?vk\.(?:ru|com)\/id(\d+)\/?)(?=[\s,:]|$)[,:]?/gu;
+const tag = /(?:^|\s)(?:\[id(\d+)\|[^\[\]|\r\n]+\]|[@*]id(\d+)|(?:https?:\/\/)?vk\.(?:ru|com)\/id(\d+)\/?)(?=[\s,:]|$)[,:]?/giu;
 function participantCommand(text, message) {
+  if (/^(?:принять (?:отчет|жалобу)|дуэль(?:биз)? (?:принять|отмена|отказаться))(?: |$)/u.test(text)) return null;
   // VK identifies the selected user by the number before the pipe. Neither
   // the displayed name nor a forwarded message identifies a recipient.
   const ids = [];
@@ -90,19 +77,24 @@ function participantCommand(text, message) {
     return bad("Не удалось распознать участника. " + howToTag);
   }
   // In a reply, the one number in «перевести 25» is the amount, not an ID.
-  if (!ids.length && isId(args[0]) && !(author && money &&
-      (args.length === 1 || (args.length === 2 && /^монет[ыа]?$/.test(args[1]))))) {
+  const amountReply=money || ["mute","rank","famRank","duel","bizduel","nick","enlist"].includes(action);
+  if (!ids.length && isId(args[0]) && !(author && amountReply &&
+      (args.length === 1 || action==="mute" || (args.length === 2 && /^монет[ыа]?$/.test(args[1]))))) {
     ids.push(args.shift());
   }
-  const target = ids.length ? Number(ids[0]) : author;
+  const self = ["getid","stats","getnick","getban","warnings","history"].includes(action);
+  const target = ids.length ? Number(ids[0]) : author ?? (self && !args.length ? Number(message.from_id) : null);
   if (replyTo?.peer_id && Number(replyTo.peer_id) !== Number(message.peer_id)) {
     return bad("Ответь на сообщение участника в этой беседе.");
   }
   if (author && target !== author) return bad("Имя и ответ указывают на разных людей. Выбери одного участника.");
   if (action === "assign" && verb === "роль" && !args.length) action = "show";
-  if (!target) return bad("Пример — «" + examples[action] + "».\n" + howToTag);
+  if (!target) {
+    const sample=examples[action]??(verb+" @Иван"+({mute:" 10м",nick:" Storm",famRank:" 2",rank:" 2",duel:" 25",gsrole:" Модератор"}[action]??""));
+    return bad("Пример — «"+sample+"».\n"+howToTag);
+  }
   if (money && /^монет[ыа]?$/.test(args.at(-1))) args.pop();
-  return {action,target,value:args.join(" "),who:"[id" + target + "|id" + target + "]"};
+  return {verb,action,target,value:args.join(" "),who:"[id" + target + "|id" + target + "]"};
 }
 
 function commandText(m, group) {
@@ -112,55 +104,129 @@ function commandText(m, group) {
   }
   const text = typeof payload?.cmd === "string" && payload.cmd.trim()
     ? payload.cmd : typeof m.text === "string" ? m.text : "";
-  return text.trim().toLowerCase().replace(/ё/g,"е")
-    .replace(new RegExp(`^\\[(?:club|public)${group}\\|[^\\]]+\\][\\s,:!—-]*`, "u"), "")
-    .replace(/^@novabots(?=[\s,:!]|$)[\s,:!]*/u, "")
+  return text.trim()
+    .replace(new RegExp(`^\\[(?:club|public)${group}\\|[^\\]]+\\][\\s,:!—-]*`, "iu"), "")
+    .replace(/^@novabots(?=[\s,:!]|$)[\s,:!]*/iu, "")
     .replace(/^([/!]|[\p{Extended_Pictographic}\uFE0F↩]+\s*)/u, "")
-    .replace(/\s+/g," ").trim();
+    .trim();
 }
 
 const reply = (message, menu = "main") => ({ message, menu });
 const number = s => /^(?:0|[1-9]\d*)$/.test(s) && Number.isSafeInteger(Number(s)) ? Number(s) : -1;
 const denied = () => reply("⛔ Недостаточно прав.");
 
+// Static URL inspection only. Never fetch user URLs or forward their query strings.
+function inspectLink(input){
+  const help="Укажи адрес сайта без паролей и личных ссылок. Пример — /проверка https://novastudion.netlify.app/";
+  if(!input || input.length>1500 || /\s/.test(input)) return reply(help);
+  try{
+    const url=new URL(input);
+    if(!/^https?:$/.test(url.protocol)) return reply(help);
+    const flags=[];
+    if(url.protocol!=="https:") flags.push("нет HTTPS");
+    if(url.username||url.password) flags.push("в адресе есть данные входа");
+    if(/(^|\.)xn--/.test(url.hostname)) flags.push("международный домен, проверь похожие символы");
+    if(/^[\d.]+$|:/.test(url.hostname)) flags.push("IP вместо домена");
+    if(!url.hostname.includes(".") || url.port) flags.push("локальный адрес или нестандартный порт");
+    if(/^(?:vk\.cc|t\.co|bit\.ly|tinyurl\.com)$/.test(url.hostname)) flags.push("ссылка сокращена");
+    return reply("🔎 Проверка формы адреса\n"+(flags.join("\n")||"Явных признаков в адресе не найдено.")+
+      "\nСайт не открывался. Это не проверка содержимого и не гарантия безопасности.");
+  }catch{return reply(help);}
+}
+
 export function handle(state, m, cfg, now) {
   const id = Number(m.from_id), peer = Number(m.peer_id);
-  const user = member(state, id, now);
+  const chat = peer>2e9;
+  const blocked=intercept(state,m,cfg,now);
+  if(blocked) return blocked;
+  if(m.action) return greet(state,m,cfg);
+  recordChat(state,m,now);
+  if(chat && isId(m.conversation_message_id)){
+    const recent=state.chats[peer].recent??=[];
+    recent.push({cmid:Number(m.conversation_message_id),id});
+    if(recent.length>50) recent.shift();
+  }
+  const user = member(state,id,now);
   user.messages++;
   user.xp++;
-  const parsed = commandText(m, cfg.group);
-  const raw = /^(?:[а-яa-z]+|мой профиль|главное меню|угадай число)[!?.,]+$/u.test(parsed)
+  const text=commandText(m,cfg.group);
+  const parsed=text.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");
+  const raw=/^(?:[а-яa-z]+|мой профиль|главное меню|угадай число)[!?.,]+$/u.test(parsed)
     ? parsed.replace(/[!?.,]+$/, "") : parsed;
-  const [cmd, ...args] = raw.split(" ");
-  const owner = cfg.owners.has(id);
-  const role = asRole(user, cfg.owners);
-  const gameKey = `${peer}:${id}`;
-  if (["меню","старт","начать","главная","главное меню"].includes(raw)) {
-    return reply("✦ NOVA BOT\n\nВыбери кнопку или напиши «команды».\nДля ролей и предупреждений напиши «управление».");
+  const [cmd,...args]=raw.split(" ");
+  const owner=cfg.owners.has(id);
+  const role=chatRole(state,peer,id,cfg);
+  const gameKey=peer+":"+id;
+  const moderator=!!cfg.owners.size && roles.indexOf(role)>=2;
+  const today=new Date(now).toISOString().slice(0,10);
+  if (["меню","старт","start","начать","главная","главное меню","menu"].includes(raw)) {
+    if(chat && ["start","старт"].includes(raw)) state.chats[peer].activatedAt??=now;
+    const xp=user.xp%100;
+    return reply("✦ NOVA BOT  /  "+(chat?"БЕСЕДА":"ЛИЧНЫЙ КАБИНЕТ")+
+      "\n"+role+" · уровень "+(Math.floor(user.xp/100)+1)+"\n"+"▰".repeat(Math.floor(xp/10))+"▱".repeat(10-Math.floor(xp/10))+"  "+xp+" / 100 XP"+
+      "\n\n💎 "+user.coins+" NOVA Coins · "+(user.lastDaily===today?"приз получен":"приз +100 доступен")+
+      (chat?"\n\n/start · /правила · /состав · /управление":"\n\n/профиль · /игры · /семья · /баланс")+
+      "\nВсе разделы — /помощь.",chat?"room":"main");
   }
-  if (["помощь","команды","help","все команды"].includes(raw)) return reply(help);
-  const moderator = !!cfg.owners.size && roles.indexOf(role) >= 2;
-  if (["управление","роли","модерация","админка"].includes(raw)) return reply(manageHelp(owner,moderator));
-  if (["как перевести","перевести","перевод"].includes(raw)) return reply(transferHelp);
+  const page=guide(raw,user);
+  if(page) return page;
+  if (["управление","роли","модерация","админка"].includes(raw)) return reply(manageHelp(owner,moderator)+"\n\n/санкции · /права · /журналы · /серверы","moderation");
+  if (["как перевести","перевести","перевод","передать"].includes(raw)) return reply(transferHelp,"money");
+  if(cmd==="проверка") return inspectLink(text.split(/\s+/).slice(1).join(" "));
+  if(cmd==="bug"){
+    if(chat||!args.length) return reply("Напиши в личные сообщения NOVA «/bug описание проблемы». Без паролей, ключей и личных данных. Заявка попадёт владельцу бота.");
+    if(text.length>504 || /(?:vk[12]\.|[a-zA-Z0-9_-]{32,}|[\[\]@*&]|пароль|токен|секрет)/i.test(text)) return reply("До 500 символов, без ключей и упоминаний.");
+    if(user.lastBug && now-user.lastBug<60000) return reply("Подожди минуту перед новым сообщением.");
+    user.lastBug=now;
+    const issues=state.issues??=[];
+    const num=(issues.at(-1)?.num??0)+1;
+    issues.push({num,id,body:text.slice(3).trim(),at:now});
+    if(issues.length>100) issues.shift();
+    return reply("Заявка № "+num+" записана. Она доступна владельцу NOVA.");
+  }
+  if(cmd==="ошибки" && owner && !chat){
+    const rows=(state.issues??[]).slice().reverse().filter(x=>!args.length||Number(args[0])===x.num);
+    return reply("Заявки /bug · "+rows.length+"\n"+rows.slice(0,5).map(x=>"#"+x.num+" · id"+x.id+" · "+x.body).join("\n")+"\n/ошибки номер — открыть заявку.");
+  }
+  const request = participantCommand(raw,m);
+  const { action,target:targetId,value,who }=request??{};
+  if(request?.error) return reply(request.error);
+  const high = ["логадм","invlogs","inactivelist"].includes(raw) || action==="nickhistory";
+  const restricted = ["warnlist","mutelogs","логкик","логбан","nlist","nonick","getacc","getbynick"].includes(cmd) ||
+    (["history","warnings"].includes(action) && targetId!==id);
+  if ((high && (!moderator || roles.indexOf(role)<3)) || (restricted && !moderator)) return denied();
+  if(request && value && ["nick","enlist","complain","gssnick","ssetnick"].includes(action)) {
+    const body = text.replace(tag," ").trim().replace(/\s+/g," ");
+    request.value = body.slice(-value.length);
+  }
+  const ctx={state,m,raw,text,request,cfg,now,role};
+  for(const handler of [handleModeration,handleAccess,handleChat,handleTeam,handleFamily,handleEconomy]){
+    const answer=handler(ctx);
+    if(answer) return answer;
+  }
+  if(action==="getid") return reply("🪪 "+who+" · ID VK — "+targetId,"profile");
   if (["стата","стат","статистика"].includes(cmd)) {
     const s = stats(state);
     return reply(`📊 СТАТИСТИКА NOVA\n\nУчастников в базе: ${s.users}\nСообщений обработано: ${s.messages}\nПредупреждений: ${s.warns}\n\nС момента подключения бота.`);
   }
-  if (["профиль","мой профиль"].includes(raw)) {
-    return reply(`👤 ПРОФИЛЬ NOVA\nID: ${id}\nРоль: ${role}\nУровень: ${Math.floor(user.xp/100)+1}\nОпыт: ${user.xp} XP\nСообщения: ${user.messages}\nПредупреждения: ${user.warns}\nБаланс: ${user.coins} NOVA Coins`);
+  if (action==="stats" || raw==="мой профиль") {
+    const uid=targetId??id, u=state.users[uid];
+    if(!u && !cfg.owners.has(uid)) return reply("Участник ещё не пользовался NOVA.","profile");
+    const xp=u?.xp??0;
+    return reply("👤 ПРОФИЛЬ NOVA · ID "+uid+"\nРоль: "+chatRole(state,peer,uid,cfg)+
+      "\nУровень: "+(Math.floor(xp/100)+1)+" · "+xp+" XP\nСообщения: "+(u?.messages??0)+
+      "\nПредупреждения: "+(u?.warns??0)+(uid===id?"\nБаланс: "+user.coins+" NOVA Coins":"")+
+      (u?.vipUntil>now?"\n✦ VIP":""),"profile");
   }
-  if (["баланс","деньги"].includes(cmd)) return reply(`💰 ${user.coins} NOVA Coins\nДля награды используй «ежедневно».`);
-  if (["ежедневно","дейлик","daily","бонус","забрать бонус"].includes(raw)) {
-    const today = new Date(now).toISOString().slice(0,10);
+  if (["баланс","деньги"].includes(cmd)) return reply("💎 Кошелёк · "+user.coins+" NOVA Coins\nБанк · "+(user.bank??0)+"\n\n/приз · /банк · /магазин · /экономика","money");
+  if (["приз","ежедневно","дейлик","daily","бонус","забрать бонус"].includes(raw)) {
+
     if (user.lastDaily === today) return reply("⏳ Ты уже получил ежедневную награду. Возвращайся завтра.");
     if (!Number.isSafeInteger(user.coins + 100)) return reply("Достигнут предел баланса.");
     user.lastDaily = today;
     user.coins += 100;
     return reply(`🎁 Ежедневная награда: +100 NOVA Coins\nБаланс: ${user.coins}`);
   }
-  const request = participantCommand(raw,m);
-  const { action, target:targetId, value, who } = request ?? {};
-  if (request?.error) return reply(request.error);
   const usage = () => reply("Пример — «" + examples[action] + "».\n" + howToTag);
   if (action === "transfer") {
     const amount = number(value);
@@ -174,7 +240,7 @@ export function handle(state, m, cfg, now) {
     audit(state, "transfer", id, targetId, { amount }, now);
     return reply("💸 " + who + " получил " + amount + " NOVA Coins. У тебя осталось " + user.coins + ".");
   }
-  if (["топ","рейтинг"].includes(cmd)) {
+  if (["топ опыта","рейтинг"].includes(raw)) {
     const top = Object.values(state.users).sort((a,b) => b.xp-a.xp || a.id-b.id).slice(0,10);
     return reply("🏆 ТОП NOVA\n\n" + top.map((u,i) => `${i+1}. ID ${u.id} — ${u.xp} XP`).join("\n"));
   }
@@ -203,21 +269,23 @@ export function handle(state, m, cfg, now) {
   if (action === "warn" || action === "unwarn") {
     if (!moderator) return denied();
     const add = action === "warn";
-    if (add ? !value || value.length > 250 : value) return usage();
+    if (add ? value.length > 250 : value) return usage();
     const current = state.users[targetId] || { id: targetId };
-    if (roles.indexOf(role) <= roles.indexOf(asRole(current, cfg.owners))) {
+    if (roles.indexOf(role) <= Math.max(roles.indexOf(chatRole(state,peer,targetId,cfg)),roles.indexOf(current.role))) {
       return reply("Можно предупреждать только участников с ролью ниже твоей.");
     }
     if (!add && !current.warns) return reply("У участника нет предупреждений.");
     const target = member(state, targetId, now);
     target.warns += add ? 1 : -1;
-    audit(state, add ? "warn" : "unwarn", id, targetId, add ? {reason:value} : {}, now);
+    target.roomWarns??={};
+    if(add) target.roomWarns[peer]=(target.roomWarns[peer]??0)+1;
+    else if(target.roomWarns[peer]) target.roomWarns[peer]--;
+    audit(state,add?"warn":"unwarn",id,targetId,{peer,...(add?{reason:value||"без причины"}:{})},now);
     return reply((add ? "⚠️ Выдано предупреждение" : "✅ Снято предупреждение") +
       " · " + who + "\nПредупреждений осталось — " + target.warns);
   }
   if (action === "show") {
-    const current = state.users[targetId] || {id:targetId};
-    return reply("👤 " + who + " · " + asRole(current, cfg.owners));
+    return reply("👤 " + who + " · " + chatRole(state,peer,targetId,cfg));
   }
   if (action === "assign" || action === "remove") {
     if (!owner) return denied();
@@ -228,7 +296,7 @@ export function handle(state, m, cfg, now) {
     if (!roleName) return reply("Напиши «назначить @Иван модератор» или ответь участнику «назначить модератор».\n" +
       "Доступны " + roles.slice(0,-1).join(", ").toLowerCase() + ".");
     member(state, targetId, now).role = roleName;
-    audit(state, "role", id, targetId, {role:roleName}, now);
+    audit(state, "role", id, targetId, {role:roleName,peer}, now);
     return reply("👑 " + who + " · " + roleName + "\nРоль действует во всех беседах NOVA BOT.");
   }
   if (action === "set" || action === "grant") {
@@ -241,6 +309,7 @@ export function handle(state, m, cfg, now) {
     audit(state, grant ? "coins_grant" : "coins_set", id, targetId, {amount}, now);
     return reply("💰 " + who + (grant ? " · начислено " + amount : "") + "\nБаланс — " + total + " NOVA Coins.");
   }
+  if (/^\s*\//.test(m.text??"")) return reply("Команда не найдена. Напиши /помощь или выбери раздел.","guide");
   // Unknown messages count towards XP, as before, but never trigger unsolicited replies.
   return null;
 }
