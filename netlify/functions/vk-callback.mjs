@@ -1,155 +1,124 @@
-import { getStore } from "@netlify/blobs";
+import { createHash } from "node:crypto";
+import { config, getBotStore, isId, readEnv, receiptExpiry, sameSecret, transact } from "../lib/bot-state.mjs";
+import { handle, keyboard } from "../lib/bot-commands.mjs";
 
-const store = getStore({ name: "nova-studio-data", consistency: "strong" });
-const env = (key) => Netlify.env.get(key) || "";
-const owners = () => (env("NOVA_OWNER_IDS") || "").split(",").map(x => Number(x.trim())).filter(Boolean);
-const norm = (s = "") => String(s).toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}\s@_-]/gu, " ").trim().replace(/\s+/g, " ");
-const json = (body, status = 200) => new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+const plain = (text, status = 200) => new Response(text, {
+  status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store",
+    ...(status === 405 ? { Allow: "POST" } : {}) }
+});
+const ok = () => plain("ok");
+const unavailable = () => plain("temporarily unavailable", 503);
 
-async function vk(method, params = {}) {
-  const token = env("VK_GROUP_TOKEN");
-  if (!token) throw new Error("Не задан VK_GROUP_TOKEN");
-  const form = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k,v]) => [k, String(v)])), access_token: token, v: "5.199" });
-  const response = await fetch(`https://api.vk.com/method/${method}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form });
-  const data = await response.json();
-  if (data.error) throw new Error(data.error.error_msg || "VK API error");
-  return data.response;
+function messageKey(event, message) {
+  let key;
+  if ((typeof event.event_id === "string" && event.event_id.trim()) || isId(event.event_id)) {
+    key = "event:" + event.event_id;
+  } else if (isId(message.conversation_message_id)) {
+    key = "conversation:" + message.conversation_message_id;
+  } else if (isId(message.id)) {
+    key = "message:" + message.id;
+  } else return null;
+  const digest = createHash("sha256").update(`${event.group_id}:${message.peer_id}:${key}`).digest();
+  return { id: digest.subarray(0,16).toString("hex"), randomId: (digest.readUInt32BE(0) & 0x7fffffff) || 1 };
 }
-const kb = (rows, inline = false) => JSON.stringify({ one_time: false, inline, buttons: rows.map(row => row.map(([label, cmd, color = "secondary"]) => ({ action: { type: "text", label, payload: JSON.stringify({ cmd }) }, color }))) });
-const mainKb = () => kb([
-  [["📊 Статистика","стата","primary"],["👤 Профиль","профиль"]],
-  [["🎮 Игры","игры","positive"],["💰 Баланс","баланс"]],
-  [["🏆 Топ","топ"],["🛡️ Помощь","помощь"]]
-]);
-const gameKb = () => kb([[["🎲 Кубик","кубик","positive"],["🔢 Угадай число","число"]],[["↩ Главное меню","меню"]]]);
-async function send(peer, message, keyboard = mainKb()) {
-  return vk("messages.send", { peer_id: peer, random_id: Math.floor(Math.random() * 2147483647), message, keyboard });
+
+async function send(fetch, cfg, job) {
+  const params = new URLSearchParams({
+    peer_id: String(job.peer), random_id: String(job.randomId), message: job.message,
+    access_token: cfg.token, v: "5.199"
+  });
+  if (job.menu) params.set("keyboard", keyboard(job.menu, job.inline));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const http = await fetch("https://api.vk.com/method/messages.send", {
+        method: "POST", body: params, redirect: "error", signal: AbortSignal.timeout(2500),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }
+      });
+      if (!http.ok) return { error: "HTTP_" + http.status, retry: true };
+      const data = await http.json();
+      if (!data?.error && data?.response != null) return { sent: true };
+      const code = Number(data?.error?.error_code);
+      if ([911,912].includes(code) && params.has("keyboard")) {
+        params.delete("keyboard");
+        continue;
+      }
+      if (!Number.isInteger(code)) return { error: "VK_RESPONSE", retry: true };
+      // Permanent permission problems require an administrator, not another send.
+      return { error: "VK_" + code, retry: ![5,7,15,100,901,902,911,912,917].includes(code) };
+    } catch { return { error: "VK_NETWORK", retry: true }; }
+  }
+  return { error: "VK_KEYBOARD", retry: false };
 }
-const userKey = id => `nova/users/${id}`;
-async function getUser(id) {
-  return (await store.get(userKey(id), { type: "json" })) || { id, role: owners().includes(id) ? "Владелец" : "Пользователь", coins: 100, xp: 0, messages: 0, warns: 0, lastDaily: null, joinedAt: new Date().toISOString() };
+
+async function dispatch(store, fetch, cfg, event, m, key) {
+  const result = await transact(store, cfg.group, (state, now) => {
+    const prior = state.receipts[key.id];
+    if (prior) {
+      if (!prior.job) return { skip: true };
+      if (prior.lease > now) return { skip: true, busy: true };
+      prior.lease = now + 8000;
+      return { job: prior.job };
+    }
+    const answer = handle(state, m, cfg, now);
+    const receipt = state.receipts[key.id] = { until: receiptExpiry(now) };
+    if (!answer) return {};
+    state.activity.lastCommandAt = new Date(now).toISOString();
+    const client = event.object?.client_info;
+    const chat = Number(m.peer_id) >= 2_000_000_000;
+    const inline = (chat || client?.keyboard === false) && client?.inline_keyboard !== false;
+    const supportsText = !Array.isArray(client?.button_actions) || client.button_actions.includes("text");
+    const hasKeyboard = inline || (!chat && client?.keyboard !== false);
+    receipt.job = {
+      peer: Number(m.peer_id), randomId: key.randomId, message: answer.message,
+      menu: supportsText && hasKeyboard ? answer.menu : null, inline
+    };
+    receipt.lease = now + 8000;
+    return { job: receipt.job };
+  });
+  if (result.busy) return unavailable();
+  if (!result.job) return ok();
+
+  const delivery = await send(fetch, cfg, result.job);
+  await transact(store, cfg.group, (state, now) => {
+    const receipt = state.receipts[key.id];
+    if (!receipt?.job) return { skip: true };
+    if (delivery.sent) {
+      state.activity.lastSentAt = new Date(now).toISOString();
+    } else {
+      state.activity.lastErrorAt = new Date(now).toISOString();
+      state.activity.lastErrorCode = delivery.error;
+    }
+    delete receipt.lease;
+    if (!delivery.retry) delete receipt.job;
+  });
+  if (delivery.error) console.warn("NOVA BOT messages.send", delivery.error);
+  return delivery.retry ? unavailable() : ok();
 }
-async function saveUser(user) { await store.setJSON(userKey(user.id), user); }
-const rolePower = { "Пользователь": 0, "Помощник": 1, "Модератор": 2, "Администратор": 3, "Главный администратор": 4, "Заместитель": 5, "Создатель": 6, "Владелец": 7 };
-function isOwner(id) { return owners().includes(id); }
-async function isStaff(id) { const u = await getUser(id); return isOwner(id) || (rolePower[u.role] || 0) >= 2; }
-async function log(type, by, target, details = {}) {
-  await store.setJSON(`nova/logs/${Date.now()}-${Math.random().toString(36).slice(2,7)}`, { type, by, target, details, at: new Date().toISOString() });
+
+export function createCallback({ store, env = readEnv, fetch = globalThis.fetch } = {}) {
+  return async req => {
+    if (req.method !== "POST") return plain("method not allowed", 405);
+    let event;
+    try { event = await req.json(); } catch { return plain("bad request", 400); }
+    if (!event || typeof event.type !== "string") return plain("bad request", 400);
+    const cfg = config(env);
+    if (!cfg.group || !cfg.secret) return unavailable();
+    if (!isId(event.group_id) || Number(event.group_id) !== cfg.group || !sameSecret(event.secret, cfg.secret)) {
+      return plain("forbidden", 403);
+    }
+    if (event.type === "confirmation") return cfg.code ? plain(cfg.code) : unavailable();
+    if (event.type !== "message_new") return ok();
+    const m = event.object?.message || event.object;
+    if (!m || !isId(m.from_id) || !isId(m.peer_id) || Number(m.out) === 1 || m.action) return ok();
+    if (!cfg.token) return unavailable();
+    const key = messageKey(event, m);
+    if (!key) return plain("missing message id", 400);
+    try {
+      return await dispatch(store ?? await getBotStore(), fetch, cfg, event, m, key);
+    } catch {
+      console.error("NOVA BOT: state unavailable");
+      return unavailable();
+    }
+  };
 }
-async function listUsers(limit = 500) {
-  const result = await store.list({ prefix: "nova/users/" });
-  const users = [];
-  for (const item of (result.blobs || []).slice(0, limit)) {
-    const u = await store.get(item.key, { type: "json" });
-    if (u) users.push(u);
-  }
-  return users;
-}
-async function handle(m) {
-  const peer = Number(m.peer_id), id = Number(m.from_id);
-  if (!peer || !id || id < 1 || m.action?.type === "chat_kick_user") return;
-  const user = await getUser(id);
-  user.messages = (user.messages || 0) + 1;
-  user.xp = (user.xp || 0) + 1;
-  await saveUser(user);
-  let payload = "";
-  try { payload = JSON.parse(m.payload || "{}").cmd || ""; } catch {}
-  const raw = norm(payload || m.text || "");
-  if (!raw) return;
-  const [cmd, ...args] = raw.split(" ");
-  const targetId = Number(args[0]);
-  if (["меню","старт","начать","главная"].includes(raw)) return send(peer, "✦ NOVA BOT\nТвой чат. Твои правила. Твоя NOVA.\n\nВыбери раздел:", mainKb());
-  if (["помощь","команды","help"].includes(cmd)) return send(peer,
-    "✦ КОМАНДЫ NOVA\n\nОБЩИЕ\nстата — статистика\nпрофиль — профиль участника\nбаланс — NOVA Coins\nежедневно — награда\nперевод ID сумма — перевод монет\nтоп — рейтинг\nигры — игровой центр\nменю — кнопочная панель\n\nМОДЕРАЦИЯ\nварн ID причина\nснятьварн ID\n\nУПРАВЛЕНИЕ (владелец)\nроль ID название роли\nмонеты ID сумма\n\nРоли: Владелец, Создатель, Заместитель, Главный администратор, Администратор, Модератор, Помощник, Пользователь.");
-  if (["стата","стат","статистика"].includes(cmd)) {
-    const users = await listUsers();
-    const messages = users.reduce((n,u)=>n+(u.messages||0),0);
-    const warns = users.reduce((n,u)=>n+(u.warns||0),0);
-    return send(peer, `📊 СТАТИСТИКА NOVA\n\n👥 Участников в базе: ${users.length}\n💬 Сообщений обработано: ${messages}\n⚠️ Предупреждений: ${warns}\n\nДанные собираются после подключения бота.`);
-  }
-  if (["профиль","мой профиль"].includes(raw)) return send(peer, `👤 ПРОФИЛЬ NOVA\nID: ${id}\nРоль: ${user.role}\nУровень: ${Math.floor((user.xp||0)/100)+1}\nОпыт: ${user.xp||0} XP\nСообщения: ${user.messages||0}\nПредупреждения: ${user.warns||0}\nБаланс: ${user.coins||0} NOVA Coins`);
-  if (["баланс","деньги"].includes(cmd)) return send(peer, `💰 ${user.coins||0} NOVA Coins\nДля награды используй «ежедневно».`);
-  if (["ежедневно","дейлик","daily"].includes(cmd)) {
-    const today = new Date().toISOString().slice(0,10);
-    if (user.lastDaily === today) return send(peer, "⏳ Ты уже получил ежедневную награду. Возвращайся завтра.");
-    user.lastDaily = today; user.coins = (user.coins||0)+100; await saveUser(user);
-    return send(peer, `🎁 Ежедневная награда: +100 NOVA Coins\nБаланс: ${user.coins}`);
-  }
-  if (cmd === "перевод") {
-    const amount = Number(args[1]);
-    if (!targetId || !Number.isInteger(amount) || amount < 1 || targetId === id) return send(peer, "Формат: перевод ID сумма");
-    if ((user.coins||0) < amount) return send(peer, "Недостаточно NOVA Coins.");
-    const target = await getUser(targetId); user.coins -= amount; target.coins = (target.coins||0)+amount;
-    await saveUser(user); await saveUser(target); await log("transfer",id,targetId,{amount});
-    return send(peer, `💸 Перевод выполнен: ${amount} NOVA Coins пользователю ${targetId}.`);
-  }
-  if (["топ","рейтинг"].includes(cmd)) {
-    const users = (await listUsers()).sort((a,b)=>(b.xp||0)-(a.xp||0)).slice(0,10);
-    return send(peer, "🏆 ТОП NOVA\n\n"+users.map((u,i)=>`${i+1}. ID ${u.id} — ${u.xp||0} XP`).join("\n"));
-  }
-  if (["игры","миниигры","мини"].includes(raw)) return send(peer, "🎮 ИГРОВОЙ ЦЕНТР\n\n🎲 Кубик — случайный бросок и награда\n🔢 Число — угадай число от 1 до 5", gameKb());
-  if (["кубик","🎲 кубик"].includes(raw)) {
-    const roll = 1+Math.floor(Math.random()*6), reward = roll===6?30:5;
-    user.coins=(user.coins||0)+reward; await saveUser(user);
-    return send(peer,`🎲 Выпало: ${roll}\n${roll===6?"✦ Джекпот!":"Награда:"} +${reward} NOVA Coins\nБаланс: ${user.coins}`);
-  }
-  if (["число","🔢 угадай число"].includes(raw)) {
-    const secret = 1+Math.floor(Math.random()*5);
-    await store.setJSON(`nova/games/${peer}/${id}`,{secret,expires:Date.now()+60000});
-    return send(peer,"🔢 Я загадал число от 1 до 5. Напиши: угадай ЧИСЛО (у тебя 60 секунд).",null);
-  }
-  if (cmd === "угадай") {
-    const game = await store.get(`nova/games/${peer}/${id}`,{type:"json"});
-    if (!game || game.expires<Date.now()) return send(peer,"Игра не найдена или время вышло. Напиши «игры».");
-    const guess=Number(args[0]);
-    if (!Number.isInteger(guess)||guess<1||guess>5) return send(peer,"Напиши число от 1 до 5: угадай 3",null);
-    await store.delete(`nova/games/${peer}/${id}`);
-    if (guess===game.secret) { user.coins=(user.coins||0)+50; await saveUser(user); return send(peer,"🎉 Верно! +50 NOVA Coins."); }
-    return send(peer,`Не угадал! Я загадал ${game.secret}. Попробуй ещё раз.`);
-  }
-  if (cmd === "варн") {
-    if (!(await isStaff(id))) return send(peer,"⛔ Недостаточно прав.");
-    if (!targetId) return send(peer,"Формат: варн ID причина",null);
-    const target=await getUser(targetId); target.warns=(target.warns||0)+1; await saveUser(target);
-    await log("warn",id,targetId,{reason:args.slice(1).join(" ")});
-    return send(peer,`⚠️ Выдано предупреждение ID ${targetId}. Всего: ${target.warns}`);
-  }
-  if (cmd === "снятьварн") {
-    if (!(await isStaff(id))) return send(peer,"⛔ Недостаточно прав.");
-    if (!targetId) return send(peer,"Формат: снятьварн ID",null);
-    const target=await getUser(targetId); target.warns=Math.max(0,(target.warns||0)-1); await saveUser(target);
-    await log("unwarn",id,targetId); return send(peer,`Снято предупреждение. Осталось: ${target.warns}`);
-  }
-  if (cmd === "роль") {
-    if (!isOwner(id)) return send(peer,"⛔ Назначать роли может только владелец.");
-    if (!targetId || !args[1]) return send(peer,"Формат: роль ID название роли",null);
-    const roleName=args.slice(1).join(" ");
-    if (!(roleName in rolePower)) return send(peer,"Неизвестная роль. Напиши «помощь» для списка.",null);
-    if (targetId===id) return send(peer,"Нельзя менять собственную роль этой командой.",null);
-    const target=await getUser(targetId); target.role=roleName; await saveUser(target); await log("role",id,targetId,{role:roleName});
-    return send(peer,`👑 Пользователю ${targetId} назначена роль: ${roleName}`);
-  }
-  if (cmd === "монеты") {
-    if (!isOwner(id)) return send(peer,"⛔ Команда доступна владельцу.");
-    const amount=Number(args[1]); if (!targetId||!Number.isInteger(amount)||amount<0) return send(peer,"Формат: монеты ID сумма",null);
-    const target=await getUser(targetId); target.coins=amount; await saveUser(target); await log("coins_set",id,targetId,{amount});
-    return send(peer,`💰 Баланс ID ${targetId} установлен: ${amount} NOVA Coins`);
-  }
-  if (raw.startsWith("варн ") || raw.startsWith("роль ")) return;
-  // Bot deliberately ignores unknown conversation messages; no unsolicited AI replies.
-}
-export default async (req) => {
-  if (req.method !== "POST") return json("method not allowed",405);
-  let body; try { body=await req.json(); } catch { return json("bad request",400); }
-  const secret=env("VK_CALLBACK_SECRET");
-  if (secret && body.secret !== secret) return json("forbidden",403);
-  if (body.type==="confirmation") {
-    if (Number(body.group_id)!==Number(env("VK_GROUP_ID"))) return json("wrong group",403);
-    return json(env("VK_CONFIRMATION_CODE"));
-  }
-  if (body.type==="message_new") {
-    const message=body.object?.message || body.object;
-    try { await handle(message||{}); } catch(error) { console.error("NOVA BOT:",error); }
-  }
-  return json("ok");
-};
+export default createCallback();
