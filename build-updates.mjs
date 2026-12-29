@@ -8,10 +8,10 @@ const read = file => readFileSync(new URL(file, import.meta.url), "utf8").replac
 const hash = text => createHash("sha256").update(text).digest("hex");
 const commands = read("netlify/lib/bot-commands.mjs");
 const parts = {
-  commands: hash([commands, ...["menu","access","moderation","family","chat","team","economy"]
+  commands: hash([commands, ...["menu","access","moderation","family","chat","team","economy","registry"]
     .map(name => read("netlify/lib/bot-" + name + ".mjs"))].join("\n")),
   state: hash(read("netlify/lib/bot-state.mjs")),
-  callback: hash(read("netlify/functions/vk-callback.mjs")),
+  callback: hash(["netlify/functions/vk-callback.mjs","netlify/functions/bot-manager.mjs","netlify/lib/bot-auth.mjs"].map(read).join("\n")),
   updates: hash(read("netlify/functions/nova-updates.mjs") + "\n" + read("netlify/lib/bot-updates.mjs"))
 };
 // Extra detail for the command sections. The whole-file hash still catches
