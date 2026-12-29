@@ -4,8 +4,9 @@ import { asRole, audit, isId, member, roles, stats } from "./bot-state.mjs";
 const main = [
   [["📊 Статистика","стата","primary"],["👤 Профиль","профиль"]],
   [["🎮 Игры","игры","positive"],["💰 Баланс","баланс"]],
-  [["🏆 Топ","топ"],["🎁 Ежедневно","ежедневно","primary"]],
-  [["🛡 Помощь","помощь"]]
+  [["🏆 Топ","топ"],["🎁 Забрать бонус","ежедневно","primary"]],
+  [["💸 Как перевести","как перевести"],["🛡 Управление","управление"]],
+  [["📖 Все команды","помощь"]]
 ];
 const games = [
   [["🎲 Кубик","кубик","positive"],["🔢 Угадай число","число"]],
@@ -25,24 +26,84 @@ export function keyboard(name, inline) {
     })))
   });
 }
-const help = `✦ КОМАНДЫ NOVA
+const howToTag = "Набери @ и выбери человека из списка VK. Или ответь на его сообщение в чате и напиши команду без имени.";
+const examples = {
+  transfer:"перевести @Иван 25", warn:"предупредить @Иван спам", unwarn:"снять предупреждение @Иван",
+  assign:"назначить @Иван модератор", remove:"снять роль @Иван", show:"роль @Иван",
+  grant:"выдать монеты @Иван 50", set:"установить баланс @Иван 500"
+};
+const transferHelp = "💸 Перевод из твоего баланса\n\n" + examples.transfer +
+  "\nИли ответь на сообщение участника командой «перевести 25».\n\n" + howToTag;
+const manageHelp = (owner, moderator) => [
+  "🛡 Управление NOVA", howToTag, "Проверить роль — «роль @Иван».",
+  moderator ? "Предупреждения\n" + examples.warn + "\n" + examples.unwarn
+    : "Предупреждения доступны с роли «Модератор».",
+  owner ? "Роли\n" + examples.assign + "\n" + examples.remove +
+    "\nДоступны " + roles.slice(0,-1).join(", ").toLowerCase() + ".\n\nМонеты\n" +
+    examples.grant + " — добавить 50\n" + examples.set + " — заменить баланс на 500"
+    : "Роли и начисление монет доступны владельцу бота.",
+  "Роли и предупреждения общие для всех чатов NOVA. Права в самом VK не меняются."
+].join("\n\n");
+const help = "✦ Команды NOVA\n\nпрофиль — твой уровень и роль\nбаланс — сколько у тебя монет\n" +
+  "бонус — забрать 100 монет раз в день\nтоп — лидеры по опыту\nстатистика — активность сообщества\n\n" +
+  "игры — выбрать игру\nкубик — бросить кубик\nчисло — начать игру, затем «угадай 3»\n\n" +
+  "Перевод монет — «" + examples.transfer + "».\n" + howToTag +
+  "\n\nуправление — роли, предупреждения и монеты\nменю — открыть кнопки";
 
-Меню · помощь · стата · статистика
-Профиль · баланс · ежедневно · топ
-Перевод ID сумма
-
-Игры · кубик · число · угадай 3
-
-Модерация
-варн ID причина
-снятьварн ID
-
-Владелец
-роль ID название роли
-монеты ID сумма
-
-Роли: ${roles.slice(0, -1).reverse().join(", ")}.
-Владелец задаётся отдельно в настройках.`;
+const aliases = new Map([
+  ["назначить","assign"], ["выдать роль","assign"], ["роль","assign"],
+  ["снять роль","remove"], ["разжаловать","remove"],
+  ["предупредить","warn"], ["выдать предупреждение","warn"], ["варн","warn"],
+  ["снять предупреждение","unwarn"], ["снять варн","unwarn"], ["снятьварн","unwarn"],
+  ["перевести","transfer"], ["перевод","transfer"],
+  ["выдать монеты","grant"], ["добавить монеты","grant"], ["начислить","grant"],
+  ["установить баланс","set"], ["монеты","set"]
+]);
+const roleAliases = new Map([
+  ["модер","Модератор"], ["модером","Модератор"], ["админ","Администратор"],
+  ["админом","Администратор"], ["главный админ","Главный администратор"],
+  ["главным админом","Главный администратор"], ["главным администратором","Главный администратор"],
+  ["помощником","Помощник"], ["пользователем","Пользователь"], ["заместителем","Заместитель"],
+  ["создателем","Создатель"], ["модератором","Модератор"], ["администратором","Администратор"]
+]);
+const tag = /(?:^|\s)(?:\[id(\d+)\|[^\[\]|\r\n]+\]|[@*]id(\d+)|(?:https?:\/\/)?vk\.(?:ru|com)\/id(\d+)\/?)(?=[\s,:]|$)[,:]?/gu;
+function participantCommand(text, message) {
+  // VK identifies the selected user by the number before the pipe. Neither
+  // the displayed name nor a forwarded message identifies a recipient.
+  const ids = [];
+  const plain = text.replace(tag, (_,native,short,link) => {
+    ids.push(native ?? short ?? link);
+    return " ";
+  }).trim().replace(/\s+/g," ");
+  const words = plain.split(" ");
+  const pair = words.slice(0,2).join(" ");
+  const verb = aliases.has(pair) ? pair : words[0];
+  let action = aliases.get(verb);
+  if (!action) return null;
+  const args = words.slice(verb.split(" ").length);
+  const replyTo = message.peer_id >= 2_000_000_000 ? message.reply_message : null;
+  const author = isId(replyTo?.from_id) ? Number(replyTo.from_id) : null;
+  const money = ["grant","set","transfer"].includes(action);
+  const bad = error => ({action,error});
+  if (ids.length > 1) return bad("Укажи только одного участника. Команда не выполнена.");
+  if (/[\[\]@]|(?:^|\s)\*|vk\.(com|ru)\//u.test(plain) || (ids.length && !isId(ids[0]))) {
+    return bad("Не удалось распознать участника. " + howToTag);
+  }
+  // In a reply, the one number in «перевести 25» is the amount, not an ID.
+  if (!ids.length && isId(args[0]) && !(author && money &&
+      (args.length === 1 || (args.length === 2 && /^монет[ыа]?$/.test(args[1]))))) {
+    ids.push(args.shift());
+  }
+  const target = ids.length ? Number(ids[0]) : author;
+  if (replyTo?.peer_id && Number(replyTo.peer_id) !== Number(message.peer_id)) {
+    return bad("Ответь на сообщение участника в этой беседе.");
+  }
+  if (author && target !== author) return bad("Имя и ответ указывают на разных людей. Выбери одного участника.");
+  if (action === "assign" && verb === "роль" && !args.length) action = "show";
+  if (!target) return bad("Пример — «" + examples[action] + "».\n" + howToTag);
+  if (money && /^монет[ыа]?$/.test(args.at(-1))) args.pop();
+  return {action,target,value:args.join(" "),who:"[id" + target + "|id" + target + "]"};
+}
 
 function commandText(m, group) {
   let payload = m.payload;
@@ -71,14 +132,16 @@ export function handle(state, m, cfg, now) {
   const raw = /^(?:[а-яa-z]+|мой профиль|главное меню|угадай число)[!?.,]+$/u.test(parsed)
     ? parsed.replace(/[!?.,]+$/, "") : parsed;
   const [cmd, ...args] = raw.split(" ");
-  const targetId = isId(args[0]) ? Number(args[0]) : null;
   const owner = cfg.owners.has(id);
   const role = asRole(user, cfg.owners);
   const gameKey = `${peer}:${id}`;
   if (["меню","старт","начать","главная","главное меню"].includes(raw)) {
-    return reply("✦ NOVA BOT\nТвой чат. Твои правила. Твоя NOVA.\n\nВыбери раздел или напиши «помощь».");
+    return reply("✦ NOVA BOT\n\nВыбери кнопку или напиши «команды».\nДля ролей и предупреждений напиши «управление».");
   }
-  if (["помощь","команды","help"].includes(cmd)) return reply(help);
+  if (["помощь","команды","help","все команды"].includes(raw)) return reply(help);
+  const moderator = !!cfg.owners.size && roles.indexOf(role) >= 2;
+  if (["управление","роли","модерация","админка"].includes(raw)) return reply(manageHelp(owner,moderator));
+  if (["как перевести","перевести","перевод"].includes(raw)) return reply(transferHelp);
   if (["стата","стат","статистика"].includes(cmd)) {
     const s = stats(state);
     return reply(`📊 СТАТИСТИКА NOVA\n\nУчастников в базе: ${s.users}\nСообщений обработано: ${s.messages}\nПредупреждений: ${s.warns}\n\nС момента подключения бота.`);
@@ -87,7 +150,7 @@ export function handle(state, m, cfg, now) {
     return reply(`👤 ПРОФИЛЬ NOVA\nID: ${id}\nРоль: ${role}\nУровень: ${Math.floor(user.xp/100)+1}\nОпыт: ${user.xp} XP\nСообщения: ${user.messages}\nПредупреждения: ${user.warns}\nБаланс: ${user.coins} NOVA Coins`);
   }
   if (["баланс","деньги"].includes(cmd)) return reply(`💰 ${user.coins} NOVA Coins\nДля награды используй «ежедневно».`);
-  if (["ежедневно","дейлик","daily"].includes(cmd)) {
+  if (["ежедневно","дейлик","daily","бонус","забрать бонус"].includes(raw)) {
     const today = new Date(now).toISOString().slice(0,10);
     if (user.lastDaily === today) return reply("⏳ Ты уже получил ежедневную награду. Возвращайся завтра.");
     if (!Number.isSafeInteger(user.coins + 100)) return reply("Достигнут предел баланса.");
@@ -95,16 +158,21 @@ export function handle(state, m, cfg, now) {
     user.coins += 100;
     return reply(`🎁 Ежедневная награда: +100 NOVA Coins\nБаланс: ${user.coins}`);
   }
-  if (cmd === "перевод") {
-    const amount = number(args[1]);
-    if (args.length !== 2 || !targetId || amount < 1 || targetId === id) return reply("Формат: перевод ID сумма");
-    if (user.coins < amount) return reply("Недостаточно NOVA Coins.");
+  const request = participantCommand(raw,m);
+  const { action, target:targetId, value, who } = request ?? {};
+  if (request?.error) return reply(request.error);
+  const usage = () => reply("Пример — «" + examples[action] + "».\n" + howToTag);
+  if (action === "transfer") {
+    const amount = number(value);
+    if (targetId === id) return reply("Нельзя перевести монеты самому себе.");
+    if (amount < 1) return usage();
+    if (user.coins < amount) return reply("Недостаточно NOVA Coins. У тебя " + user.coins + ".");
     const target = member(state, targetId, now);
     if (!Number.isSafeInteger(target.coins + amount)) return reply("Достигнут предел баланса получателя.");
     user.coins -= amount;
     target.coins += amount;
     audit(state, "transfer", id, targetId, { amount }, now);
-    return reply(`💸 Перевод выполнен: ${amount} NOVA Coins пользователю ${targetId}.`);
+    return reply("💸 " + who + " получил " + amount + " NOVA Coins. У тебя осталось " + user.coins + ".");
   }
   if (["топ","рейтинг"].includes(cmd)) {
     const top = Object.values(state.users).sort((a,b) => b.xp-a.xp || a.id-b.id).slice(0,10);
@@ -132,38 +200,46 @@ export function handle(state, m, cfg, now) {
     user.coins += 50;
     return reply("🎉 Верно! +50 NOVA Coins.", "games");
   }
-  if (cmd === "варн" || cmd === "снятьварн") {
-    const rank = roles.indexOf(role);
-    if (!cfg.owners.size || rank < 2) return denied();
-    const add = cmd === "варн", reason = args.slice(1).join(" ");
-    if (!targetId || (add ? !reason || reason.length > 250 : args.length !== 1)) {
-      return reply(add ? "Формат: варн ID причина (до 250 символов)" : "Формат: снятьварн ID");
-    }
+  if (action === "warn" || action === "unwarn") {
+    if (!moderator) return denied();
+    const add = action === "warn";
+    if (add ? !value || value.length > 250 : value) return usage();
     const current = state.users[targetId] || { id: targetId };
-    if (rank <= roles.indexOf(asRole(current, cfg.owners))) return denied();
-    if (!add && !current.warns) return reply("У пользователя нет предупреждений.");
+    if (roles.indexOf(role) <= roles.indexOf(asRole(current, cfg.owners))) {
+      return reply("Можно предупреждать только участников с ролью ниже твоей.");
+    }
+    if (!add && !current.warns) return reply("У участника нет предупреждений.");
     const target = member(state, targetId, now);
     target.warns += add ? 1 : -1;
-    audit(state, add ? "warn" : "unwarn", id, targetId, add ? {reason} : {}, now);
-    return reply(add ? `⚠️ Выдано предупреждение ID ${targetId}. Всего: ${target.warns}` : `Снято предупреждение. Осталось: ${target.warns}`);
+    audit(state, add ? "warn" : "unwarn", id, targetId, add ? {reason:value} : {}, now);
+    return reply((add ? "⚠️ Выдано предупреждение" : "✅ Снято предупреждение") +
+      " · " + who + "\nПредупреждений осталось — " + target.warns);
   }
-  if (cmd === "роль") {
+  if (action === "show") {
+    const current = state.users[targetId] || {id:targetId};
+    return reply("👤 " + who + " · " + asRole(current, cfg.owners));
+  }
+  if (action === "assign" || action === "remove") {
     if (!owner) return denied();
-    if (!targetId || !args[1]) return reply("Формат: роль ID название роли");
-    const roleName = roles.slice(0,-1).find(r => r.toLowerCase() === args.slice(1).join(" "));
-    if (!roleName) return reply("Неизвестная роль. Владельцы задаются в настройках. Напиши «помощь» для списка.");
     if (cfg.owners.has(targetId)) return reply("Нельзя менять роль владельца этой командой.");
+    if (action === "remove" && value) return usage();
+    const roleName = action === "remove" ? roles[0] :
+      roleAliases.get(value) ?? roles.slice(0,-1).find(r => r.toLowerCase() === value);
+    if (!roleName) return reply("Напиши «назначить @Иван модератор» или ответь участнику «назначить модератор».\n" +
+      "Доступны " + roles.slice(0,-1).join(", ").toLowerCase() + ".");
     member(state, targetId, now).role = roleName;
-    audit(state, "role", id, targetId, {role: roleName}, now);
-    return reply(`👑 Пользователю ${targetId} назначена роль: ${roleName}`);
+    audit(state, "role", id, targetId, {role:roleName}, now);
+    return reply("👑 " + who + " · " + roleName + "\nРоль действует во всех беседах NOVA BOT.");
   }
-  if (cmd === "монеты") {
+  if (action === "set" || action === "grant") {
     if (!owner) return denied();
-    const amount = number(args[1]);
-    if (!targetId || args.length !== 2 || amount < 0) return reply("Формат: монеты ID сумма");
-    member(state, targetId, now).coins = amount;
-    audit(state, "coins_set", id, targetId, {amount}, now);
-    return reply(`💰 Баланс ID ${targetId} установлен: ${amount} NOVA Coins`);
+    const amount = number(value), grant = action === "grant";
+    if (amount < (grant ? 1 : 0)) return usage();
+    const total = grant ? (state.users[targetId]?.coins ?? 100) + amount : amount;
+    if (!Number.isSafeInteger(total)) return reply("Слишком большая сумма. Баланс не изменён.");
+    member(state, targetId, now).coins = total;
+    audit(state, grant ? "coins_grant" : "coins_set", id, targetId, {amount}, now);
+    return reply("💰 " + who + (grant ? " · начислено " + amount : "") + "\nБаланс — " + total + " NOVA Coins.");
   }
   // Unknown messages count towards XP, as before, but never trigger unsolicited replies.
   return null;
