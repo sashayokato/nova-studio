@@ -8,6 +8,7 @@ import { handleModeration, intercept } from "./bot-moderation.mjs";
 import { handleFamily } from "./bot-family.mjs";
 import { handleTeam } from "./bot-team.mjs";
 import { handleEconomy } from "./bot-economy.mjs";
+import { registryCommand, registryGate } from "./bot-registry.mjs";
 const howToTag = "Набери @ и выбери человека из списка VK. Или ответь на его сообщение в чате и напиши команду без имени.";
 const examples = {
   transfer:"перевести @Иван 25", warn:"предупредить @Иван спам", unwarn:"снять предупреждение @Иван",
@@ -137,6 +138,8 @@ function inspectLink(input){
 export function handle(state, m, cfg, now) {
   const id = Number(m.from_id), peer = Number(m.peer_id);
   const chat = peer>2e9;
+  const gate=registryGate(state,m,cfg,now);
+  if(gate!==undefined) return gate;
   const blocked=intercept(state,m,cfg,now);
   if(blocked) return blocked;
   if(m.action) return greet(state,m,cfg);
@@ -155,6 +158,8 @@ export function handle(state, m, cfg, now) {
     ? parsed.replace(/[!?.,]+$/, "") : parsed;
   const [cmd,...args]=raw.split(" ");
   const owner=cfg.owners.has(id);
+  const registry=registryCommand(state,m,cfg,raw,now);
+  if(registry) return registry;
   const role=chatRole(state,peer,id,cfg);
   const gameKey=peer+":"+id;
   const moderator=!!cfg.owners.size && roles.indexOf(role)>=2;
@@ -166,7 +171,7 @@ export function handle(state, m, cfg, now) {
       "\n"+role+" · уровень "+(Math.floor(user.xp/100)+1)+"\n"+"▰".repeat(Math.floor(xp/10))+"▱".repeat(10-Math.floor(xp/10))+"  "+xp+" / 100 XP"+
       "\n\n💎 "+user.coins+" NOVA Coins · "+(user.lastDaily===today?"приз получен":"приз +100 доступен")+
       (chat?"\n\n/start · /правила · /состав · /управление":"\n\n/профиль · /игры · /семья · /баланс")+
-      "\nВсе разделы — /помощь.",chat?"room":"main");
+      "\nВсе разделы — /помощь."+(owner&&!chat?"\n🔐 /чаты · /блокировки":""),chat?"room":owner?"ownerMain":"main");
   }
   const page=guide(raw,user);
   if(page) return page;

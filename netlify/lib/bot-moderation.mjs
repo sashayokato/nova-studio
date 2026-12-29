@@ -1,6 +1,7 @@
 import {randomInt} from "node:crypto";
 import {audit,chatRole,isId,roles} from "./bot-state.mjs";
 import {linked} from "./bot-access.mjs";
+import {executeRegistry,settleRegistry} from "./bot-registry.mjs";
 
 const say = (message,menu="moderation")=>({message,menu});
 const level={kick:2,ban:2,unban:3,mute:2,unmute:2,skick:4,delete:2,mclear:2,clear:2,
@@ -11,7 +12,8 @@ const who=id=>"[id"+id+"|id"+id+"]";
 const can=(state,cfg,job,p)=>{
   const {actor,target,op}=job;
   const r=rank(state,p,actor,cfg);
-  return !!cfg.owners.size && r >= level[op] && (!target || (target!==actor && r>rank(state,p,target,cfg)));
+  return !!cfg.owners.size && !state.registry?.blocks?.[actor] && !state.registry?.blocks?.[p] &&
+    r>=level[op] && (!target || (target!==actor && r>rank(state,p,target,cfg)));
 };
 const sendEffect=effect=>({effect,menu:"moderation"});
 const time=t=>new Date(t).toISOString().slice(0,16).replace("T"," ")+" UTC";
@@ -116,6 +118,7 @@ export function handleModeration({state,m,raw,text,request,cfg,now}) {
 // a unique receipt and, for destructive operations, a consumed challenge arrive here.
 export async function execute(effect,cfg,fetch) {
   const {op,actor,peer,target,automatic}=effect;
+  if(op==="directory"||op==="notifyBlock") return executeRegistry(effect,cfg,fetch);
   const call=async(method,fields)=>{
     const res=await fetch("https://api.vk.com/method/"+method,{
       method:"POST",body:new URLSearchParams({...fields,access_token:cfg.token,v:"5.199"}),
@@ -178,6 +181,7 @@ export async function execute(effect,cfg,fetch) {
 
 export function settle(state,cfg,e,result,now) {
   const {op,actor,target,peer,automatic}=e;
+  if(op==="directory"||op==="notifyBlock") return settleRegistry(state,e,result);
   if(op==="subscribe"){
     const u=state.users[actor];
     if(!result.ok) return say(result.message,"money");

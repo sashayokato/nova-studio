@@ -12,6 +12,7 @@ const team = ["🎖 Состав","состав"];
 const reports = ["📋 Отчёты","отчёты"];
 const helpNav = [helpButton,home];
 const menus = {
+  owner: [[["💬 Чаты VK","чаты","primary"],["📚 Известные","известные"]],[["⛔ Блокировки","блокировки"],["🔐 Как блокировать","владелец"]],[["📝 Ошибки","ошибки"],home]],
   main: [[profile,money],[prize,games],[family,control],[["🏆 Топ","топ"],["📊 Статистика","стата"]],[helpButton]],
   room: [[group,control],[team,family],[profile,money],[prize,games],[helpButton]],
   profile: [[["🪪 Мой ID","getid"],["🏆 Топ","топ"]],[money,prize],[["📊 Статистика","стата"],family],helpNav],
@@ -27,6 +28,7 @@ const menus = {
   guide: [[["💬 Чат и ники","ники"],["🛡 Модерация","санкции"]],[["🔑 Права","права"],["⚙ Привязка","серверы"]],[["💰 Экономика","экономика"],["🏠 Семьи","семья помощь"]],[["📖 Формат справки","хелпрежим"],["🌐 Ссылки","info"]],back],
   logs: [[["🔇 Муты","mutelogs"],["⛔ Баны","логбан"]],[["👟 Кики","логкик"],["👑 Роли","логадм"]],[["📩 Входы","invlogs"],["🕒 Неактивные","inactivelist"]],[control,home]]
 };
+menus.ownerMain=[...menus.main.slice(0,-1),[helpButton,["🔐 Владелец","владелец","primary"]]];
 export function keyboard(name,inline) {
   const match = /^confirm:(\d{6})$/.exec(name);
   const rows = match ? [[["Подтвердить "+match[1],"подтвердить "+match[1],"negative"],["Отмена","отмена"]]]
