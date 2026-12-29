@@ -36,7 +36,7 @@ async function send(fetch, cfg, job) {
       });
       if (!http.ok) return { error: "HTTP_" + http.status, retry: true };
       const data = await http.json();
-      if (!data?.error && data?.response != null) return { sent: true };
+      if (!data?.error && data?.response != null) return { sent: true, fallback: attempt > 0 };
       const code = Number(data?.error?.error_code);
       if ([911,912].includes(code) && params.has("keyboard")) {
         params.delete("keyboard");
@@ -50,7 +50,7 @@ async function send(fetch, cfg, job) {
   return { error: "VK_KEYBOARD", retry: false };
 }
 
-async function dispatch(store, fetch, cfg, event, m, key) {
+async function dispatch(store, fetch, cfg, event, m, key, finish) {
   const result = await transact(store, cfg.group, (state, now) => {
     const prior = state.receipts[key.id];
     if (prior) {
@@ -75,8 +75,8 @@ async function dispatch(store, fetch, cfg, event, m, key) {
     receipt.lease = now + 8000;
     return { job: receipt.job };
   });
-  if (result.busy) return unavailable();
-  if (!result.job) return ok();
+  if (result.busy) return finish("busy", unavailable());
+  if (!result.job) return finish(result.skip ? "duplicate" : "ignored", ok());
 
   const delivery = await send(fetch, cfg, result.job);
   await transact(store, cfg.group, (state, now) => {
@@ -91,34 +91,46 @@ async function dispatch(store, fetch, cfg, event, m, key) {
     delete receipt.lease;
     if (!delivery.retry) delete receipt.job;
   });
-  if (delivery.error) console.warn("NOVA BOT messages.send", delivery.error);
-  return delivery.retry ? unavailable() : ok();
+  const buttons = delivery.fallback ? "fallback" : !result.job.menu ? "none" : result.job.inline ? "inline" : "persistent";
+  const stage = delivery.sent ? "answered" : delivery.retry ? "queued" : "failed";
+  return finish(stage, delivery.retry ? unavailable() : ok(), buttons, delivery.error);
 }
 
-export function createCallback({ store, env = readEnv, fetch = globalThis.fetch } = {}) {
+export function createCallback({ store, env = readEnv, fetch = globalThis.fetch, trace } = {}) {
   return async req => {
-    if (req.method !== "POST") return plain("method not allowed", 405);
+    // Trace only fixed labels, never request fields, response bodies or exception details.
+    let scope;
+    const finish = (stage, response, buttons, error) => {
+      const code = error && (/^(?:VK_(?:[0-9]{1,5}|NETWORK|RESPONSE|KEYBOARD)|HTTP_[1-5][0-9]{2})$/.test(error) ? error : "OTHER");
+      try { trace?.({ method: req.method === "POST" ? "POST" : "other", stage, status: response.status, scope, buttons, code }); }
+      catch { /* Logging must not alter VK acknowledgements. */ }
+      return response;
+    };
+    if (req.method !== "POST") return finish("method", plain("method not allowed", 405));
     let event;
-    try { event = await req.json(); } catch { return plain("bad request", 400); }
-    if (!event || typeof event.type !== "string") return plain("bad request", 400);
+    try { event = await req.json(); } catch { return finish("bad_json", plain("bad request", 400)); }
+    if (!event || typeof event.type !== "string") return finish("bad_event", plain("bad request", 400));
     const cfg = config(env);
-    if (!cfg.group || !cfg.secret) return unavailable();
-    if (!isId(event.group_id) || Number(event.group_id) !== cfg.group || !sameSecret(event.secret, cfg.secret)) {
-      return plain("forbidden", 403);
+    if (!cfg.group) return finish("group_not_configured", unavailable());
+    if (!cfg.secret) return finish("secret_not_configured", unavailable());
+    if (!isId(event.group_id) || Number(event.group_id) !== cfg.group) return finish("group_mismatch", plain("forbidden", 403));
+    if (!sameSecret(event.secret, cfg.secret)) {
+      return finish(event.secret ? "secret_mismatch" : "secret_missing", plain("forbidden", 403));
     }
-    if (event.type === "confirmation") return cfg.code ? plain(cfg.code) : unavailable();
-    if (event.type !== "message_new") return ok();
+    if (event.type === "confirmation") return cfg.code ? finish("confirmation", plain(cfg.code)) : finish("code_not_configured", unavailable());
+    if (event.type !== "message_new") return finish("unsupported_event", ok());
     const m = event.object?.message || event.object;
-    if (!m || !isId(m.from_id) || !isId(m.peer_id) || Number(m.out) === 1 || m.action) return ok();
-    if (!cfg.token) return unavailable();
+    if (!m || !isId(m.from_id) || !isId(m.peer_id)) return finish("invalid_sender", ok());
+    scope = Number(m.peer_id) >= 2_000_000_000 ? "chat" : "dm";
+    if (Number(m.out) === 1 || m.action) return finish("outgoing_or_action", ok());
+    if (!cfg.token) return finish("token_not_configured", unavailable());
     const key = messageKey(event, m);
-    if (!key) return plain("missing message id", 400);
+    if (!key) return finish("missing_id", plain("missing message id", 400));
     try {
-      return await dispatch(store ?? await getBotStore(), fetch, cfg, event, m, key);
+      return await dispatch(store ?? await getBotStore(), fetch, cfg, event, m, key, finish);
     } catch {
-      console.error("NOVA BOT: state unavailable");
-      return unavailable();
+      return finish("state_unavailable", unavailable());
     }
   };
 }
-export default createCallback();
+export default createCallback({ trace: entry => console.info("NOVA_CALLBACK", JSON.stringify(entry)) });
