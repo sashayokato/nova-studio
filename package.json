@@ -6,7 +6,7 @@
     "predev": "node build-updates.mjs",
     "dev": "netlify dev",
     "pretest": "node build-updates.mjs",
-    "test": "node --test tests/vk.test.mjs tests/admin.test.mjs tests/updates.test.mjs"
+    "test": "node --test tests/vk.test.mjs tests/admin.test.mjs tests/updates.test.mjs tests/vk-manager.test.mjs tests/access.test.mjs tests/chat.test.mjs tests/team.test.mjs tests/family.test.mjs tests/economy.test.mjs tests/auth.test.mjs tests/manager.test.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^10.7.13"

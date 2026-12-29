@@ -1,3 +1,4 @@
+import { sessionOwner } from "../lib/bot-auth.mjs";
 import { asRole, audit, config, getBotStore, isId, readEnv, readState, receiptExpiry, roles,
   sameSecret, stats, transact } from "../lib/bot-state.mjs";
 
@@ -106,7 +107,9 @@ export function createAdmin({store, env = readEnv} = {}) {
           const id = query.get("id"), cfg = config(env);
           if (!isId(id)) return fail("Укажите числовой VK ID.");
           if (!cfg.group) return fail("Проверьте VK_GROUP_ID.",503);
-          const user = (await readState(store ?? await getBotStore(),cfg.group)).users[id];
+          const db=store??await getBotStore();
+          if(!await sessionOwner(db,cfg,req)) return fail("Сначала войдите через VK на странице /manager.html.",403);
+          const user = (await readState(db,cfg.group)).users[id];
           return user ? json({profile:profile(user,cfg)}) : missing();
         }
         if (bot !== null) return fail("Неизвестный раздел.");
@@ -117,7 +120,12 @@ export function createAdmin({store, env = readEnv} = {}) {
       try { body = await req.json(); } catch { return fail("Некорректный запрос"); }
       if (!body || typeof body.action !== "string") return fail("Не указано действие.");
       const storage = store ?? await getBotStore();
-      if (body.action === "bot-warn" || body.action === "bot-unwarn") return await moderate(storage,config(env),body);
+      if (body.action === "bot-warn" || body.action === "bot-unwarn") {
+        const cfg=config(env);
+        if(!cfg.group || !cfg.owners.size) return fail("Проверьте настройки владельца.",503);
+        if(!await sessionOwner(storage,cfg,req)) return fail("Сначала войдите через VK на странице /manager.html.",403);
+        return await moderate(storage,cfg,body);
+      }
       return await manage(storage,body);
     } catch { return unavailable(); }
   };

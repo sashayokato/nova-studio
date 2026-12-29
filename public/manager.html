@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070a0b">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+  <title>Панель владельца · NOVA BOT</title>
+  <script src="/manager.js"></script>
+  <link rel="stylesheet" href="/manager.css">
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="nova" viewBox="0 0 64 48">
+      <path d="M0 48 13 0h12L45 31l8-31h11L51 48H39L19 17l-8 31Z" fill="currentColor"/>
+      <path d="M23 27 36 48H17Z" fill="#85f5ec"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="key" viewBox="0 0 24 24"><circle cx="7" cy="12" r="5"/><path d="M12 12h10m-3 0v4m-4-4v3"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 5"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-2-8h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M20 5v6h-6m6 0a8 8 0 1 0-1.6 6"/></symbol>
+    <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9l-6 3V7a3 3 0 0 1 3-3Z"/><path d="M8 10h8m-8 4h4"/></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2m0-17a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v1"/></symbol>
+    <symbol id="report" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Zm0 7v4m0 3v.2"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8m7-11v6l4 2"/></symbol>
+  </svg>
+  <header class="top wrap">
+    <a class="brand" href="/" aria-label="NOVA Studio, главная"><svg aria-hidden="true"><use href="#nova"/></svg>NOVA <span>BOT</span></a>
+    <a class="external" id="community" href="https://vk.ru/novabots" target="_blank" rel="noopener noreferrer">Сообщество VK <svg class="icon"><use href="#out"/></svg></a>
+    <div id="account" hidden>
+      <span id="owner"></span>
+      <button id="logout" type="button" class="outline"><svg class="icon"><use href="#exit"/></svg>Выйти</button>
+    </div>
+  </header>
+  <main>
+    <div id="login" class="landing wrap">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 720 680" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="space">
+              <stop stop-color="#7af6eb"/><stop offset=".37" stop-color="#1b989d" stop-opacity=".86"/>
+              <stop offset=".62" stop-color="#0e515a" stop-opacity=".38"/><stop offset="1" stop-color="#063737" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="planet" cx=".59" cy=".65" r=".67">
+              <stop stop-color="#05080a"/><stop offset=".55" stop-color="#080f13"/>
+              <stop offset=".77" stop-color="#11252c"/><stop offset=".91" stop-color="#2a7379"/>
+              <stop offset=".97" stop-color="#7fece1"/><stop offset="1" stop-color="white"/>
+            </radialGradient>
+            <linearGradient id="light" x1="0" y1="0" x2=".8" y2="1">
+              <stop stop-color="#fff"/><stop offset=".26" stop-color="#c5fff9"/><stop offset=".56" stop-color="#84e1de"/>
+              <stop offset="1" stop-color="#37848d" stop-opacity=".1"/>
+            </linearGradient>
+            <linearGradient id="ring">
+              <stop stop-color="#79e3dd"/><stop offset=".27" stop-color="#bdfffa"/>
+              <stop offset=".49" stop-color="#eafffe"/><stop offset=".7" stop-color="#84dfdd"/><stop offset="1" stop-color="#3095a0"/>
+            </linearGradient>
+            <linearGradient id="metal" x1=".2" y1="0" x2=".5" y2="1">
+              <stop stop-color="white"/><stop offset=".46" stop-color="#ecffff"/><stop offset="1" stop-color="#85dfd6"/>
+            </linearGradient>
+            <filter id="soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+            <filter id="flare" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="4"/></filter>
+            <filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+            <g id="spark" fill="white">
+              <circle r="8" fill="#4dfff0" filter="url(#flare)"/>
+              <path d="M-26 0C-2-1-2-1 0-26 1-2 1-2 26 0 1 1 1 1 0 26-1 1-1 1-26 0Z"/>
+              <circle r="2.7"/>
+            </g>
+            <g id="front" fill="none" stroke="url(#ring)">
+              <path d="M-333 0a333 68 0 0 0 666 0" stroke-width="1.8"/>
+              <path d="M-326 0a326 63 0 0 0 652 0" stroke-width=".75" opacity=".8"/>
+              <path d="M-339 0a339 74 0 0 0 678 0" opacity=".53" stroke-dasharray="1 3"/>
+            </g>
+            <path id="letter" d="M-86 64-51-64h32L34 19l21-83h31L51 64H19L-34-19l-21 83Z"/>
+          </defs>
+          <g transform="translate(356 340)">
+            <circle r="335" fill="url(#space)"/>
+            <g id="stars" fill="#d4ffff"></g>
+            <g stroke="#78e4de" opacity=".34" fill="none">
+              <circle r="240" stroke-width=".65"/>
+              <circle r="255" stroke-width="5" stroke-dasharray=".8 12.55"/>
+              <circle r="281" stroke-width=".6" stroke-dasharray="1 6"/>
+              <path d="M-291 0h32m518 0h32M0-291v32m0 518v32"/>
+              <ellipse rx="293" ry="181" transform="rotate(58)" stroke-width=".7"/>
+            </g>
+            <g transform="rotate(-22)">
+              <use href="#front" transform="scale(1 -1)"/>
+              <ellipse rx="315" ry="52" stroke="url(#ring)" stroke-width="1" fill="none" opacity=".32"/>
+            </g>
+            <circle r="179" fill="none" stroke="#61faf1" stroke-width="10" opacity=".47" filter="url(#soft)"/>
+            <circle r="181" fill="url(#planet)" stroke="url(#light)" stroke-width="2.5"/>
+            <circle r="180" fill="white" opacity=".09" filter="url(#dust)"/>
+            <g transform="translate(0 -11) scale(.93)">
+              <use href="#letter" fill="#58ece3" opacity=".19" filter="url(#soft)"/>
+              <use href="#letter" fill="url(#metal)"/>
+              <path d="M-25 8 11 64H-41Z" fill="#55efdb"/>
+            </g>
+            <g transform="rotate(-22)">
+              <use href="#front" stroke-width="8" filter="url(#flare)" opacity=".8"/>
+              <use href="#front"/>
+              <use href="#spark" transform="translate(-115 64) scale(.72)"/>
+              <circle cx="247" cy="46" r="3" fill="white"/>
+            </g>
+            <use href="#spark" transform="translate(-110 -144) scale(1.35)"/>
+            <use href="#spark" transform="translate(178 -213) scale(.48)"/>
+            <use href="#spark" transform="translate(115 210) scale(.38)"/>
+            <circle cx="-240" r="3" fill="#76f1e4"/>
+            <circle cx="229" cy="72" r="5" fill="#070a0b" stroke="#75e3dd"/>
+          </g>
+        </svg>
+      </div>
+      <section class="signin" aria-labelledby="headline">
+        <p class="eyebrow"><svg class="icon"><use href="#lock"/></svg> Доступ через VK</p>
+        <h1 id="headline">Панель владельца</h1>
+        <p class="intro">Отправьте команду <b>/вход</b> в личные сообщения NOVA&nbsp;BOT с&nbsp;аккаунта владельца.</p>
+        <div class="entry-actions">
+          <a class="button primary" href="https://vk.me/novabots" rel="noopener noreferrer" target="_blank">
+            <svg class="vk" viewBox="0 0 32 20" aria-hidden="true"><path fill="currentColor" d="M0 1h5.2c.3 8 3.8 11.6 6.7 12.3V1H17v7c2.8-.3 5.7-3.4 6.7-7h5.1a14 14 0 0 1-6.2 8.8 14.5 14.5 0 0 1 7.5 9.2h-5.7c-1.2-3.5-3.9-6-7.4-6.3V19h-.6C6.5 19 .5 12.5 0 1Z"/></svg>
+            Написать боту <svg class="icon"><use href="#out"/></svg>
+          </a>
+          <button type="button" class="outline" id="copy-command" title="Скопировать команду" aria-label="Скопировать команду /вход"><span>/вход</span><svg class="icon"><use id="copy-icon" href="#copy"/></svg></button>
+        </div>
+        <form id="login-form" autocomplete="off">
+          <label for="code">Одноразовый код</label>
+          <p id="hint">Откройте ссылку из ответа или введите код в течение 5 минут.</p>
+          <div class="input-wrap"><svg class="icon"><use href="#key"/></svg>
+            <input id="code" type="password" maxlength="43" required autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Код из сообщения VK" aria-describedby="hint">
+          </div>
+          <button type="submit" class="button enter" id="enter" disabled>Войти в панель <svg class="icon"><use href="#arr"/></svg></button>
+        </form>
+        <p id="login-status" role="status">Проверяем сеанс…</p>
+        <noscript>Для входа нужен JavaScript. Включите его и обновите страницу.</noscript>
+      </section>
+    </div>
+    <div id="dashboard" class="wrap" hidden>
+      <div class="section-title">
+        <h1>Управление ботом</h1>
+        <button id="refresh" type="button" class="outline"><svg class="icon"><use href="#refresh-icon"/></svg>Обновить</button>
+      </div>
+      <dl id="stats"></dl>
+      <nav id="tabs" aria-label="Разделы панели">
+        <button data-tab="chats" type="button"><svg class="icon"><use href="#chat"/></svg>Беседы</button>
+        <button data-tab="users" type="button"><svg class="icon"><use href="#people"/></svg>Пользователи</button>
+        <button data-tab="blocks" type="button"><svg class="icon"><use href="#lock"/></svg>Блокировки</button>
+        <button data-tab="issues" type="button"><svg class="icon"><use href="#report"/></svg>Обращения</button>
+        <button data-tab="audit" type="button"><svg class="icon"><use href="#history"/></svg>Журнал</button>
+      </nav>
+      <p role="status" id="status"></p>
+      <div class="workspace">
+        <section class="directory" aria-label="Список записей">
+          <div class="tools">
+            <div class="input-wrap"><svg class="icon"><use href="#search-icon"/></svg>
+              <input type="search" id="search" aria-label="Поиск по списку" placeholder="Найти по названию или ID" autocomplete="off">
+            </div>
+            <div id="source" role="group" aria-label="Источник бесед">
+              <button type="button" id="local">В базе</button>
+              <button type="button" id="vk">В VK</button>
+            </div>
+          </div>
+          <p id="list-hint"></p>
+          <div id="records"></div>
+          <div id="pages">
+            <button type="button" class="outline" id="prev" aria-label="Назад"><svg class="icon"><use href="#arr"/></svg></button>
+            <span id="page"></span>
+            <button type="button" class="outline" id="next" aria-label="Далее"><svg class="icon"><use href="#arr"/></svg></button>
+          </div>
+        </section>
+        <section id="controls" aria-labelledby="target">
+          <p class="eyebrow" id="scope"></p>
+          <h2 id="target" tabindex="-1"></h2>
+          <p id="details"></p>
+          <form id="actions" autocomplete="off">
+            <label id="category-wrap">Раздел<select id="category"></select></label>
+            <label id="operation-wrap">Действие<select id="operation"></select></label>
+            <div id="fields"></div>
+            <p id="action-hint"></p>
+            <button type="submit" class="button primary" id="run">Выполнить <svg class="icon"><use href="#arr"/></svg></button>
+          </form>
+          <div id="result" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <a href="/">NOVA STUDIO</a>
+    <a class="external" href="/nova-bot-preview.html" target="_blank" rel="noopener noreferrer">Справочник команд <svg class="icon"><use href="#out"/></svg></a>
+  </footer>
+  <dialog id="confirmation" aria-labelledby="question" aria-describedby="confirm-body">
+    <p class="eyebrow"><svg class="icon"><use href="#lock"/></svg> NOVA BOT</p>
+    <h2 id="question">Подтвердите действие</h2>
+    <p id="confirm-body"></p>
+    <div class="entry-actions">
+      <button type="button" id="cancel" class="outline" autofocus>Отмена</button>
+      <button type="button" id="confirm" class="primary">Подтвердить</button>
+    </div>
+  </dialog>
+</body>
+</html>
