@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { createAdmin } from "../netlify/functions/admin.mjs";
 import { createCallback } from "../netlify/functions/vk-callback.mjs";
 import { createStore } from "./store.mjs";
+import { issueLogin, exchangeLogin } from "../netlify/lib/bot-auth.mjs";
+import { config } from "../netlify/lib/bot-state.mjs";
 
 const settings = {
   VK_GROUP_ID:"123", VK_GROUP_TOKEN:"unit-only-vk", VK_CONFIRMATION_CODE:"unit-only-code",
@@ -20,14 +22,20 @@ function setup(seed={}, overrides={}) {
     messages.push(p.body.get("message"));
     return Response.json({response:1});
   }});
+  let cookie="";
+  const signIn=async()=>{
+    const cfg=config(env);
+    const {code}=await issueLogin(store,cfg,42);
+    cookie=(await exchangeLogin(store,cfg,code)).cookie.split(";")[0];
+  };
   const call = (query="", body, token=settings.ADMIN_TOKEN) => admin(new Request("https://example.test/admin"+query,{
-    headers:{authorization:"Bearer "+token}, method: body ? "POST":"GET", body:body ? JSON.stringify(body):undefined
+    headers:{authorization:"Bearer "+token,cookie}, method: body ? "POST":"GET", body:body ? JSON.stringify(body):undefined
   }));
   const bot = (text,id=25) => cb(new Request("https://example.test/callback",{
     method:"POST",body:JSON.stringify({type:"message_new",group_id:123,event_id:randomUUID(),
       secret:settings.VK_CALLBACK_SECRET,object:{message:{peer_id:id,from_id:id,text}}})
   }));
-  return {store,call,bot,messages,values};
+  return {store,call,bot,messages,values,signIn};
 }
 const warn = (id=25) => ({action:"bot-warn",id,requestId:randomUUID(),reason:"спам"});
 
@@ -61,6 +69,7 @@ test("статус показывает только признаки настр
 });
 test("профиль переносится без потери монет и без наследования роли владельца",async()=>{
   const f=setup();
+  await f.signIn();
   await f.bot("профиль");
   assert.match(f.messages[0],/817 NOVA Coins/);
   assert.match(f.messages[0],/Пользователь/);
@@ -76,8 +85,11 @@ test("профиль переносится без потери монет и б
 });
 test("смена сообщества не переносит прежние роли и баланс в новый паблик",async()=>{
   const f=setup();
+  await f.signIn();
   await f.bot("профиль");
   f.values.VK_GROUP_ID="456";
+  assert.equal((await f.call("?bot=profile&id=25")).status,403);
+  await f.signIn();
   assert.equal((await f.call("?bot=profile&id=25")).status,404);
   assert.equal((await (await f.call("?bot=status")).json()).users,0);
 });
@@ -87,10 +99,14 @@ test("сбой списка владельцев останавливает мо
   f.values.NOVA_OWNER_IDS="";
   await f.bot("варн 42 спам");
   assert.match(f.messages.at(-1),/Недостаточно прав/);
-  assert.equal((await (await f.call("?bot=profile&id=42")).json()).profile.warns,0);
+  assert.equal((await f.call("?bot=profile&id=42")).status,403);
+  assert.equal((await f.store.get("nova/v2/123/state")).users[42].warns,0);
 });
 test("панель и VK используют один профиль, повторное нажатие с тем же UUID безопасно",async()=>{
   const f=setup();
+  assert.equal((await f.call("?bot=profile&id=25")).status,403);
+  assert.equal((await f.call("",warn())).status,403);
+  await f.signIn();
   const change=warn();
   await Promise.all([f.call("",change),f.call("",change)]);
   await f.bot("профиль");
