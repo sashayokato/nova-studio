@@ -1,3 +1,10 @@
+/telegram*
+  Cache-Control: private, no-store
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'self' https://web.telegram.org https://*.telegram.org
+
 /NOVA-Browser-0.5.7-Portable.exe
   Content-Type: application/octet-stream
   Content-Disposition: attachment; filename="NOVA-Browser-0.5.7-Portable.exe"

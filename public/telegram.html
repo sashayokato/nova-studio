@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070a0b">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://telegram.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>NOVA BOT · Telegram</title>
+  <script defer src="https://telegram.org/js/telegram-web-app.js?65"></script>
+  <link rel="stylesheet" href="/telegram.css">
+  <script defer src="/telegram.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 64 48">
+      <path d="M0 48 13 0h12L45 31l8-31h11L51 48H39L19 17l-8 31Z" fill="currentColor"/>
+      <path d="M23 27 36 48H17Z" fill="#70f2df"/>
+    </symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6m6 0a8 8 0 1 0-1.6 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H4v12h1"/></symbol>
+    <symbol id="gift" viewBox="0 0 24 24"><path d="M2 8h20v5H2zm2 5v8h16v-8M12 8v13M12 8C12 3 6 0 6 5c0 3 3 3 6 3Zm0 0c0-5 6-8 6-3 0 3-3 3-6 3Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0Zm0 2H2c0 5 1 7 5 7m11-7h4c0 5-1 7-5 7m-5 2v6m-5 1h10"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M12 5h6c2 0 3 3 4 8s0 9-5 4l-2-2H9l-2 2c-5 5-6 1-5-4s2-8 4-8h6ZM6 10h4M8 8v4m7-2v.1m3-2v.1"/></symbol>
+  </svg>
+  <header class="line">
+    <a class="brand" href="/" aria-label="NOVA Studio"><svg aria-hidden="true"><use href="#mark"/></svg>NOVA <span>BOT</span></a>
+    <span id="mode" class="tag">TELEGRAM</span>
+  </header>
+  <main>
+    <div id="startup" role="status">Загружаем профиль…</div>
+    <noscript>Для запуска NOVA BOT включи JavaScript.</noscript>
+    <section id="workspace" hidden aria-label="Профиль NOVA">
+      <div id="preview" hidden>
+        <p>Демо работает на этой странице. Тестовые монеты и результаты исчезнут при перезагрузке.</p>
+        <a hidden id="open" target="_blank" rel="noopener noreferrer">Открыть в Telegram ↗</a>
+      </div>
+      <div class="line profile">
+        <div class="avatar" id="avatar" aria-hidden="true"></div>
+        <div class="identity">
+          <h1 id="name" dir="auto"></h1>
+          <button type="button" class="muted" id="copy-id" aria-label="Скопировать свой Telegram ID">
+            <span id="identifier"></span><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
+          </button>
+        </div>
+        <button id="reload" type="button" aria-label="Обновить профиль" title="Обновить профиль"><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg></button>
+      </div>
+      <div class="wallet">
+        <svg id="art" aria-hidden="true" viewBox="-180 -150 360 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="aura">
+              <stop stop-color="#35e4d7" stop-opacity=".73"/><stop offset="1" stop-color="#26978b" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="rim" x1="0" y1="0" x2=".8" y2="1">
+              <stop stop-color="#fff"/><stop offset=".18" stop-color="#84dfdd"/><stop offset=".4" stop-color="#154846"/>
+              <stop offset=".5" stop-color="#91fff1"/><stop offset=".65" stop-color="#196560"/><stop offset=".89" stop-color="#efffff"/><stop offset="1" stop-color="#009e95"/>
+            </linearGradient>
+            <linearGradient id="face" x1="0" y1=".1" x2=".82" y2="1">
+              <stop stop-color="#62efe2"/><stop offset=".25" stop-color="#155b58"/><stop offset=".59" stop-color="#051b20"/><stop offset=".87" stop-color="#0e4746"/><stop offset="1" stop-color="#5aebe1"/>
+            </linearGradient>
+            <path id="star" d="M-12 0Q0-.5 0-12Q.5 0 12 0Q0 .5 0 12Q-.5 0-12 0" fill="#ecffff"/>
+          </defs>
+          <circle r="150" fill="url(#aura)"/>
+          <g transform="rotate(-25)" fill="none" stroke="#70f2df">
+            <ellipse rx="168" ry="43" opacity=".53"/>
+            <ellipse rx="149" ry="38" stroke-width="2"/>
+            <ellipse rx="115" ry="113" opacity=".3" stroke-dasharray="1 9"/>
+          </g>
+          <g transform="rotate(18) scale(.81 1)">
+            <circle cx="10" r="87" fill="url(#rim)" stroke="#c1fff7" stroke-width="1.5"/>
+            <circle r="87" fill="url(#rim)" stroke="#e1fff9"/>
+            <circle r="81" fill="url(#face)" stroke="#052427" stroke-width="2"/>
+            <circle r="72" stroke="#cafff9" opacity=".65" fill="none" stroke-width="4" stroke-dasharray="1.6 5.94"/>
+            <circle r="64" stroke="url(#rim)" stroke-width="1.5" fill="none"/>
+            <use href="#mark" x="-46" y="-35" width="92" height="70" color="#e8fffe"/>
+          </g>
+          <g transform="rotate(-25)" fill="none">
+            <path d="M-168 0a168 43 0 0 0 336 0" stroke="url(#rim)" stroke-width="1.5"/>
+            <path d="M-149 0a149 38 0 0 0 298 0" stroke="#bdfff7" stroke-width="2"/>
+          </g>
+          <use href="#star" x="85" y="-92"/><use href="#star" x="-123" y="76"/><use href="#star" x="101" y="34"/>
+        </svg>
+        <p class="tag">Баланс</p>
+        <div class="balance"><strong id="coins"></strong><span>NOVA Coins</span></div>
+        <div class="line metrics"><span id="level"></span><span id="xp"></span><span id="messages"></span></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="daily" type="button"><svg aria-hidden="true" class="icon"><use href="#gift"/></svg><span id="claim">Забрать +100</span></button>
+        <button id="send" type="button"><svg aria-hidden="true" class="icon"><use href="#arrow"/></svg>Перевести</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="grid">
+        <section class="panel games">
+          <h2><svg aria-hidden="true" class="icon"><use href="#play"/></svg>Мини-игры</h2>
+          <div class="switch" aria-label="Выбери игру" role="group">
+            <button type="button" id="dice-mode" aria-pressed="true">Кубик</button>
+            <button type="button" id="guess-mode" aria-pressed="false">Угадай число</button>
+          </div>
+          <div id="dice-game">
+            <div class="game-strip">
+              <div id="die" aria-hidden="true"></div>
+              <p id="dice-result" aria-live="polite">Бросай кубик и получай игровые монеты.</p>
+            </div>
+            <button class="wide" type="button" id="dice">Бросить кубик</button>
+          </div>
+          <div id="guess-game" hidden>
+            <div class="game-strip"><p id="guess-result" aria-live="polite">Выбери число от 1 до 5. Получится угадать с одной попытки?</p></div>
+            <div id="numbers" role="group" aria-label="Выбрать число">
+              <button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button>
+            </div>
+          </div>
+        </section>
+        <section class="panel rating">
+          <h2><svg aria-hidden="true" class="icon"><use href="#cup"/></svg>Лидеры <span class="tag">NOVA Coins</span></h2>
+          <ol id="top"></ol>
+        </section>
+      </div>
+      <p class="note">NOVA Coins — игровые монеты. Ежедневный бонус обновляется в 00:00 UTC.</p>
+    </section>
+  </main>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <form id="form" autocomplete="off">
+      <h2 id="sheet-title">Перевод монет</h2>
+      <div id="fields">
+        <p id="hint"></p>
+        <label>Telegram ID получателя<input id="target" maxlength="16" inputmode="numeric" pattern="[1-9][0-9]*" required placeholder="123456789"></label>
+        <label>Сумма в NOVA Coins<input id="amount" maxlength="16" inputmode="numeric" pattern="[1-9][0-9]*" required placeholder="25"></label>
+      </div>
+      <p hidden id="review"></p>
+      <p id="validation" role="alert"></p>
+      <div class="actions"><button id="cancel" type="button">Отмена</button><button class="primary" type="submit" id="submit">Далее</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
