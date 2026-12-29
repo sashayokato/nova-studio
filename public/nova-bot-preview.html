@@ -1,53 +1,394 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVA BOT — Control Center</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA BOT — меню и команды для VK</title>
+<meta name="description" content="Попробуй меню NOVA BOT для бесед и личных сообщений VK. Найди команду для игры, семьи, состава или управления чатом.">
 <style>
-:root{color-scheme:dark;--bg:#090b10;--panel:#121722;--line:#252d3b;--muted:#929bad;--white:#f5f7fb;--accent:#a9c7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1b2638 0,transparent 35%),var(--bg);color:var(--white);font:15px Inter,system-ui,sans-serif}.wrap{max-width:1050px;margin:auto;padding:28px 18px}.top{display:flex;align-items:center;gap:14px;margin-bottom:26px}.logo{width:54px;height:54px;border:1px solid #49566b;border-radius:16px;display:grid;place-items:center;font-size:30px;font-weight:800;background:#171e2b}.sub,.muted{color:var(--muted)}h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 14px}.tag{font-size:11px;letter-spacing:2px;color:var(--accent)}.hero,.card{background:linear-gradient(145deg,#151d2a,#10151e);border:1px solid var(--line);border-radius:20px;padding:20px}.hero{margin-bottom:18px}.hero p{color:#b5c0d0;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{min-height:125px}.ico{font-size:24px;margin-bottom:12px}.card b{display:block;margin-bottom:6px}.pill{display:inline-block;padding:6px 10px;border:1px solid #34445e;border-radius:99px;color:#c5d8ff;font-size:12px}.commands{margin-top:18px}.cmd{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}.cmd code{color:#d7e5ff}.foot{margin-top:22px;color:var(--muted);font-size:12px}
-.nav-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:22px}
-.nav-actions a{color:var(--white);text-decoration:none;padding:12px 18px;font-weight:650;border:1px solid #49566b;border-radius:10px}
-.nav-actions a:first-child{background:#85f5ec;color:#082122;border-color:#85f5ec}
-.nav-actions a:hover{box-shadow:0 0 24px #85f5ec24}
-.cmd{gap:12px;flex-wrap:wrap}
-.commands h3{margin:22px 0 4px;color:#85f5ec;font-size:15px}
-.commands p{line-height:1.55;color:#b5c0d0;margin:10px 0}
-.commands code{overflow-wrap:anywhere}
-.commands .mention{color:#85f5ec}
-.commands .example{border-left:2px solid #85f5ec;padding-left:14px}
-@media(max-width:540px){.cmd{flex-direction:column;gap:4px}.wrap{padding:18px 14px}.sub{font-size:12px}.nav-actions a{width:100%;text-align:center}}
-</style></head><body><main class="wrap">
-<header class="top"><div class="logo">N</div><div><div class="tag">COMMUNITY MANAGEMENT SYSTEM</div><h1>NOVA BOT</h1><div class="sub">VK • CYBERPUNK CONTROL CENTER</div></div></header>
-<section class="hero"><span class="pill">VK EDITION · ПРЕВЬЮ</span><h2 style="margin-top:15px">Твой чат. Твои правила. Твоя NOVA.</h2><p>Единая система для личных сообщений сообщества и бесед ВКонтакте. Русские команды, кнопочная навигация, профили, статистика, экономика и мини-игры.</p>
-<div class="nav-actions"><a href="https://vk.ru/novabots" target="_blank" rel="noopener noreferrer">Сообщество VK ↗</a><a href="/">NOVA STUDIO</a></div></section>
-<section class="grid">
-<div class="card"><div class="ico">📊</div><b>Статистика</b><span class="muted">Участники, сообщения, активность</span></div>
-<div class="card"><div class="ico">🛡️</div><b>Модерация</b><span class="muted">Предупреждения и журнал действий</span></div>
-<div class="card"><div class="ico">👑</div><b>Роли и доступы</b><span class="muted">Владелец и назначаемые права</span></div>
-<div class="card"><div class="ico">🎮</div><b>Мини-игры</b><span class="muted">Кубик и угадывание числа от 1 до 5</span></div>
-<div class="card"><div class="ico">💰</div><b>NOVA Coins</b><span class="muted">Баланс и игровые награды</span></div>
-<div class="card"><div class="ico">⚙️</div><b>Автоматизация</b><span class="muted">Ежедневные награды и уровни за опыт</span></div>
-</section>
-<section class="card commands"><h2>Русские команды</h2>
-<div class="cmd"><code>меню · помощь</code><span class="muted">Кнопки и список команд</span></div>
-<div class="cmd"><code>стата · статистика</code><span class="muted">Статистика бота</span></div>
-<div class="cmd"><code>профиль · баланс</code><span class="muted">Роль, уровень, опыт и монеты</span></div>
-<div class="cmd"><code>ежедневно</code><span class="muted">100 монет раз в сутки</span></div>
-<div class="cmd"><code>топ</code><span class="muted">Десятка лидеров по опыту</span></div>
-<div class="cmd"><code>игры · кубик</code><span class="muted">Выбор игры и бросок кубика</span></div>
-<div class="cmd"><code>число · угадай 3</code><span class="muted">Одна попытка за 60 секунд</span></div>
-<h3>Как выбрать участника</h3>
-<p>В беседе набери <code>@</code> и выбери человека из списка VK. В примерах это <span class="mention">@Иван</span>.</p>
-<div class="cmd"><code>перевести @Иван 25</code><span class="muted">Перевести Ивану 25 монет со своего баланса</span></div>
-<p class="example">Можно ещё проще. Ответь на сообщение Ивана командой <code>перевести 25</code>. Бот поймёт, кому отправить монеты. Так же работают команды ниже.</p>
-<h3>Для модераторов и старших ролей</h3>
-<div class="cmd"><code>предупредить @Иван спам</code><span class="muted">Выдать предупреждение за спам</span></div>
-<div class="cmd"><code>снять предупреждение @Иван</code><span class="muted">Снять одно предупреждение</span></div>
-<p>Предупреждения можно выдавать и снимать только у участников с ролью ниже твоей.</p>
-<h3>Только для владельца</h3>
-<div class="cmd"><code>назначить @Иван модератор</code><span class="muted">Дать права модератора NOVA BOT</span></div>
-<div class="cmd"><code>снять роль @Иван</code><span class="muted">Вернуть роль «Пользователь»</span></div>
-<div class="cmd"><code>выдать монеты @Иван 50</code><span class="muted">Прибавить 50 монет к текущему балансу</span></div>
-<div class="cmd"><code>установить баланс @Иван 500</code><span class="muted">Сделать баланс равным 500 монетам</span></div>
-<p>Роли, предупреждения и баланс общие для всех бесед NOVA BOT в этом сообществе. Права участников в самом VK остаются прежними.</p>
-<p>Прежние команды с числовым ID тоже работают, например <code>перевод 123456 25</code>.</p>
-</section><div class="foot">NOVA STUDIO · Пример команд. После подключения бота напиши «меню» в сообщениях сообщества.</div>
-</main></body></html>
+:root{color-scheme:dark;--bg:#090c0e;--surf:#111619;--line:#253034;--text:#f4f8fa;--muted:#a6b5ba;--a:#79f4d5;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3,p{margin:0}button,input,a{font:inherit;color:inherit}button,a{cursor:pointer}button{background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+a{text-decoration:none}a:hover,.reset:hover{color:var(--a)}
+code{color:var(--a);font:500 14px/1.5 var(--mono);overflow-wrap:anywhere}
+.wrap{width:min(1100px,100% - 44px);margin:auto}
+header,footer,.pair,.brand,.links,.modes,.strip,.row,.search,.filters{display:flex;align-items:center}
+header,footer,.pair{justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line)}
+.brand{gap:11px;font-size:15px;letter-spacing:.07em;font-weight:800}
+.brand svg{width:30px;color:var(--a)}
+.links{gap:24px;font-size:14px}.accent{color:var(--a)}
+.hero{display:grid;grid-template-columns:1fr minmax(365px, .92fr);gap:clamp(24px,6vw,80px);align-items:center;padding:55px 0 62px;position:relative;isolation:isolate}
+.hero:before,.hero:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.hero:before{background:radial-gradient(ellipse at 70% 40%,#1c5e513f,transparent 58%)}
+.hero:after{background-image:linear-gradient(#69edd91a 1px,transparent 1px),linear-gradient(90deg,#69edd91a 1px,transparent 1px);background-size:35px 35px;mask-image:radial-gradient(ellipse at 72% 45%,black,transparent 68%)}
+.eyebrow,.panel-tag,.group-label{font:600 11px/1.45 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--a)}
+.eyebrow:before{content:"";display:inline-block;width:28px;height:2px;background:var(--a);vertical-align:middle;margin-right:10px}
+h1{font-size:clamp(52px,7vw,88px);line-height:1;letter-spacing:-.07em;margin:19px 0 22px;font-weight:850}
+.lead{font-size:clamp(21px,2.4vw,27px);line-height:1.26;letter-spacing:-.03em;max-width:22em;text-wrap:balance;font-weight:600}
+.dim,.explain,footer,.hint{color:var(--muted)}
+.explain{margin:15px 0 24px;max-width:425px;line-height:1.65}
+.cta{display:inline-flex;gap:22px;align-items:center;background:var(--a);color:#08241f;padding:12px 19px;font-weight:700;border-radius:11px}
+.cta:hover{background:#bbffed;color:#06231d}
+.sim{position:relative;background:linear-gradient(150deg,#192426,#101619 58%);border:1px solid #344d4b;border-radius:23px;padding:20px;box-shadow:0 12px 42px #0005}
+.sim .pair{margin-bottom:15px;flex-wrap:wrap}
+.modes{gap:2px;padding:4px;background:#090e10;border:1px solid var(--line);border-radius:11px}
+.modes button,.filters button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border-radius:8px;font-size:13px;font-weight:600;padding:7px 12px;color:#c3d1d6}
+.modes button[aria-pressed=true],.filters button[aria-pressed=true]{background:#183c36;color:var(--a)}
+.modes button:hover,.filters button:hover{color:white;background:#243237}
+.response{background:#0b1114;border:1px solid var(--line);border-radius:5px 15px 15px 15px;padding:13px 15px;margin-bottom:12px;min-height:115px;overflow-wrap:anywhere;font-size:14px}
+.response strong{display:block;color:var(--a);font-weight:650;margin-bottom:4px}
+.keys{display:grid;align-content:start;gap:6px;min-height:239px}
+.row{gap:6px;align-items:stretch}
+.row button{flex:1;min-width:0;font-size:14px;font-weight:540;border:1px solid #2d3b41;border-radius:9px;min-height:43px;background:#1f292f;padding:7px 5px}
+.row .primary{background:#203d53;border-color:#30536f}.row .positive{background:#155345;border-color:#217261}
+.row button:hover{border-color:var(--a);filter:brightness(1.13)}
+.row button:active{transform:translateY(1px)}
+.strip{justify-content:space-between;gap:10px;margin-top:12px;font-size:12px}
+.reset{color:var(--a);white-space:nowrap;min-height:28px}.reset:hover{text-decoration:underline}
+#commands{padding-top:32px;border-top:1px solid var(--line)}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.18;letter-spacing:-.04em}
+.search{width:min(400px,100%);gap:10px;padding:0 14px;background:var(--surf);border:1px solid #354449;border-radius:11px}
+.search svg{width:19px;flex:none;color:var(--muted)}
+.search input{padding:12px 0;min-width:0;flex:1;background:none;border:0;font-size:16px}
+.search:focus-within{border-color:var(--a)}
+.search input:focus{outline:none}.search input::placeholder{color:#8f9ea5}
+.filters{gap:7px;flex-wrap:wrap;margin:20px 0 14px}
+.filters button{border:1px solid var(--line)}
+.filters button[aria-pressed=true]{border-color:#37645d}
+.hint{border-left:2px solid #357f71;padding:1px 0 1px 14px;line-height:1.65;margin:18px 0 22px;font-size:14px}
+.status{color:var(--muted);font:13px var(--mono)}
+.block{margin:24px 0 36px}
+.block h3{margin:0 0 12px;font-size:21px;letter-spacing:-.02em}
+.items{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--surf)}
+.item{display:grid;grid-template-columns:39% 1fr;gap:18px;padding:13px 18px;align-items:baseline;color:#cad3d9;font-size:14px}
+.item:not(:last-child){border-bottom:1px solid var(--line)}
+.item:hover{background:#172125}
+.item code{user-select:all;min-width:0}
+.empty{margin:16px 0;padding:18px 0}
+footer{margin-top:32px;padding:24px 0 40px;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:820px){
+  .hero{grid-template-columns:1fr;gap:28px;padding:32px 0 36px}
+  .hero:before,.hero:after{inset:25% 0 0}
+  .sim{width:min(530px,100%);justify-self:center}
+  .explain{max-width:550px;margin:12px 0 18px}
+  #commands>.pair{align-items:flex-start;flex-direction:column}
+  .search{width:100%}.links a:first-child{display:none}
+}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 28px)}header{height:61px}
+  .brand{font-size:12px;gap:6px}.brand svg{width:23px}.links{font-size:13px}
+  h1{margin:13px 0 16px}.sim{padding:13px}.sim .pair{gap:9px}
+  .row button{font-size:13px}.strip{font-size:11px}
+  .modes button{padding:6px 9px}.panel-tag{font-size:10px}
+  .filters button{padding:7px 10px}.filters{gap:5px}
+  .item{grid-template-columns:1fr;gap:4px;padding:12px 14px}.status{font-size:12px}
+  footer{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="/"><svg aria-hidden="true" viewBox="0 0 32 26" fill="currentColor"><path d="M1 25 6 1h6l11 15 3-15h5l-5 24h-6L9 10 6 25z"/></svg>NOVA STUDIO</a>
+  <nav class="links" aria-label="Навигация"><a href="#commands">Команды</a><a class="accent" href="https://vk.ru/novabots" target="_blank" rel="noopener noreferrer">Сообщество VK ↗</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="name">
+    <div>
+      <p class="eyebrow">Бот для ВКонтакте</p>
+      <h1 id="name">NOVA <span class="accent">BOT</span></h1>
+      <p class="lead">Управляй беседой, собирай команду и играй с друзьями.</p>
+      <p class="explain">Напиши <code>меню</code> в VK, чтобы открыть кнопки. Здесь можно переключаться между беседой и личными сообщениями и пробовать команды.</p>
+      <a class="cta" href="#commands">Найти команду <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="sim" role="region" aria-label="Демонстрация кнопок NOVA BOT">
+      <div class="pair">
+        <span class="panel-tag">Демо меню</span>
+        <div class="modes" role="group" aria-label="Где находится бот">
+          <button data-mode="room" aria-pressed="true">Беседа</button>
+          <button data-mode="main" aria-pressed="false">Личка</button>
+        </div>
+      </div>
+      <div class="response" aria-live="polite" aria-atomic="true"><strong id="topic">NOVA BOT</strong><p id="answer">Выбери раздел на клавиатуре.</p></div>
+      <div class="keys" id="keys" role="group" aria-label="Клавиатура бота"></div>
+      <div class="strip"><span class="dim">Демо не отправляет сообщения в VK.</span><button class="reset" id="reset">↺ В начало</button></div>
+    </div>
+  </section>
+  <section id="commands" aria-labelledby="guide">
+    <div class="pair">
+      <h2 id="guide">Команды NOVA</h2>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="query" type="search" placeholder="Например, ранг или /setnick" aria-label="Найти команду по названию или описанию" autocomplete="off">
+      </label>
+    </div>
+    <div id="filters" class="filters" role="group" aria-label="Раздел команд"></div>
+    <p class="hint">В беседе набери <code>@</code> и выбери человека из списка VK. Чтобы передать Ивану 25 монет, напиши <code>перевести @Иван 25</code> или ответь на его сообщение командой <code>перевести 25</code>. Прежние команды с числовым ID тоже работают, например <code>перевод 123456 25</code>.</p>
+    <p id="count" class="status" role="status"></p>
+    <div id="results"></div>
+    <noscript>Для поиска и просмотра меню включи JavaScript. В VK отправь боту «помощь», чтобы открыть список команд.</noscript>
+  </section>
+</main>
+<footer class="wrap"><a href="/">← NOVA STUDIO</a><span>Игровые монеты NOVA нельзя вывести в деньги.</span></footer>
+<script>
+"use strict";
+// A local example of the bot's keyboards. Never send requests or read a VK account.
+const menus = {
+  main: [[["👤 Профиль","профиль"],["💎 Баланс","баланс"]],[["🎁 Приз","ежедневно","positive"],["🎮 Игры","игры"]],[["🏠 Семья","семья"],["🛡 Управление","управление","primary"]],[["🏆 Топ","топ"],["📊 Статистика","стата"]],[["📖 Команды","помощь"]]],
+  room: [[["💬 Беседа","беседа","primary"],["🛡 Управление","управление","primary"]],[["🎖 Состав","состав"],["🏠 Семья","семья"]],[["👤 Профиль","профиль"],["💎 Баланс","баланс"]],[["🎁 Приз","ежедневно","positive"],["🎮 Игры","игры"]],[["📖 Команды","помощь"]]],
+  profile: [[["🪪 Мой ID","getid"],["🏆 Топ","топ"]],[["💎 Баланс","баланс"],["🎁 Приз","ежедневно","positive"]],[["📊 Статистика","стата"],["🏠 Семья","семья"]],[["📖 Команды","помощь"],["↩ Меню","меню","primary"]]],
+  chat: [[["📜 Правила","правила"],["👋 Приветствие","приветствие"]],[["⚡ Актив","актив"],["👑 Админы","staff"]],[["🎖 Состав","состав"],["📋 Отчёты","отчёты"]],[["⚙ Настройки","settings"],["🛡 Управление","управление","primary"]],[["↩ Меню","меню","primary"]]],
+  moderation: [[["🛡 Санкции","санкции"],["🔑 Роли","права"]],[["⚠ Варны","warnlist"],["🔇 Муты","mutelist"]],[["⛔ Баны","banlist"],["📑 Журналы","журналы"]],[["🚩 Жалобы","жалобы"],["⚙ Сервер","серверы"]],[["💬 Беседа","беседа","primary"],["↩ Меню","меню","primary"]]],
+  team: [[["🎖 Состав","состав"],["🪪 Мой ранг","карточка"]],[["➕ Управление составом","управление составом"]],[["✏ Ники","ники"],["📋 Отчёты","отчёты"]],[["💬 Беседа","беседа","primary"],["↩ Меню","меню","primary"]]],
+  reports: [[["📝 Как отчитаться","как отчитаться"],["🗂 Мои отчёты","мои отчёты"]],[["📋 Отчёты","отчёты"],["🚩 Жалобы","жалобы"]],[["🎖 Состав","состав"],["↩ Меню","меню","primary"]]],
+  family: [[["🏠 Семья","семья"],["🏅 Ранги","семья ранги"]],[["⚔ Войны","война"],["🏆 Топ семей","семья топ"]],[["🔑 Управление семьёй","семья помощь"]],[["↩ Меню","меню","primary"]]],
+  money: [[["🏦 Банк","банк"],["💸 Перевод","как перевести"]],[["🏪 Бизнес","бизнес"],["💠 Магазин","магазин"]],[["🎁 Приз","ежедневно","positive"],["🏆 Топ","топ"]],[["🤝 Добрые дела","топблаго"],["📚 Экономика","экономика"]],[["↩ Меню","меню","primary"]]],
+  business: [[["🏪 Бизнес","бизнес"],["📊 Топ бизнеса","топбиз"]],[["🔨 Аукцион","аукцион"],["💠 Магазин","магазин"]],[["📚 Экономика","экономика"],["💎 Баланс","баланс"]],[["↩ Меню","меню","primary"]]],
+  games: [[["🎲 Кубик","кубик","positive"],["🔢 Число","число"]],[["⚔ Правила дуэли","дуэли"],["🎰 Правила рулетки","рулетки"]],[["💎 Баланс","баланс"],["↩ Меню","меню","primary"]]],
+  guesses: [[["1","угадай 1","primary"],["2","угадай 2","primary"],["3","угадай 3","primary"]],[["4","угадай 4","primary"],["5","угадай 5","primary"]],[["🎮 Игры","игры"],["↩ Меню","меню","primary"]]],
+  guide: [[["💬 Чат и ники","ники"],["🛡 Модерация","санкции"]],[["🔑 Права","права"],["⚙ Привязка","серверы"]],[["💰 Экономика","экономика"],["🏠 Семьи","семья помощь"]],[["📖 Формат справки","хелпрежим"],["🌐 Ссылки","info"]],[["↩ Меню","меню","primary"]]],
+  logs: [[["🔇 Муты","mutelogs"],["⛔ Баны","логбан"]],[["👟 Кики","логкик"],["👑 Роли","логадм"]],[["📩 Входы","invlogs"],["🕒 Неактивные","inactivelist"]],[["🛡 Управление","управление","primary"],["↩ Меню","меню","primary"]]],
+};
+
+// Visible examples and the matching keyboard command, when different.
+const sections = {
+  "Профиль": [
+    ["меню", "Открыть кнопки для беседы или личных сообщений."],
+    ["помощь · /help", "Открыть справку по разделам. Выбери тему в меню ниже."],
+    ["профиль · /stats", "Посмотреть уровень, опыт, роль и баланс."],
+    ["/getid", "Узнать свой числовой ID в VK."],
+    ["стата · статистика", "Посмотреть статистику NOVA BOT с момента подключения."],
+    ["/хелпрежим", "Переключить краткую и полную справку."],
+    ["/проверка https://novastudion.netlify.app/","Найти подозрительные признаки в написании адреса. Бот не открывает сайт и не проверяет его содержимое."],
+    ["/alt","Открыть короткие варианты русских команд."],
+    ["/info", "Найти ссылки на сообщество, сайт и каталог команд."],
+    ["/bug Описание проблемы", "В личке сообщества опиши ошибку без ключей и личных данных."]
+  ],
+  "Беседа": [
+    ["беседа", "Открыть правила, активность и настройки текущего чата."],
+    ["правила", "Прочитать правила этой беседы."],
+    ["приветствие", "Посмотреть текст для новых участников."],
+    ["/settings", "Открыть настройки беседы. Администратор NOVA может изменить правила и приветствие."],
+    ["актив", "Посмотреть активность участников по сообщениям, которые видит бот."],
+    ["/staff · админы", "Проверить роли участников этой беседы."],
+    ["/onlinelist · /inactivelist", "Узнать, кто в сети или давно не писал. Полнота списка зависит от прав бота."],
+    ["/пинг", "Проверить отклик бота."],
+    ["ники", "Выбрать команды для ников в этой беседе. Ник можно дать и участнику вне состава."],
+    ["/setnick @Иван Ivan_Storm", "Задать свободный ник длиной до 32 символов. Доступно с роли «Модератор»."],
+    ["/removenick @Иван", "Снять ник у участника с более низкой ролью."],
+    ["/getnick @Иван · /nickhistory @Иван", "Посмотреть ник или историю его изменений."],
+    ["/nlist · /nonick", "Показать ники или известных боту участников без ника."],
+    ["/getacc Ivan_Storm · /getbynick Storm", "Найти человека по точному нику или его части."]
+  ],
+  "Состав": [
+    ["организация Север", "Задать название организации этой беседы. Доступно с роли «Администратор»."],
+    ["состав", "Увидеть участников по игровому рангу. Для следующей страницы напиши «состав 2»."],
+    ["карточка · мой ранг", "Узнать свой ник и ранг в организации этой беседы."],
+    ["управление составом", "Приём, увольнение и ранги доступны с роли «Администратор» в NOVA."],
+    ["принять @Иван Иван Северный", "Включить участника в состав. Ник после имени необязателен."],
+    ["ранг @Иван 3", "Установить игровой ранг от 1 до 10. Права в боте и VK останутся прежними."],
+    ["повысить @Иван · понизить @Иван", "Изменить игровой ранг на одну ступень."],
+    ["уволить @Иван", "Убрать из состава. Человек останется в беседе."],
+    ["отчёты", "Открыть список отчётов. Администраторы видят все заявки своей беседы, остальные — свои."],
+    ["как отчитаться", "Напиши «отчёт Провёл тренировку». Текст увидят все участники беседы."],
+    ["мои отчёты · мои жалобы", "Проверить статусы своих заявок."],
+    ["показать отчёт 1", "Прочитать доступный тебе отчёт по номеру."],
+    ["принять отчёт 1 · отклонить отчёт 1", "Вынести решение по отчёту. Доступно с роли «Администратор»."],
+    ["жалоба @Иван спам", "Отправить жалобу. Не указывай личные данные, её увидит вся беседа."],
+    ["жалобы", "Найти жалобу по номеру. Для просмотра напиши «показать жалобу 2»."],
+    ["закрыть жалобу 2 · отклонить жалобу 2", "Завершить проверку жалобы. Автоматического наказания нет."]
+  ],
+  "Семья": [
+    ["семья", "Посмотреть состав и приглашения. Семья общая для всех бесед NOVA."],
+    ["семья помощь", "Открыть команды главы и участников семьи."],
+    ["семья создать Север", "Основать свою семью."],
+    ["семья пригласить", "Глава семьи отвечает этой командой на сообщение друга."],
+    ["семья принять · семья отказаться", "Ответить на приглашение в течение 24 часов."],
+    ["семья ранги", "Посмотреть семейные ранги. Глава может переименовать ранг командой «семья ранги 2 Боец»."],
+    ["семья ранг 3", "Глава отвечает на сообщение участника и назначает ранг."],
+    ["семья выгнать @Иван","Исключить участника из семьи. Команда главы."],
+    ["семья удалить да","Глава распускает свою семью вместе с её составом."],
+    ["семья выйти", "Покинуть семью."],
+    ["семья топ", "Посмотреть рейтинг семей."],
+    ["война Север", "Глава вызывает другую семью. На ответ есть 15 минут. Победитель получает до 10 очков рейтинга.", "война"],
+    ["война принять · война отклонить", "Глава отвечает на вызов. Победителя определяет жребий, новый бой доступен через сутки."]
+  ],
+  "Управление": [
+    ["управление", "Открыть команды модерации. Для действий в VK нужны права администратора беседы у тебя и бота."],
+    ["санкции", "Выбрать предупреждение, мут или исключение. Для некоторых действий бот попросит подтверждение."],
+    ["предупредить @Иван спам", "Выдать предупреждение за спам участнику с более низкой ролью. Коротко — /warn."],
+    ["снять предупреждение @Иван", "Снять одно предупреждение. Коротко — /unwarn."],
+    ["/getwarn @Иван · /warnhistory @Иван", "Проверить предупреждения и историю."],
+    ["/warnlist", "Показать список предупреждений."],
+    ["/mute @Иван 10м флуд", "Бот попробует удалять новые сообщения Ивана, которые увидит за 10 минут. Отключение — /unmute @Иван."],
+    ["/mutelist", "Проверить действующие муты."],
+    ["/kick @Иван причина", "Запросить исключение участника из беседы."],
+    ["/ban @Иван причина", "Запросить исключение из этой беседы. При повторном входе бот попытается исключить участника снова."],
+    ["/getban @Иван · /unban @Иван", "Проверить или снять блокировку NOVA в чате."],
+    ["/banlist", "Показать блокировки в этой беседе."],
+    ["/mclear 3 · /clear 3","Запросить удаление последних сообщений. От 1 до 20 за раз. Сверь номера перед подтверждением."],
+    ["/clearwarn","Снять местные предупреждения у тех, кто вышел из беседы. Бот сверит полный состав с VK."],
+    ["/zov","Позвать участников через @all после подтверждения. Не чаще раза в 10 минут."],
+    ["/unpin","Открепить сообщение в беседе VK."],
+    ["/title Команда NOVA","Задать новое название беседы."],
+    ["/delete", "Ответь командой на сообщение для удаления. Результат зависит от прав в VK."],
+    ["/quiet", "Режим тишины на 15 минут для обычных участников. Повтори команду для отключения."],
+    ["журналы", "Посмотреть историю действий в беседе."],
+    ["/mutelogs · /логбан · /логкик", "Изучить историю мутов, блокировок и исключений."],
+    ["/логадм · /invlogs", "Проверить изменения прав или журнал входов."],
+    ["серверы", "Узнать, как привязать несколько бесед. Общие действия требуют прав в каждой."],
+    ["/server Север", "Привязать чат к группе бесед с общим именем. Для отвязки напиши «/server отвязать»."]
+  ],
+  "Роли": [
+    ["права", "Проверить команды для ролей NOVA. Роли бота, права VK и игровые ранги задаются отдельно."],
+    ["роль @Иван", "Посмотреть роль участника."],
+    ["/addmoder @Иван", "Назначить модератора в этой беседе."],
+    ["/addsenmoder @Иван", "Назначить старшего модератора в этой беседе."],
+    ["/removerole @Иван", "Снять местную роль. Общие права NOVA сохранятся."],
+    ["/aban @Иван","Приостановить местные права младшего сотрудника до уровня 6 включительно. Для возврата добавь «снять»."],
+    ["/addzsa @Иван","Назначить заместителя специального администратора в этой беседе."],
+    ["/gsrrole @Иван","Снять локальную роль во всех связанных беседах."],
+    ["/gssnick @Иван Storm · /ssetnick @Иван Storm","Установить одинаковый ник во всех беседах сервера."],
+    ["/gsrnick @Иван · /sremovenick @Иван","Убрать ник во всех связанных беседах."],
+    ["/skick @Иван причина","Запросить исключение из связанных бесед. Бот проверит права в каждой из них."],
+    ["/rnickall да","Сбросить ники младших участников в этой беседе."],
+    ["/srroleall да · /srnickall да","Сбросить локальные роли или ники младших участников во всех беседах сервера."],
+    ["/gsrole @Иван Модератор", "Назначить роль в связанных беседах, если хватает прав во всех."],
+    ["назначить @Иван модератор", "Только владелец NOVA BOT может назначить общую роль для всех бесед."],
+    ["снять роль @Иван", "Владелец снимает общую роль NOVA. Местные роли сохраняются."],
+    ["выдать монеты @Иван 50", "Владелец прибавляет 50 игровых монет к текущему балансу."],
+    ["установить баланс @Иван 500", "Владелец заменяет баланс кошелька. После команды у Ивана ровно 500 монет."]
+  ],
+  "Экономика": [
+    ["экономика", "Все суммы указаны в игровых NOVA Coins. 1к — тысяча монет, 1кк — миллион."],
+    ["баланс", "Узнать, сколько монет в кошельке."],
+    ["ежедневно · /приз", "Получить 100 монет раз в день."],
+    ["/подписка", "Получить 500 монет один раз после проверки подписки на сообщество."],
+    ["промо", "Забрать разовый подарок в 1 млн игровых монет."],
+    ["перевести @Иван 25", "Выбери Ивана из списка VK или ответь на его сообщение командой «перевести 25». Вариант — /передать @Иван 25.", "как перевести"],
+    ["банк", "Проверить кошелёк, счёт, статус VIP и вклад."],
+    ["положить 50 · снять 20", "Переместить монеты между кошельком и счётом."],
+    ["магазин", "Посмотреть цены на VIP и бизнесы."],
+    ["/buyvip 1", "Купить 30 дней VIP за 100 тысяч игровых монет."],
+    ["открытьдепозит 1000", "С VIP начисляется 1% от суммы за полные сутки до конца VIP, максимум 30 дней."],
+    ["закрытьдепозит", "Забрать вклад с начисленными монетами."],
+    ["топ", "Увидеть десятку лидеров по игровому капиталу."],
+    ["благо 5 · топблаго", "Отдать пять игровых монет на добрые дела или проверить рейтинг."],
+    ["бизнес", "Проверить число предприятий, запас и выручку."],
+    ["снятьвип да","Прекратить действие игрового VIP без возврата монет."],
+    ["доступбиз @Иван да","Владелец включает доступ к рулетке бизнесов. Для выключения замени «да» на «нет»."],
+    ["топбиз", "Открыть рейтинг владельцев игровых бизнесов."],
+    ["купитьбиз 1 · продатьбиз 1", "Покупка стоит 150 млн монет. При продаже вернутся 100 млн."],
+    ["ппрод 5 · налог · снятьбиз", "Пополнить запас, уплатить игровой налог или забрать выручку."],
+    ["аукцион · ставка 100кк", "Торги за бизнес идут час с первой ставки. Минимальный шаг — 1 млн монет."]
+  ],
+  "Игры": [
+    ["игры · игровые команды", "Выбрать игру или посмотреть правила ставок. Все ставки только на игровые ресурсы."],
+    ["кубик", "Выпала шестёрка — 30 монет. Любая другая грань — 5 монет."],
+    ["число · угадай 3", "Выбери число от 1 до 5. На одну попытку есть 60 секунд, за верный ответ дают 50 монет."],
+    ["дуэль @Иван 50", "Вызов на 50 монет в беседе. У каждого игрока шанс 50%. До согласия соперника списаний нет.", "дуэли"],
+    ["дуэльбиз @Иван 1", "Вызов на один игровой бизнес. Для согласия соперник пишет «дуэльбиз принять»."],
+    ["дуэль принять · отмена дуэли", "На ответ есть две минуты. Отказ не меняет баланс."],
+    ["рулетка 100 красное", "Шанс выигрыша 18 из 37. При успехе получишь 100 монет, при проигрыше потеряешь 100. Ноль проигрывает.", "рулетки"],
+    ["рулеткабиз", "За 250 млн монет выпадет 1, 2 или 3 бизнеса с равными шансами. Доступ выдаёт владелец."]
+  ]
+};
+
+const $ = id => document.getElementById(id);
+function element(tag, label, cls) {
+  const el = document.createElement(tag);
+  if (label) el.textContent = label;
+  if (cls) el.className = cls;
+  return el;
+}
+const normalize = s => s.toLowerCase().replace(/ё/g,"е").replace(/\//g,"").trim();
+const descriptions = new Map();
+for (const [command,description,shortcut] of Object.values(sections).flat()) {
+  for (const example of command.split(" · ")) descriptions.set(normalize(example), description);
+  if (shortcut) descriptions.set(normalize(shortcut), description);
+}
+const destinations = {
+  "беседа":"chat", "управление":"moderation", "состав":"team", "профиль":"profile",
+  "отчеты":"reports", "жалобы":"reports", "семья":"family", "семья помощь":"family",
+  "баланс":"money", "экономика":"money", "магазин":"money", "бизнес":"business",
+  "игры":"games", "число":"guesses", "помощь":"guide", "ники":"team", "журналы":"logs",
+  "санкции":"moderation", "права":"moderation", "серверы":"moderation"
+};
+let mode = "room";
+function showMenu(key, title, description) {
+  $("topic").textContent = title;
+  $("answer").textContent = description;
+  const rows = menus[key].map(row => {
+    const line = element("div", "", "row");
+    for (const [label, command, style] of row) {
+      const button = element("button", label, style);
+      button.addEventListener("click", event => {
+        const cmd = normalize(command);
+        if (cmd === "меню") start(mode);
+        else if (cmd.startsWith("угадай ")) showMenu("games", "Пример · " + command,
+          "В VK бот проверит число и покажет результат. Для новой игры выбери «Число».");
+        else showMenu(destinations[cmd] || key, "Команда · " + command,
+          descriptions.get(cmd) || "Напиши «" + command + "» в VK, чтобы открыть этот раздел.");
+        if (event.detail === 0) $("keys").querySelector("button").focus({preventScroll:true});
+      });
+      line.append(button);
+    }
+    return line;
+  });
+  $("keys").replaceChildren(...rows);
+}
+const modes = document.querySelectorAll("[data-mode]");
+function start(next) {
+  mode = next;
+  for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  showMenu(mode, "NOVA BOT  /  " + (mode === "room" ? "Беседа" : "Личные сообщения"),
+    mode === "room" ? "Нажми «Состав», чтобы посмотреть ранги и отчёты, или «Беседа», чтобы найти правила чата."
+      : "Выбери «Профиль», чтобы узнать свой ID, или «Баланс», чтобы посмотреть команды для монет.");
+}
+for (const b of modes) b.addEventListener("click", () => start(b.dataset.mode));
+$("reset").addEventListener("click", () => start(mode));
+start(mode);
+
+let active = "Все";
+const filters = ["Все", ...Object.keys(sections)].map(name => {
+  const b = element("button", name);
+  b.addEventListener("click", () => {active = name; render();});
+  return b;
+});
+$("filters").append(...filters);
+function render() {
+  const terms = normalize($("query").value).split(/\s+/);
+  const blocks = [];
+  let total = 0;
+  for (const b of filters) b.setAttribute("aria-pressed", String(active === b.textContent));
+  for (const [group, entries] of Object.entries(sections)) {
+    if (active !== "Все" && active !== group) continue;
+    const items = element("div", "", "items");
+    for (const [syntax, meaning, alias] of entries) {
+      const index = normalize([group, syntax, meaning, alias].join(" "));
+      if (!terms.every(term => index.includes(term))) continue;
+      const item = element("div", "", "item");
+      item.append(element("code", syntax), element("span", meaning));
+      items.append(item);
+      total++;
+    }
+    if (!items.childElementCount) continue;
+    const block = element("section", "", "block");
+    block.append(element("h3", group), items);
+    blocks.push(block);
+  }
+  $("count").textContent = "Найдено примеров — " + total;
+  if (!total) {
+    const clear = element("button", "Сбросить поиск и показать все команды", "reset empty");
+    clear.addEventListener("click", () => {active = "Все"; $("query").value = ""; render(); $("query").focus();});
+    blocks.push(clear);
+  }
+  $("results").replaceChildren(...blocks);
+}
+$("query").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
