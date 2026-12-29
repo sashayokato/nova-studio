@@ -37,6 +37,56 @@ function dashboard(state,cfg,owner){
   return {owner,group:cfg.group,stats:stats(state),known,blocks,users,issues,audit};
 }
 
+// Only resolve entries visible in this owner's directory. The names live in
+// the open page, never in the bot's state, receipts or public release data.
+async function directoryNames(db,cfg,actor,ids,fetch) {
+  if(!Array.isArray(ids) || !ids.length || ids.length>100 ||
+     ids.some(id=>!Number.isSafeInteger(id) || id<1 || id===2e9 || id>2.1e9))
+    return fail("Нужны числовые ID из панели, до 100 за запрос.");
+  const state=await readState(db,cfg.group);
+  const allowed=new Set([actor]);
+  for(const entry of (state.audit??[]).slice(-100)) {
+    allowed.add(entry.by);
+    allowed.add(entry.target);
+    allowed.add(entry.details?.peer);
+  }
+  for(const entry of (state.issues??[]).slice(-100)) allowed.add(entry.id);
+  for(const entry of Object.values(state.registry?.blocks??{})) allowed.add(entry.by);
+  const users=new Set(), chats=new Set();
+  for(const id of ids) {
+    if(!allowed.has(id) && !state.registry?.blocks?.[id] && !state.registry?.known?.[id] &&
+       !state.users[id] && !state.chats?.[id]) continue;
+    (id>2e9 ? chats : users).add(id);
+  }
+  const names={};
+  const clean=value=>typeof value==="string" ? value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g," ")
+    .replace(/\s+/gu," ").trim() : "";
+  async function lookup(batch,chat) {
+    if(!batch.size) return;
+    const method=chat?"messages.getConversationsById":"users.get";
+    try {
+      const res=await fetch("https://api.vk.com/method/"+method,{
+        method:"POST",redirect:"error",signal:AbortSignal.timeout(3500),
+        body:new URLSearchParams({access_token:cfg.token,v:"5.199",lang:"ru",
+          [chat?"peer_ids":"user_ids"]:[...batch].join(",")})
+      });
+      if(!res.ok) return;
+      const data=await res.json();
+      const rows=chat?data?.response?.items:data?.response;
+      if(data?.error || !Array.isArray(rows)) return;
+      for(const row of rows) {
+        const id=chat?row?.peer?.id:row?.id;
+        if(!batch.has(id) || (chat && row.peer.type!=="chat")) continue;
+        const text=chat?clean(row.chat_settings?.title):
+          [clean(row.first_name),clean(row.last_name)].filter(Boolean).join(" ");
+        if(text) names[id]=Array.from(text).slice(0,160).join("");
+      }
+    } catch { /* Leave IDs and previous labels usable if this VK method is unavailable. */ }
+  }
+  await Promise.all([lookup(users,false),lookup(chats,true)]);
+  return json({names});
+}
+
 async function chatList(db,cfg,actor,page,fetch){
   if(!Number.isInteger(page)||page<1||page>999999) return fail("Неверная страница.");
   const job={op:"directory",actor,peer:actor,page};
@@ -119,6 +169,7 @@ export function createManager({store,env=readEnv,fetch=globalThis.fetch}={}) {
       if(!actor || !cfg.owners.has(actor)) return unauth();
       if(body.action==="logout") return json({ok:true},200,await signOut(db,cfg,req));
       if(body.action==="dashboard") return json(dashboard(await readState(db,cfg.group),cfg,actor));
+      if(body.action==="names") return await directoryNames(db,cfg,actor,body.ids,fetch);
       if(body.action==="chats") return await chatList(db,cfg,actor,body.page??1,fetch);
       if(body.action==="command") return await runCommand(db,cfg,actor,body,fetch);
       return fail("Действие не найдено.",400);

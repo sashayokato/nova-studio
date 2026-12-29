@@ -206,6 +206,192 @@ test("текстовые кнопки главного и игрового ме�
   }
 });
 
+test("подписи кнопок с эмодзи распознаются даже без payload VK", () => {
+  const screens = "owner ownerMain main room profile chat moderation team reports family money bank business games guesses guide logs sanctions roles";
+  for (const screen of screens.split(" ")) {
+    const direct = ["owner","ownerMain","main"].includes(screen);
+    for (const {action} of JSON.parse(keyboard(screen,!direct)).buttons.flat()) {
+      if (!/\p{Extended_Pictographic}/u.test(action.label)) continue;
+      const state = {users:{},audit:[],games:{}};
+      const message = {from_id:owner,peer_id:direct ? owner : chat,text:action.label};
+      const answer = handle(state,message,{group:123,owners:new Set([owner])},Date.now());
+      assert.ok(answer?.message || answer?.effect || answer?.login, screen+" → "+action.label);
+      assert.doesNotMatch(answer.message ?? "", /Команда не найдена/, action.label);
+    }
+  }
+});
+
+test("message_new принимает cmd строкой и объектом, а при ошибке JSON читает подпись кнопки", async () => {
+  const f = fixture();
+  for (const payload of [JSON.stringify({cmd:"getid"}),{cmd:"getid"}]) {
+    const answer = await f.send("🎁 Приз",alice,{payload});
+    assert.match(answer,/\b20\b/);
+  }
+  assert.equal(await f.balance(),100);
+  assert.match(await f.send("🪪 Мой ID",alice,{payload:'{"cmd":'}),/\b20\b/);
+  assert.match(await f.send("📊 Статистика",alice,{peer_id:chat}),/сообщени/i);
+});
+
+test("кнопка «Меню» возвращает клавиатуру текущего диалога, кубик оставляет игровые кнопки", async () => {
+  const f = fixture();
+  for (const peer_id of [alice, chat]) {
+    const fields = {peer_id};
+    await f.send("🎲 Кубик",alice,fields);
+    const board = () => JSON.parse(f.calls.at(-1).keyboard);
+    const cmds = () => board().buttons.flat().map(b=>JSON.parse(b.action.payload).cmd);
+    assert.ok(cmds().includes("число"));
+    assert.ok(cmds().includes("кубик"));
+    await f.send("↩ Меню",alice,fields);
+    assert.equal(board().inline,peer_id===chat);
+    assert.equal(cmds().includes("беседа"),peer_id===chat);
+    assert.ok(cmds().includes("профиль"));
+  }
+});
+
+test("кнопка с цифрой без payload отвечает только игроку в том же диалоге и только один раз", async () => {
+  const f = fixture();
+  await f.accept(f.event("1",alice,{peer_id:chat}));
+  assert.equal(f.calls.length,0);
+  await f.send("🔢 Число",alice,{peer_id:chat});
+  await f.accept(f.event("1",bob,{peer_id:chat}));
+  await f.accept(f.event("1",alice));
+  assert.equal(f.calls.length,1);
+  await f.send("1",alice,{peer_id:chat});
+  const state = await f.store.get("nova/v2/123/state");
+  assert.equal(state.games[chat+":"+alice],undefined);
+  await f.accept(f.event("1",alice,{peer_id:chat}));
+  assert.equal(f.calls.length,2);
+});
+
+test("кнопки «Банк» и «Перевод» без payload открывают разделы без списаний", async () => {
+  for (const text of ["🏦 Банк","💸 Перевод"]) {
+    const f = fixture();
+    const answer = await f.send(text);
+    assert.doesNotMatch(answer,/Команда не найдена/);
+    const state = await f.store.get("nova/v2/123/state");
+    assert.equal(state.users[alice].coins,100);
+    assert.equal(state.users[alice].bank ?? 0,0);
+    assert.deepEqual(state.audit,[]);
+  }
+});
+
+function findButton(f, pattern) {
+  const keyboard = JSON.parse(f.calls.at(-1).keyboard);
+  const action = keyboard.buttons.flat().find(({action}) => pattern.test(action.label))?.action;
+  assert.ok(action, "Нет кнопки "+pattern);
+  assert.ok(JSON.parse(action.payload).cmd);
+  return action;
+}
+
+test("перевод с кнопок требует подтверждения отправителя и не повторяется", async () => {
+  const f = fixture();
+  const inRoom = {peer_id:chat};
+  await f.send("💸 Перевод",alice,inRoom);
+  await f.send("[id30|Иван]",alice,inRoom);
+  const amount = findButton(f,/(?:^|\s)25$/);
+  await f.send(amount.label,alice,{...inRoom,payload:amount.payload});
+  const confirm = findButton(f,/подтвердить/i);
+  const click = {...inRoom,payload:confirm.payload};
+  const balances = async () => {
+    const {users} = await f.store.get("nova/v2/123/state");
+    return [users[alice].coins,users[bob]?.coins ?? 100];
+  };
+  assert.deepEqual(await balances(),[100,100]);
+  await f.accept(f.event(confirm.label,bob,click));
+  assert.deepEqual(await balances(),[100,100]);
+  const event = f.event(confirm.label,alice,click);
+  await f.accept(event);
+  assert.deepEqual(await balances(),[75,125]);
+  await f.accept(event);
+  await f.accept(f.event(confirm.label,alice,click));
+  assert.deepEqual(await balances(),[75,125]);
+});
+
+test("в банке можно выбрать сумму кнопкой и положить её только после подтверждения", async () => {
+  const f = fixture();
+  await f.send("🏦 Банк");
+  await f.send("📥 Положить");
+  await f.send("💰 25");
+  const confirm = findButton(f,/подтвердить/i);
+  const wallet = async () => {
+    const {users} = await f.store.get("nova/v2/123/state");
+    return [users[alice].coins,users[alice].bank ?? 0];
+  };
+  assert.deepEqual(await wallet(),[100,0]);
+  await f.send(confirm.label,alice,{payload:confirm.payload});
+  assert.deepEqual(await wallet(),[75,25]);
+});
+
+test("после отмены ввода старая кнопка перевода не списывает монеты", async () => {
+  const f = fixture();
+  await f.send("💸 Перевод");
+  await f.send("[id30|Иван]");
+  await f.send("💰 25");
+  const confirm = findButton(f,/подтвердить/i);
+  const cancel = findButton(f,/отмен/i);
+  await f.send(cancel.label,alice,{payload:cancel.payload});
+  await f.accept(f.event(confirm.label,alice,{payload:confirm.payload}));
+  const state = await f.store.get("nova/v2/123/state");
+  assert.equal(state.users[alice].coins,100);
+  assert.equal(state.users[bob]?.coins ?? 100,100);
+  assert.deepEqual(state.audit,[]);
+});
+
+test("кнопка выдачи варна выбирает участника по метке VK и ждёт подтверждения", async () => {
+  const f = fixture();
+  const send = text => f.send(text,owner,{peer_id:chat});
+  await send("🛡 Санкции");
+  await send("⚠ Выдать варн");
+  await send("[id30|Иван]");
+  const confirm = findButton(f,/подтвердить/i);
+  const warns = async () => (await f.store.get("nova/v2/123/state")).users[bob]?.warns ?? 0;
+  assert.equal(await warns(),0);
+  await f.send(confirm.label,owner,{peer_id:chat,payload:confirm.payload});
+  assert.equal(await warns(),1);
+});
+
+test("ответ «выбрать» задаёт цель мута, срок и отмена проходят штатную проверку",async()=>{
+  const f=fixture(), fields={peer_id:chat};
+  await f.send("🛡 Управление",owner,fields);
+  const press=async pattern=>{
+    const b=findButton(f,pattern);
+    return f.send(b.label,owner,{...fields,payload:b.payload});
+  };
+  await press(/Санкции/);
+  await press(/Мут$/);
+  await f.send("выбрать",owner,{...fields,reply_message:{from_id:bob,peer_id:chat}});
+  const prompt=await press(/10 мин/);
+  assert.match(prompt,/id30/);
+  const db=async()=>f.store.get("nova/v2/123/state");
+  assert.equal((await db()).chats[chat].pending[owner].minutes,10);
+  await press(/Отмена/);
+  assert.equal((await db()).chats[chat].pending[owner],undefined);
+  assert.equal((await db()).chats[chat].mutes?.[bob],undefined);
+});
+
+test("пошаговые действия ограничены сроком и роль проверяется повторно",()=>{
+  const state={users:{},audit:[],games:{}}, cfg={group:123,owners:new Set([owner])};
+  const now=Date.now();
+  const step=(text,from_id=alice,delta=0)=>handle(state,{from_id,peer_id:chat,text},cfg,now+delta);
+  assert.equal(step("1 час"),null);
+  assert.match(step("⚠ Выдать варн").message,/модератор/);
+  state.users[alice].role="Модератор";
+  step("⚠ Выдать варн");
+  const approval=step("id30");
+  const label=JSON.parse(keyboard(approval.menu,true)).buttons[0][0].action.label;
+  assert.match(label,/Подтвердить/);
+  state.users[alice].role="Пользователь";
+  assert.match(step(label).message,/прав/);
+  assert.equal(state.users[bob]?.warns??0,0);
+  step("💸 Перевод");
+  step("id30");
+  const transfer=step("/сумма 12");
+  const expired=JSON.parse(keyboard(transfer.menu,true)).buttons[0][0].action.label;
+  assert.match(step(expired,alice,121000).message,/время вышло/);
+  assert.equal(state.users[alice].coins,100);
+  assert.deepEqual(state.audit,[]);
+});
+
 test("в беседе клавиатура встроена в сообщение, а неподдерживаемые кнопки пропускаются", async () => {
   const f = fixture();
   await f.send("@novabots меню", alice, { peer_id: chat });

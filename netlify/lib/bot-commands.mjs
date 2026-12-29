@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { audit, chatRole, isId, member, roles, stats } from "./bot-state.mjs";
-import { guide } from "./bot-menu.mjs";
+import { advanceMenu, guide, labelCommand } from "./bot-menu.mjs";
 export { keyboard } from "./bot-menu.mjs";
 import { greet, handleChat, recordChat } from "./bot-chat.mjs";
 import { handleAccess } from "./bot-access.mjs";
@@ -103,13 +103,14 @@ function commandText(m, group) {
   if (typeof payload === "string") {
     try { payload = JSON.parse(payload); } catch { payload = null; }
   }
-  const text = typeof payload?.cmd === "string" && payload.cmd.trim()
-    ? payload.cmd : typeof m.text === "string" ? m.text : "";
-  return text.trim()
+  const command = [payload?.cmd,payload?.command].find(x=>typeof x==="string" && x.trim());
+  const text = (command ?? (typeof m.text==="string"?m.text:"")).trim()
     .replace(new RegExp(`^\\[(?:club|public)${group}\\|[^\\]]+\\][\\s,:!—-]*`, "iu"), "")
     .replace(/^@novabots(?=[\s,:!]|$)[\s,:!]*/iu, "")
-    .replace(/^([/!]|[\p{Extended_Pictographic}\uFE0F↩]+\s*)/u, "")
-    .trim();
+    .replace(/^[!/]\s*/u,"").trim();
+  const label = labelCommand(text);
+  return {text:label ?? text.replace(/^[\p{Extended_Pictographic}\uFE0F↩]+\s*/u,"").trim(),
+    button:Boolean(command || label)};
 }
 
 const reply = (message, menu = "main") => ({ message, menu });
@@ -136,6 +137,15 @@ function inspectLink(input){
 }
 
 export function handle(state, m, cfg, now) {
+  const result=route(state,m,cfg,now);
+  if(result?.menu==="main") {
+    if(Number(m.peer_id)>2e9) result.menu="room";
+    else if(cfg.owners.has(Number(m.from_id))) result.menu="ownerMain";
+  }
+  return result;
+}
+
+function route(state, m, cfg, now) {
   const id = Number(m.from_id), peer = Number(m.peer_id);
   const chat = peer>2e9;
   const gate=registryGate(state,m,cfg,now);
@@ -155,7 +165,19 @@ export function handle(state, m, cfg, now) {
     user.messages++;
     user.xp++;
   }
-  const text=commandText(m,cfg.group);
+  const role=chatRole(state,peer,id,cfg);
+  const gameKey=peer+":"+id;
+  const input=commandText(m,cfg.group);
+  let text=input.text;
+  if(!m.dashboard){
+    const raw=text.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");
+    const step=advanceMenu({state,m,raw,now,rank:cfg.owners.size?roles.indexOf(role):0,button:input.button});
+    if(step?.message) return step;
+    if(step?.command){
+      text=step.command;
+      m={...m,reply_message:null};
+    } else if(/^[1-5]$/.test(text) && state.games[gameKey]?.expires>now) text="угадай "+text;
+  }
   const parsed=text.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");
   const raw=/^(?:[а-яa-z]+|мой профиль|главное меню|угадай число)[!?.,]+$/u.test(parsed)
     ? parsed.replace(/[!?.,]+$/, "") : parsed;
@@ -167,8 +189,6 @@ export function handle(state, m, cfg, now) {
   }
   const registry=registryCommand(state,m,cfg,raw,now);
   if(registry) return registry;
-  const role=chatRole(state,peer,id,cfg);
-  const gameKey=peer+":"+id;
   const moderator=!!cfg.owners.size && roles.indexOf(role)>=2;
   const today=new Date(now).toISOString().slice(0,10);
   if (["меню","старт","start","начать","главная","главное меню","menu"].includes(raw)) {
@@ -181,8 +201,22 @@ export function handle(state, m, cfg, now) {
       "\nВсе разделы — /помощь."+(owner&&!chat?"\n🔐 /чаты · /блокировки":""),chat?"room":owner?"ownerMain":"main");
   }
   const page=guide(raw,user);
-  if(page) return page;
-  if (["управление","роли","модерация","админка"].includes(raw)) return reply(manageHelp(owner,moderator)+"\n\n/санкции · /права · /журналы · /серверы","moderation");
+  if(page) {
+    if(!chat && ["moderation","logs","team"].includes(page.menu)) page.menu="guide";
+    if(chat && raw==="санкции") {
+      page.menu="sanctions";
+      if(input.button) page.message="🛡 Санкции\nВыбери действие, затем отправь упоминание участника. Для мута выбери срок. Проверь данные и подтверди действие.\n\nСписок текстовых команд — /санкции.";
+    }
+    if(chat && raw==="права") {
+      page.menu="roles";
+      if(input.button) page.message="🔑 Роли в этой беседе\nВыбери действие и укажи участника. Для назначения нужна роль старшего модератора или выше.\n\nВсе команды — /права.";
+    }
+    return page;
+  }
+  if (["управление","роли","модерация","админка"].includes(raw)) {
+    if(chat && input.button) return reply("🛡 Управление беседой\n\nСанкции — выбрать участника и действие.\nРоли — проверить или назначить права.\nЖурналы — посмотреть историю.\n\n"+(moderator?"Для действий в VK нужны права администратора беседы.":"Для модерации нужна роль модератора NOVA или выше."),"moderation");
+    return reply(manageHelp(owner,moderator)+"\n\n/санкции · /права · /журналы · /серверы",chat?"moderation":"guide");
+  }
   if (["как перевести","перевести","перевод","передать"].includes(raw)) return reply(transferHelp,"money");
   if(cmd==="проверка") return inspectLink(text.split(/\s+/).slice(1).join(" "));
   if(cmd==="bug"){
@@ -214,7 +248,11 @@ export function handle(state, m, cfg, now) {
   const ctx={state,m,raw,text,request,cfg,now,role};
   for(const handler of [handleModeration,handleAccess,handleChat,handleTeam,handleFamily,handleEconomy]){
     const answer=handler(ctx);
-    if(answer) return answer;
+    if(answer) {
+      if(["банк","положить","снять"].includes(cmd) && answer.menu==="money") answer.menu="bank";
+      if(!chat && ["moderation","chat","reports","team"].includes(answer.menu)) answer.menu="guide";
+      return answer;
+    }
   }
   if(action==="getid") return reply("🪪 "+who+" · ID VK — "+targetId,"profile");
   if (["стата","стат","статистика"].includes(cmd)) {
@@ -261,7 +299,7 @@ export function handle(state, m, cfg, now) {
     const roll = randomInt(1,7), reward = roll === 6 ? 30 : 5;
     if (!Number.isSafeInteger(user.coins + reward)) return reply("Достигнут предел баланса.");
     user.coins += reward;
-    return reply(`🎲 Выпало: ${roll}\n${roll === 6 ? "✦ Джекпот!" : "Награда:"} +${reward} NOVA Coins\nБаланс: ${user.coins}`);
+    return reply(`🎲 Выпало: ${roll}\n${roll === 6 ? "✦ Джекпот!" : "Награда:"} +${reward} NOVA Coins\nБаланс: ${user.coins}`, "games");
   }
   if (["число","угадай число"].includes(raw)) {
     state.games[gameKey] = { secret: randomInt(1,6), expires: now + 60_000 };

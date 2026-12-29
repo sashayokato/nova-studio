@@ -26,6 +26,14 @@
   const member = () => ["users", "blocks"].includes(tab) && chosen?.id < 2e9 ? chosen.id : null;
   const blocked = id => db.blocks.some(b => b.id === id);
   const chat = () => tab === "chats" && chosen;
+  const names = new Map();
+  let loadingNames = false, lookupRound = 0;
+  const identified = id => {
+    const ref = id > 2e9 ? String(id) : "id"+id;
+    return names.has(id) ? names.get(id)+" · "+ref : ref;
+  };
+  const vkReferences = text => text.replace(/\[id(\d+)\|id\1\]/gu,(_,id) => identified(Number(id)));
+  const normalize = value => String(value ?? "").toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
   const reason = "Причина (необязательно)";
   const types = {
     user:["ID пользователя VK", "123456789", 10],
@@ -149,6 +157,9 @@
 
   function signedOut(message = "", error = false) {
     life++;
+    lookupRound++;
+    names.clear();
+    loadingNames = false;
     credential = db = chosen = remote = action = null;
     categories = [];
     tab = "chats";
@@ -201,10 +212,53 @@
       $("dashboard").hidden = $("account").hidden = false;
       renderStats();
       changeTab("chats");
+      loadNames();
     } catch (error) {
       if (!error.unauthorized) throw error;
       signedOut(code == null ? "" : "Код неверный или уже истёк. Запросите новый через /вход.", code != null);
     }
+  }
+
+  // Resolve names after the dashboard is usable. A late response must not
+  // revive a closed session or reset a form that the owner is filling out.
+  async function loadNames() {
+    const round = ++lookupRound;
+    const ids = new Set([db.owner]);
+    for (const list of [remote?.chats ?? [], db.known, db.users, db.blocks, db.issues, db.audit]) {
+      for (const item of list) {
+        for (const id of [item.id,item.by,item.target,item.peer]) {
+          if (Number.isSafeInteger(id) && id > 0 && id !== 2e9 && id <= 2.1e9) ids.add(id);
+        }
+      }
+    }
+    const pending = [...ids];
+    loadingNames = true;
+    renderList();
+    for (let i=0; i<pending.length; i+=100) {
+      const batch = pending.slice(i,i+100);
+      let result;
+      try {
+        result = await api("names",{ids:batch});
+      } catch (error) {
+        if (round !== lookupRound) return;
+        if (error.unauthorized) return signedOut("Сеанс завершён. Запросите новый код через /вход.",true);
+        break;
+      }
+      if (round !== lookupRound) return;
+      for (const id of batch) {
+        const label = result.names?.[id];
+        if (typeof label === "string" && label) names.set(id,label);
+      }
+      $("owner").textContent = "VK · "+identified(db.owner);
+      if (chosen) updateTarget();
+      if (i+100<pending.length) {
+        renderList();
+        await new Promise(resolve => setTimeout(resolve,450));
+        if (round !== lookupRound) return;
+      }
+    }
+    loadingNames = false;
+    renderList();
   }
 
   function renderStats() {
@@ -230,8 +284,8 @@
       else button.removeAttribute("aria-current");
     }
     $("search").placeholder = {
-      chats:"Название или ID беседы", users:"ID пользователя или роль",
-      blocks:"ID или название беседы", issues:"Номер, автор или текст", audit:"Действие, ID или беседа"
+      chats:"Название или ID беседы", users:"Имя, фамилия, ID или роль",
+      blocks:"Имя, название беседы или ID", issues:"Номер, автор или текст", audit:"Имя, беседа, ID или действие"
     }[tab];
     renderList();
     renderControls();
@@ -239,9 +293,9 @@
 
   function rows() {
     const list = tab === "chats" ? (remote?.chats ?? db.known) : db[tab];
-    const query = $("search").value.trim().toLowerCase();
-    return query ? list.filter(item => Object.values(item).some(value =>
-      String(value ?? "").toLowerCase().includes(query))) : list;
+    const query = normalize($("search").value);
+    return query ? list.filter(item => [...Object.values(item), ...describe(item)].some(value =>
+      normalize(value).includes(query))) : list;
   }
 
   function pagination() {
@@ -254,12 +308,13 @@
 
   function describe(row) {
     switch (tab) {
-      case "chats": return [row.title || "Беседа", [row.id, count(row.messages)+" сообщ.",row.server].filter(Boolean).join(" · ")];
-      case "users": return ["id"+row.id+" · "+row.role, [count(row.coins)+" NOVA Coins",count(row.warns)+" пред.",count(row.messages)+" сообщ."].join(" · ")];
-      case "blocks": return [row.title || "ID "+row.id, row.id+" · "+stamp(row.at)+" · Владелец "+row.by];
-      case "issues": return ["№"+row.num+" · id"+row.id+" · "+stamp(row.at),row.body];
+      case "chats": return [names.get(row.id) || row.title || "Беседа", [row.id, count(row.messages)+" сообщ.",row.server].filter(Boolean).join(" · ")];
+      case "users": return [names.get(row.id) || "id"+row.id,
+        [names.has(row.id) && "id"+row.id,row.role,count(row.coins)+" NOVA Coins",count(row.warns)+" пред.",count(row.messages)+" сообщ."].filter(Boolean).join(" · ")];
+      case "blocks": return [names.get(row.id) || row.title || "ID "+row.id, row.id+" · "+stamp(row.at)+" · Владелец "+identified(row.by)];
+      case "issues": return ["№"+row.num+" · "+identified(row.id)+" · "+stamp(row.at),row.body];
       case "audit": return [row.type+" · "+stamp(row.at),
-        [row.by && "Автор "+row.by,row.target && "Цель "+row.target,row.peer && "Диалог "+row.peer].filter(Boolean).join(" · ")];
+        [row.by && "Автор "+identified(row.by),row.target && "Цель "+identified(row.target),row.peer && "Диалог "+identified(row.peer)].filter(Boolean).join(" · ")];
     }
   }
 
@@ -275,7 +330,7 @@
       issues:"Последние обращения пользователей из /bug.",
       audit:"Последние действия в NOVA BOT."
     }[tab];
-    $("list-hint").textContent = hint+" Найдено — "+found.length+".";
+    $("list-hint").textContent = hint+" Найдено — "+found.length+"."+(loadingNames ? " Загружаем имена и названия из VK…" : "");
     if (!activeVK()) page = Math.min(page,Math.max(1,Math.ceil(found.length/limit)));
     const visible = activeVK() ? found : found.slice((page-1)*limit,page*limit);
     const selectable = !["issues","audit"].includes(tab);
@@ -301,7 +356,7 @@
       }
       return row;
     }));
-    if (!visible.length) $("records").append(el("p",$("search").value ? "По вашему запросу ничего не найдено." :
+    if (!visible.length) $("records").append(el("p",loadingNames && $("search").value ? "Идёт поиск…" : $("search").value ? "По вашему запросу ничего не найдено." :
       tab === "chats" && !activeVK() ? "В базе пока нет бесед. Откройте список «В VK»." : "Пока нет записей.","empty"));
     pagination();
   }
@@ -316,12 +371,18 @@
     report("status");
     renderList();
     renderControls();
+    if (vk) loadNames();
     $("records").scrollTop = 0;
   }
 
   function setOptions(id,list) {
     $(id).replaceChildren(...list.map(([name],index) => new Option(name,String(index))));
     $(id+"-wrap").hidden = list.length < 2;
+  }
+  function updateTarget() {
+    const [title,sub] = describe(chosen);
+    $("target").textContent = title;
+    $("details").textContent = sub;
   }
   function renderControls() {
     report("result");
@@ -335,12 +396,14 @@
     const atChat = tab === "chats";
     const access = ["Доступ к боту", []];
     $("scope").textContent = atChat ? "Управление беседой" : "Владелец NOVA";
-    $("target").textContent = chosen ? describe(chosen)[0] : atChat ? "Выберите беседу" :
-      tab === "blocks" ? "Доступ к боту" : "Управление профилем";
-    $("details").textContent = chosen ? describe(chosen)[1] :
-      atChat ? "Откройте беседу в списке, чтобы изменить правила, права или состав." :
-      tab === "blocks" ? "Выберите запись или укажите ID вручную. Бот попробует отправить уведомление о блокировке." :
-      "Выберите пользователя или укажите его числовой ID VK.";
+    if (chosen) updateTarget();
+    else {
+      $("target").textContent = atChat ? "Выберите беседу" :
+        tab === "blocks" ? "Доступ к боту" : "Управление профилем";
+      $("details").textContent = atChat ? "Откройте беседу в списке, чтобы изменить правила, права или состав." :
+        tab === "blocks" ? "Выберите запись или укажите ID вручную. Бот попробует отправить уведомление о блокировке." :
+        "Выберите пользователя или укажите его числовой ID VK.";
+    }
     $("actions").hidden = atChat && !chosen;
     if ($("actions").hidden) return;
     if (atChat) {
@@ -444,11 +507,14 @@
     renderStats();
     renderList();
     renderControls();
+    if (withRemote) loadNames();
   }
 
   async function execute() {
     const {peer,command} = compose();
-    const dest = peer ? chosen.title+" · "+peer : "Кабинет владельца";
+    const target = Number($("param-user")?.value || $("param-chat")?.value);
+    const scope = peer ? (names.get(peer) || chosen.title)+" · "+peer : "Кабинет владельца";
+    const dest = scope+(names.has(target) ? "\n"+identified(target) : "");
     if (action[3] === "write" && !await ask(dest+"\n\n"+command)) {
       report("result","Действие отменено.");
       return;
@@ -461,7 +527,7 @@
       if (!/^\/подтвердить \d{6}$/.test(result.confirm)) throw new Error("Не удалось проверить запрос подтверждения.");
       const message = result.message.replace(/Подтверди за 90 секунд — \/подтвердить \d{6}\..*$/u,
         "Подтвердите действие в течение 90 секунд.");
-      const accepted = await ask(dest+"\n\n"+message);
+      const accepted = await ask(dest+"\n\n"+vkReferences(message));
       if (!db) return;
       result = await send(accepted ? result.confirm : "/отмена");
     }
@@ -471,7 +537,7 @@
       report("status","Команда обработана. Список не обновился. Нажмите «Обновить».",true);
     }
     if (!db) return;
-    report("result",result.message);
+    report("result",vkReferences(result.message));
     $("result").scrollTop = 0;
     $("result").scrollIntoView({block:"nearest"});
   }
