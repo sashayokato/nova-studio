@@ -4,7 +4,7 @@ import { createCallback } from "../netlify/functions/vk-callback.mjs";
 import { createStore } from "./store.mjs";
 
 const owner = 10, reader = 20, target = 30, room = 2_000_000_042;
-const env = { VK_GROUP_ID:"123", VK_GROUP_TOKEN:"test-only", VK_CALLBACK_SECRET:"test-secret", NOVA_OWNER_IDS:"10" };
+const env = { VK_GROUP_ID:"123", VK_GROUP_TOKEN:"test-only", VK_CALLBACK_SECRET:"test-secret", NOVA_OWNER_IDS:"10,11" };
 const mention = "[id30|Иван]";
 
 function fixture() {
@@ -20,7 +20,17 @@ function fixture() {
       const name = String(url).split("/").pop(), params = Object.fromEntries(body);
       calls.push({name,params,method,url:String(url)});
       let response = 1;
-      if (name === "messages.getConversationMembers") {
+      if(name==="messages.send" && vk.noDelivery===Number(params.peer_id)) return Response.json({error:{error_code:901}});
+      if (name === "messages.getConversations") {
+        const chat = (id,title,state) => ({
+          conversation:{peer:{type:"chat",id,local_id:id-2e9},chat_settings:{title,state}},
+          last_message:{text:"PRIVATE_CHAT_TEXT"}
+        });
+        const items = [chat(room,"Вечерний чат","in"),chat(room+1,"Игры @all [id42|Ловушка]","in"),
+          chat(room+2,"Бывшая беседа","left"),chat(room+3,"Исключены","kicked"),
+          {conversation:{peer:{type:"user",id:reader}},last_message:{text:"PRIVATE_DM_TEXT"}}];
+        response = {count:items.length,items};
+      } else if (name === "messages.getConversationMembers") {
         response = { count:members.length + Number(vk.partial), items:members,
           profiles:[{id:reader,online:0},{id:target,online:1}] };
       } else if (name === "messages.delete") {
@@ -46,11 +56,19 @@ function fixture() {
     for (const call of calls) {
       assert.equal(call.method,"POST");
       assert.equal(call.params.access_token,env.VK_GROUP_TOKEN);
-      assert.match(call.url,/^https:\/\/api\.vk\.com\/method\/(messages\.(send|getConversationMembers|delete|removeChatUser)|groups\.isMember)$/);
+      assert.match(call.url,/^https:\/\/api\.vk\.com\/method\/(messages\.(send|getConversations|getConversationMembers|delete|removeChatUser)|groups\.isMember)$/);
     }
     return api("messages.send").slice(count).at(-1)?.message;
   }
   const send = (...args) => post(event(...args));
+  const dm = (text,from = owner) => send(text,from,{peer_id:from});
+  async function dmChallenge(text) {
+    const output = await dm(text);
+    const code = output?.match(/подтвердить (\d{6})/u)?.[1];
+    assert.ok(code,text+" → "+output);
+    return "/подтвердить "+code;
+  }
+  const sentTo = peer => api("messages.send").filter(p=>p.peer_id===String(peer));
   async function challenge(text, fields = {}) {
     const output = await send(text, owner, fields);
     const code = output?.match(/\/подтвердить (\d{6})/u)?.[1];
@@ -67,8 +85,27 @@ function fixture() {
     return send(cmd);
   }
   const state = () => store.get("nova/v2/123/state");
-  return {api, event, post, send, challenge, confirm, state, members, vk};
+  return {api, event, post, send, challenge, confirm, state, members, vk, dm, dmChallenge, sentTo};
 }
+
+test("кабинет показывается только в личке владельца, при закрытых ЛС уведомление повторяется без спама",async()=>{
+  const f=fixture();
+  await f.dm("меню");
+  assert.match(f.sentTo(owner).at(-1).keyboard,/Владелец/);
+  await f.dm("меню",reader);
+  assert.doesNotMatch(f.sentTo(reader).at(-1).keyboard,/Владелец/);
+  f.vk.noDelivery=target;
+  const answer=await f.dm(await f.dmChallenge("/блок 30"));
+  assert.match(answer,/не подтвердил доставку/);
+  f.vk.noDelivery=null;
+  const notice=await f.dm("/меню",target);
+  assert.match(notice,/заблокированы/);
+  assert.equal(f.sentTo(target).at(-1).keyboard,undefined);
+  assert.equal((await f.state()).registry.blocks[target].sent,true);
+  await f.dm("/меню",target);
+  assert.equal(f.sentTo(target).length,2);
+  assert.match(await f.dm("/блокировки"),/id30/);
+});
 
 test("исключение по кнопке требует подтверждения от автора в той же беседе и выполняется один раз", async () => {
   const f = fixture();
@@ -205,4 +242,87 @@ test("clearwarn требует полный состав и снимает то�
   assert.equal(users[target].warns,1);
   assert.equal(users[reader].warns,1);
   assert.equal(users[target].roomWarns[room+1],1);
+});
+
+test("список бесед доступен владельцу в личке и не пересылает тексты, теги и закрытые чаты", async () => {
+  const f = fixture();
+  await f.dm("/чаты",reader);
+  await f.send("/чаты",owner);
+  assert.equal(f.api("messages.getConversations").length,0);
+  const message = await f.dm("/чаты");
+  assert.equal(f.api("messages.getConversations")[0]?.filter,"all");
+  assert.match(message,/Вечерний чат/);
+  assert.match(message,/2000000042/);
+  assert.match(message,/2000000043/);
+  assert.doesNotMatch(message,/PRIVATE_|@all|\[id42\||Бывшая беседа|Исключены|200000004[45]/i);
+  assert.doesNotMatch(JSON.stringify(await f.state()),/PRIVATE_/);
+});
+
+test("управление блокировками закрыто для обычных участников, в беседе и против владельцев", async () => {
+  const f = fixture();
+  for (const command of ["/блокчат "+room,"/блок "+mention]) {
+    for (const response of [await f.dm(command,reader),await f.send(command,owner)]) {
+      assert.doesNotMatch(response ?? "",/подтвердить \d{6}/u);
+    }
+  }
+  for (const id of [owner,11]) {
+    assert.doesNotMatch(await f.dm("/блок [id"+id+"|Владелец]") ?? "",/подтвердить \d{6}/u);
+  }
+  assert.equal(f.sentTo(target).length,0);
+});
+
+test("блокировка беседы требует личного подтверждения инициатора и ровно одного уведомления", async () => {
+  const f = fixture();
+  await f.send("баланс",reader);
+  const coins = async () => (await f.state()).users[reader].coins;
+  const initial = await coins();
+  const cmd = await f.dmChallenge("/блокчат "+room);
+  await f.dm(cmd,11);
+  await f.dm(cmd,reader);
+  await f.send(cmd,owner);
+  const notices = () => f.sentTo(room).filter(p=>/заблокирован/i.test(p.message));
+  assert.equal(notices().length,0);
+  const data = f.event(cmd,owner,{peer_id:owner});
+  const count = f.sentTo(owner).length;
+  await f.post(data);
+  assert.equal(f.sentTo(owner).length,count+1);
+  await f.post(data);
+  await f.dm(cmd);
+  assert.equal(notices().length,1);
+  const sent = f.sentTo(room).length;
+  await f.send("/перевести "+mention+" 5",reader);
+  await f.send("/меню",target);
+  await f.send("/баланс",owner);
+  assert.equal(await coins(),initial);
+  assert.equal(f.sentTo(room).length,sent);
+  await f.send("/перевести "+mention+" 5",reader,{peer_id:room+1});
+  assert.equal(await coins(),initial-5);
+  await f.dm(await f.dmChallenge("/разблокчат "+room));
+  await f.send("/перевести "+mention+" 5",reader);
+  assert.equal(await coins(),initial-10);
+});
+
+test("личная блокировка действует в личке и разных беседах только на выбранного участника", async () => {
+  const f = fixture();
+  await f.send("баланс",target);
+  const coins = async id => (await f.state()).users[id].coins;
+  const initial = await coins(target);
+  const cmd = await f.dmChallenge("/блок "+mention);
+  assert.equal(f.sentTo(target).length,0);
+  await f.dm(cmd);
+  await f.dm(cmd);
+  assert.equal(f.sentTo(target).length,1);
+  assert.match(f.sentTo(target)[0].message,/заблокирован/i);
+  const payment = "/перевести [id20|Анна] 5";
+  await f.dm(payment,target);
+  await f.send(payment,target);
+  await f.send(payment,target,{peer_id:room+1});
+  assert.equal(await coins(target),initial);
+  await f.send("баланс",reader);
+  const before = await coins(reader);
+  await f.send("/перевести [id10|Глава] 5",reader);
+  assert.equal(await coins(reader),before-5);
+  await f.dm(await f.dmChallenge("/разблок "+mention));
+  await f.dm(payment,target);
+  assert.equal(await coins(target),initial-5);
 });
