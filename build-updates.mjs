@@ -18,7 +18,7 @@ const parts = {
 const sections = [
   ["menu", "const main ="], ["profile", 'if (["стата"'],
   ["coins", 'if (["баланс"'], ["games", 'if (["игры"'],
-  ["roles", 'if (cmd === "варн"']
+  ["roles", 'if (action === "warn"']
 ].map(([key, start]) => [key, commands.indexOf(start)]).filter(([,i]) => i >= 0);
 for (const [i,[key,start]] of sections.entries()) {
   parts[key] = hash(commands.slice(start, sections[i+1]?.[1] ?? commands.length));
