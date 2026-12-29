@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { config, getBotStore, isId, readEnv, receiptExpiry, sameSecret, transact } from "../lib/bot-state.mjs";
 import { handle, keyboard } from "../lib/bot-commands.mjs";
+import { execute, settle } from "../lib/bot-moderation.mjs";
 
 const plain = (text, status = 200) => new Response(text, {
   status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store",
@@ -56,6 +57,9 @@ async function dispatch(store, fetch, cfg, event, m, key, finish) {
     if (prior) {
       if (!prior.job) return { skip: true };
       if (prior.lease > now) return { skip: true, busy: true };
+      // An interrupted moderation call may already have reached VK. Never replay
+      // an external mutation when all we have is an expired claim.
+      if (prior.job.effect) return { skip: true };
       prior.lease = now + 8000;
       return { job: prior.job };
     }
@@ -70,14 +74,35 @@ async function dispatch(store, fetch, cfg, event, m, key, finish) {
     const hasKeyboard = inline || (!chat && client?.keyboard !== false);
     receipt.job = {
       peer: Number(m.peer_id), randomId: key.randomId, message: answer.message,
-      menu: supportsText && hasKeyboard ? answer.menu : null, inline
+      menu: supportsText && hasKeyboard ? answer.menu : null, inline,
+      ...(answer.effect ? {effect:answer.effect} : {})
     };
-    receipt.lease = now + 8000;
+    receipt.lease = now + (answer.effect ? 60000 : 8000);
     return { job: receipt.job };
   });
   if (result.busy) return finish("busy", unavailable());
   if (!result.job) return finish(result.skip ? "duplicate" : "ignored", ok());
 
+  if(result.job.effect) {
+    const effect = result.job.effect;
+    const outcome = await execute(effect,cfg,fetch);
+    result.job = await transact(store,cfg.group,(state,now)=>{
+      const receipt=state.receipts[key.id];
+      if(!receipt?.job?.effect) return null;
+      const answer=settle(state,cfg,effect,outcome,now);
+      if(!answer) {
+        delete receipt.job;
+        delete receipt.lease;
+        return null;
+      }
+      delete receipt.job.effect;
+      receipt.job.message=answer.message;
+      if(receipt.job.menu) receipt.job.menu=answer.menu;
+      receipt.lease=now+8000;
+      return receipt.job;
+    });
+    if(!result.job) return finish("moderated",ok());
+  }
   const delivery = await send(fetch, cfg, result.job);
   await transact(store, cfg.group, (state, now) => {
     const receipt = state.receipts[key.id];
@@ -122,7 +147,7 @@ export function createCallback({ store, env = readEnv, fetch = globalThis.fetch,
     const m = event.object?.message || event.object;
     if (!m || !isId(m.from_id) || !isId(m.peer_id)) return finish("invalid_sender", ok());
     scope = Number(m.peer_id) >= 2_000_000_000 ? "chat" : "dm";
-    if (Number(m.out) === 1 || m.action) return finish("outgoing_or_action", ok());
+    if (Number(m.out) === 1 || (m.action && (scope!=="chat" || !["chat_invite_user","chat_invite_user_by_link","chat_invite_user_by_call","chat_invite_user_by_message_request"].includes(m.action.type)))) return finish("outgoing_or_action", ok());
     if (!cfg.token) return finish("token_not_configured", unavailable());
     const key = messageKey(event, m);
     if (!key) return finish("missing_id", plain("missing message id", 400));
