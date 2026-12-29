@@ -65,7 +65,7 @@
         <form id="login" autocomplete="off">
           <div class="eyebrow">NOVA / CONTROL ROOM</div>
           <h2>Вход в панель</h2>
-          <p>Управление NOVA BOT, заявками и отзывами студии.</p>
+        <p>Заявки и отзывы студии. <a class="subtle" href="/manager.html">Управление NOVA BOT через VK ↗</a></p>
           <label for="token">Ключ администратора <code>ADMIN_TOKEN</code></label>
           <input id="token" type="password" placeholder="Введите ключ" autocomplete="off" required>
           <button id="loginBtn" class="primary">Войти <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
@@ -112,6 +112,7 @@
         </div>
         <section class="panel">
           <h3>Профиль участника</h3>
+          <p class="note">Для просмотра профиля и действий с участниками нужен сеанс владельца. <a class="subtle" href="/manager.html" target="_blank" rel="noopener noreferrer">Войти через ВКонтакте ↗</a></p>
           <form id="lookup">
             <label for="vkId">Числовой ID пользователя VK</label>
             <div class="inputRow"><input id="vkId" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" placeholder="Например, 123456789" required>
