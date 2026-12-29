@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { config, getBotStore, isId, readEnv, receiptExpiry, sameSecret, transact } from "../lib/bot-state.mjs";
 import { handle, keyboard } from "../lib/bot-commands.mjs";
 import { execute, settle } from "../lib/bot-moderation.mjs";
+import { issueLogin } from "../lib/bot-auth.mjs";
 
 const plain = (text, status = 200) => new Response(text, {
   status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store",
@@ -29,6 +30,7 @@ async function send(fetch, cfg, job) {
     access_token: cfg.token, v: "5.199"
   });
   if (job.menu) params.set("keyboard", keyboard(job.menu, job.inline));
+  if (job.login) params.set("dont_parse_links","1");
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const http = await fetch("https://api.vk.com/method/messages.send", {
@@ -63,7 +65,7 @@ async function dispatch(store, fetch, cfg, event, m, key, finish) {
       prior.lease = now + 8000;
       return { job: prior.job };
     }
-    const answer = handle(state, m, cfg, now);
+    const answer = handle(state, {...m,dashboard:false}, cfg, now);
     const receipt = state.receipts[key.id] = { until: receiptExpiry(now) };
     if (!answer) return {};
     state.activity.lastCommandAt = new Date(now).toISOString();
@@ -75,6 +77,7 @@ async function dispatch(store, fetch, cfg, event, m, key, finish) {
     receipt.job = {
       peer: Number(m.peer_id), randomId: key.randomId, message: answer.message,
       menu: supportsText && hasKeyboard ? answer.menu : null, inline,
+      ...(answer.login ? {login:true} : {}),
       ...(answer.effect ? {effect:answer.effect} : {})
     };
     receipt.lease = now + (answer.effect ? 60000 : 8000);
@@ -103,7 +106,18 @@ async function dispatch(store, fetch, cfg, event, m, key, finish) {
     });
     if(!result.job) return finish("moderated",ok());
   }
-  const delivery = await send(fetch, cfg, result.job);
+  let outbound=result.job;
+  if(outbound.login) {
+    if(outbound.peer!==Number(m.from_id) || outbound.peer>=2e9 || !cfg.owners.has(outbound.peer)) return finish("login_denied",ok());
+    const login=await issueLogin(store,cfg,outbound.peer);
+    if(!login?.code) return finish("login_unavailable",unavailable());
+    // Build the message outside the receipt transaction. A raw login code must
+    // never be written to profiles, retries, audit, logs or website parameters.
+    outbound={...outbound,message:"🔐 NOVA · Кабинет владельца\n\nhttps://novastudion.netlify.app/manager.html#login="+login.code+
+      "\n\nЕсли ссылка не открылась, вставь на сайте одноразовый код\n"+login.code+
+      "\n\nСрок действия — 5 минут. Не пересылай код и ссылку. Если ты не запрашивал вход, не открывай их."};
+  }
+  const delivery = await send(fetch, cfg, outbound);
   await transact(store, cfg.group, (state, now) => {
     const receipt = state.receipts[key.id];
     if (!receipt?.job) return { skip: true };
@@ -114,7 +128,7 @@ async function dispatch(store, fetch, cfg, event, m, key, finish) {
       state.activity.lastErrorCode = delivery.error;
     }
     delete receipt.lease;
-    if (!delivery.retry) delete receipt.job;
+    if (!delivery.retry || outbound.login) delete receipt.job;
   });
   const buttons = delivery.fallback ? "fallback" : !result.job.menu ? "none" : result.job.inline ? "inline" : "persistent";
   const stage = delivery.sent ? "answered" : delivery.retry ? "queued" : "failed";
