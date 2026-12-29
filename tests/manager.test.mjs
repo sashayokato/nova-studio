@@ -11,7 +11,7 @@ const command = (command,peer=0) => ({action:"command",peer,command,requestId:ra
 const dashboard = {action:"dashboard"};
 const secretText = /fixture-private|#login=|PRIVATE_CONTENT/;
 
-function fixture() {
+function fixture(lookups = {}) {
   const values = {
     VK_GROUP_ID:"123", NOVA_OWNER_IDS:String(owner), URL:origin, SITE_NAME:"novastudion",
     VK_GROUP_TOKEN:"fixture-private-group", VK_CALLBACK_SECRET:"fixture-private-callback",
@@ -28,6 +28,7 @@ function fixture() {
     const name = String(url).split("/").pop(), params = Object.fromEntries(body);
     calls.push({name,params,method,url:String(url)});
     if (name === "messages.send") return Response.json({response:calls.length});
+    if (Object.hasOwn(lookups,name)) return lookups[name](params);
     if (name !== "messages.getConversations") throw Error("Unexpected VK call");
     const items = [["in",room],["left",room+1]].map(([state,id]) => ({
       conversation:{peer:{type:"chat",id,local_id:id-2e9},chat_settings:{state,title:"Вечерний чат"}},
@@ -79,7 +80,7 @@ function fixture() {
     assert.match(header,/;\s*SameSite=(Strict|Lax)\b/i);
     return header.split(";")[0];
   }
-  return {vk,issue,session,post,sent,calls,writes};
+  return {vk,issue,session,post,sent,calls,writes,db};
 }
 
 test("ссылка /вход доступна только владельцу в личке и не сохраняется даже во временных квитанциях",async()=>{
@@ -170,4 +171,98 @@ test("один requestId не может дважды начислить мон�
   const state = JSON.parse(f.writes.at(-1));
   assert.equal(state.users[30].coins,125);
   assert.equal(f.sent().length,before);
+});
+
+const names = (...ids) => ({action:"names",ids});
+const conversation = (id,title) => ({
+  peer:{type:"chat",id,local_id:id-2e9},chat_settings:{state:"in",title},
+  last_message:{text:"PRIVATE_CONTENT"}
+});
+
+test("имена доступны только в сеансе владельца, произвольные ID не отправляются в VK",async()=>{
+  const f = fixture(), cookie = await f.session(), before = f.calls.length;
+  assert.equal((await f.post(names(owner))).status,401);
+  assert.equal((await f.post(names(owner),cookie,origin+".example.test")).status,403);
+  for (const ids of [null, "10", ["10"], [true], [10.5], [0], [-10], [{}], Array(101).fill(owner)]) {
+    assert.equal((await f.post({action:"names",ids},cookie)).status,400);
+  }
+  const unknown = await f.post(names(99,room),cookie);
+  assert.equal(unknown.status,200);
+  assert.deepEqual((await unknown.json()).names,{});
+  await f.post({action:"logout"},cookie);
+  assert.equal((await f.post(names(owner),cookie)).status,401);
+  assert.equal(f.calls.length,before);
+});
+
+test("имена и названия бесед загружаются пакетами по ID без лишних профилей и переписки",async()=>{
+  const f = fixture({
+    "users.get":()=>Response.json({response:[
+      {id:20,first_name:"Иван",last_name:"Смирнов",photo_100:"PRIVATE_CONTENT"},
+      {id:30,first_name:"PRIVATE_CONTENT",last_name:"Лишний"},
+      {id:owner,first_name:"Анна",last_name:"Петрова"}
+    ]}),
+    "messages.getConversationsById":()=>Response.json({response:{items:[
+      conversation(room+1,"Штаб №2"), conversation(room,"Чат 💜"), conversation(room+2,"PRIVATE_CONTENT")
+    ]}})
+  });
+  await f.vk("меню",20,room);
+  await f.vk("меню",30,room+1);
+  const cookie = await f.session(), before = f.calls.length;
+  const res = await f.post(names(owner,room,20,20,room,room+1,99,room+2),cookie);
+  assert.equal(res.status,200);
+  assert.match(res.headers.get("cache-control"),/no-store/);
+  const data = await res.json();
+  assert.deepEqual(data.names,{10:"Анна Петрова",20:"Иван Смирнов",[room]:"Чат 💜",[room+1]:"Штаб №2"});
+  assert.doesNotMatch(JSON.stringify(data),secretText);
+  const calls = f.calls.slice(before);
+  assert.equal(calls.length,2);
+  for (const c of calls) {
+    assert.equal(c.method,"POST");
+    assert.equal(c.url,"https://api.vk.com/method/"+c.name);
+    assert.equal(c.params.access_token,"fixture-private-group");
+  }
+  const people = calls.find(c=>c.name==="users.get");
+  const chats = calls.find(c=>c.name==="messages.getConversationsById");
+  assert.deepEqual(people.params.user_ids.split(",").sort(),["10","20"]);
+  assert.deepEqual(chats.params.peer_ids.split(",").sort(),[String(room),String(room+1)]);
+});
+
+test("у авторов обращений и участников из блокировок и журнала может не быть профиля NOVA",async()=>{
+  const f = fixture({
+    "users.get":({user_ids})=>Response.json({response:user_ids.split(",").map(id=>({
+      id:Number(id),first_name:"Пользователь",last_name:id
+    }))})
+  });
+  const cookie = await f.session(), key = "nova/v2/123/state";
+  const state = await f.db.get(key);
+  state.registry = {known:{},pending:{},blocks:{31:{by:owner,at:1}}};
+  state.issues = [{id:32,num:1,body:"PRIVATE_CONTENT",at:2}];
+  state.audit = [{by:33,target:34,type:"warn",at:3}];
+  await f.db.setJSON(key,state);
+  const res = await f.post(names(31,32,33,34),cookie);
+  assert.deepEqual((await res.json()).names,{
+    31:"Пользователь 31",32:"Пользователь 32",33:"Пользователь 33",34:"Пользователь 34"
+  });
+});
+
+test("сбой одного метода VK сохраняет остальные имена, полный сбой не мешает кабинету",async()=>{
+  let outage = false;
+  const f = fixture({
+    "users.get":()=>Response.json({error:{error_code:6,error_msg:"PRIVATE_CONTENT"}}),
+    "messages.getConversationsById":()=>{
+      if (outage) throw Error("PRIVATE_CONTENT");
+      return Response.json({response:{items:[conversation(room,"Гости")]}});
+    }
+  });
+  await f.vk("меню",20,room);
+  const cookie = await f.session();
+  for (const expected of [{[room]:"Гости"},{}]) {
+    const res = await f.post(names(20,room),cookie);
+    assert.equal(res.status,200);
+    const data = await res.json();
+    assert.deepEqual(data.names,expected);
+    assert.doesNotMatch(JSON.stringify(data),secretText);
+    outage = true;
+  }
+  assert.ok((await f.post(dashboard,cookie)).ok);
 });
