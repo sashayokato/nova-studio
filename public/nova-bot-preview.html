@@ -3,18 +3,34 @@
 <style>
 :root{color-scheme:dark;--bg:#090b10;--panel:#121722;--line:#252d3b;--muted:#929bad;--white:#f5f7fb;--accent:#a9c7ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#1b2638 0,transparent 35%),var(--bg);color:var(--white);font:15px Inter,system-ui,sans-serif}.wrap{max-width:1050px;margin:auto;padding:28px 18px}.top{display:flex;align-items:center;gap:14px;margin-bottom:26px}.logo{width:54px;height:54px;border:1px solid #49566b;border-radius:16px;display:grid;place-items:center;font-size:30px;font-weight:800;background:#171e2b}.sub,.muted{color:var(--muted)}h1{font-size:25px;margin:0}h2{font-size:18px;margin:0 0 14px}.tag{font-size:11px;letter-spacing:2px;color:var(--accent)}.hero,.card{background:linear-gradient(145deg,#151d2a,#10151e);border:1px solid var(--line);border-radius:20px;padding:20px}.hero{margin-bottom:18px}.hero p{color:#b5c0d0;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{min-height:125px}.ico{font-size:24px;margin-bottom:12px}.card b{display:block;margin-bottom:6px}.pill{display:inline-block;padding:6px 10px;border:1px solid #34445e;border-radius:99px;color:#c5d8ff;font-size:12px}.commands{margin-top:18px}.cmd{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}.cmd code{color:#d7e5ff}.foot{margin-top:22px;color:var(--muted);font-size:12px}
+.nav-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:22px}
+.nav-actions a{color:var(--white);text-decoration:none;padding:12px 18px;font-weight:650;border:1px solid #49566b;border-radius:10px}
+.nav-actions a:first-child{background:#85f5ec;color:#082122;border-color:#85f5ec}
+.nav-actions a:hover{box-shadow:0 0 24px #85f5ec24}
+.cmd{gap:12px;flex-wrap:wrap}
+@media(max-width:540px){.cmd{flex-direction:column;gap:4px}.wrap{padding:18px 14px}.sub{font-size:12px}.nav-actions a{width:100%;text-align:center}}
 </style></head><body><main class="wrap">
 <header class="top"><div class="logo">N</div><div><div class="tag">COMMUNITY MANAGEMENT SYSTEM</div><h1>NOVA BOT</h1><div class="sub">VK • CYBERPUNK CONTROL CENTER</div></div></header>
-<section class="hero"><span class="pill">VK EDITION · MVP</span><h2 style="margin-top:15px">Твой чат. Твои правила. Твоя NOVA.</h2><p>Единая система для личных сообщений сообщества и бесед ВКонтакте. Русские команды, кнопочная навигация, профили, статистика, экономика и мини-игры.</p></section>
+<section class="hero"><span class="pill">VK EDITION · ПРЕВЬЮ</span><h2 style="margin-top:15px">Твой чат. Твои правила. Твоя NOVA.</h2><p>Единая система для личных сообщений сообщества и бесед ВКонтакте. Русские команды, кнопочная навигация, профили, статистика, экономика и мини-игры.</p>
+<div class="nav-actions"><a href="https://vk.ru/novabots" target="_blank" rel="noopener noreferrer">Сообщество VK ↗</a><a href="/">NOVA STUDIO</a></div></section>
 <section class="grid">
 <div class="card"><div class="ico">📊</div><b>Статистика</b><span class="muted">Участники, сообщения, активность</span></div>
 <div class="card"><div class="ico">🛡️</div><b>Модерация</b><span class="muted">Предупреждения и журнал действий</span></div>
 <div class="card"><div class="ico">👑</div><b>Роли и доступы</b><span class="muted">Владелец и назначаемые права</span></div>
-<div class="card"><div class="ico">🎮</div><b>Мини-игры</b><span class="muted">Кубик, викторины и дуэли — развитие</span></div>
+<div class="card"><div class="ico">🎮</div><b>Мини-игры</b><span class="muted">Кубик и угадывание числа от 1 до 5</span></div>
 <div class="card"><div class="ico">💰</div><b>NOVA Coins</b><span class="muted">Баланс и игровые награды</span></div>
-<div class="card"><div class="ico">⚙️</div><b>Автоматизация</b><span class="muted">Приветствия, фильтры и защита — развитие</span></div>
+<div class="card"><div class="ico">⚙️</div><b>Автоматизация</b><span class="muted">Ежедневные награды и уровни за опыт</span></div>
 </section>
 <section class="card commands"><h2>Русские команды</h2>
-<div class="cmd"><code>стата</code><span class="muted">Статистика</span></div><div class="cmd"><code>профиль</code><span class="muted">Профиль участника</span></div><div class="cmd"><code>баланс</code><span class="muted">NOVA Coins</span></div><div class="cmd"><code>топ</code><span class="muted">Рейтинг опыта</span></div><div class="cmd"><code>игры</code><span class="muted">Игровой центр</span></div><div class="cmd"><code>меню</code><span class="muted">Кнопочная панель</span></div>
-</section><div class="foot">NOVA STUDIO · Панель-превью. Подключение VK API настраивается отдельно.</div>
+<div class="cmd"><code>меню · помощь</code><span class="muted">Кнопки и список команд</span></div>
+<div class="cmd"><code>стата · статистика</code><span class="muted">Статистика бота</span></div>
+<div class="cmd"><code>профиль · баланс</code><span class="muted">Роль, уровень, опыт и монеты</span></div>
+<div class="cmd"><code>ежедневно</code><span class="muted">100 монет раз в сутки</span></div>
+<div class="cmd"><code>перевод ID сумма</code><span class="muted">Перевести NOVA Coins</span></div>
+<div class="cmd"><code>топ</code><span class="muted">Десятка лидеров по опыту</span></div>
+<div class="cmd"><code>игры · кубик</code><span class="muted">Выбор игры и бросок кубика</span></div>
+<div class="cmd"><code>число · угадай 3</code><span class="muted">Одна попытка за 60 секунд</span></div>
+<div class="cmd"><code>варн ID причина · снятьварн ID</code><span class="muted">Для модераторов и старших ролей</span></div>
+<div class="cmd"><code>роль ID название · монеты ID сумма</code><span class="muted">Только для владельца</span></div>
+</section><div class="foot">NOVA STUDIO · Пример команд. После подключения бота напиши «меню» в сообщениях сообщества.</div>
 </main></body></html>

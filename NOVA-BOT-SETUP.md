@@ -1,64 +1,94 @@
-# NOVA BOT — VK edition
+# NOVA BOT для ВКонтакте
 
-NOVA BOT is a VK community bot for community messages and group conversations. It uses VK Callback API, Netlify Functions and Netlify Blobs.
+Эта версия продолжает ветку [main](https://github.com/sashayokato/nova-studio) на коммите `c2a0ea27`. Исходный обработчик взят из `313c3a15`. Сайт публикуется из `public`, обработчики находятся в `netlify/functions`, общие модули — в `netlify/lib`.
 
-## Netlify environment variables
+**Сервер для сообщества [vk.ru/novabots](https://vk.ru/novabots)**
 
-Add these in Netlify → Project configuration → Environment variables:
+```text
+https://novastudion.netlify.app/.netlify/functions/vk-callback
+```
 
-- `VK_GROUP_TOKEN` — community access token with permission to send messages.
-- `VK_GROUP_ID` — numeric community ID (without minus sign).
-- `VK_CALLBACK_SECRET` — Callback API secret key.
-- `VK_CONFIRMATION_CODE` — confirmation string shown in VK Callback API.
-- `NOVA_OWNER_IDS` — comma-separated numeric VK user IDs of bot owners.
+Сохраните адрес без пробелов. При открытии его в браузере ожидается `method not allowed`. Браузер делает GET, а VK отправляет POST. Проверить подключение можно по подтверждению сервера и ответу в диалоге.
 
-Never commit access tokens, secret keys or confirmation values to GitHub.
+## 1. Подготовьте сообщество
 
-## Callback API
+1. Откройте сообщество под учётной записью с правами управления. В разделе **Управление → Сообщения** включите сообщения сообщества. В настройках для бота включите возможности ботов и разрешите добавлять сообщество в чаты.
+2. Перейдите в **Управление → Работа с API → Ключи доступа**. Подойдёт действующий ключ сообщества с правом работы с сообщениями. Если его нет, создайте ключ с этим правом. Не отзывайте ключи других интеграций.
+3. Откройте **Работа с API → Callback API**. Выберите сервер NOVA, если он уже есть, или добавьте сервер с названием NOVA BOT. Сверьте адрес выше. Не дублируйте активный сервер. Выберите версию 5.199, если она доступна. Кнопки здесь текстовые, их нажатия приходят в `message_new`.
+4. Задайте уникальный секретный ключ сервера, если он ещё не задан. Найдите на этой странице строку, которую сервер должен вернуть для подтверждения. Это два разных значения. Числовой ID сообщества можно взять из поля `group_id` в примере запроса VK. Не используйте вместо него короткое имя novabots.
+5. Если подключение новое, сначала добавьте параметры в Netlify и опубликуйте код. Затем вернитесь к подтверждению в разделе 4. Названия пунктов VK могут немного отличаться.
 
-Callback URL:
-`https://YOUR-NETLIFY-DOMAIN/.netlify/functions/vk-callback`
+## 2. Проверьте проект и задайте переменные
 
-In VK community management → API → Callback API:
-1. Add a server with the callback URL.
-2. Choose API version 5.199 (or the version available in VK settings).
-3. Subscribe to `message_new`.
-4. Copy the secret key to `VK_CALLBACK_SECRET`.
-5. Copy the confirmation code to `VK_CONFIRMATION_CODE`.
-6. Set `VK_GROUP_ID`, `VK_GROUP_TOKEN` and `NOVA_OWNER_IDS` in Netlify.
-7. Redeploy after setting environment variables.
-8. Confirm the server in VK.
+Откройте [Netlify](https://app.netlify.com/) → **Projects**. Проверьте, что у выбранного проекта **Production URL** равен [novastudion.netlify.app](https://novastudion.netlify.app/). Ориентируйтесь на домен и репозиторий. В **Project configuration → Build & deploy → Continuous deployment** должны быть указаны `sashayokato/nova-studio` и ветка `main`. Не меняйте привязку другого проекта с похожим именем.
 
-The function handles both community private messages and conversation messages received as `message_new` events. VK community settings must allow messages, and the bot must be added to the conversation.
+В **Project configuration → Environment variables → Add a variable** добавьте недостающее. Сохраните существующие верные значения. Для каждой переменной используйте контекст **Production** и область **Functions**, если выбор доступен. Для чувствительных значений включите защиту **Contains secret values**, если она доступна.
 
-## Commands currently implemented
+| Имя | Значение |
+|---|---|
+| `VK_GROUP_TOKEN` | Ключ доступа сообщества с правом работы с сообщениями |
+| `VK_GROUP_ID` | Положительный числовой ID сообщества без минуса |
+| `VK_CALLBACK_SECRET` | Точное значение секретного ключа выбранного сервера Callback API |
+| `VK_CONFIRMATION_CODE` | Строка подтверждения из VK без кавычек, пробелов и перевода строки |
+| `NOVA_OWNER_IDS` | Числовой ID личного профиля владельца. Несколько доверенных владельцев указываются через запятую |
+| `ADMIN_TOKEN` | Уже использовался админкой сайта. Если отсутствует, создайте отдельный длинный случайный ключ. Не используйте для этого токен VK |
 
-- `меню`, `старт` — main keyboard
-- `помощь`, `команды` — command list
-- `стата`, `статистика` — tracked bot profiles and messages
-- `профиль` — profile, role, XP, warnings and coins
-- `баланс` — NOVA Coins
-- `ежедневно` — daily 100-coin reward
-- `перевод ID сумма` — transfer coins
-- `топ` — XP leaderboard
-- `игры` — game menu
-- `кубик` — dice reward
-- `число`, then `угадай 3` — number guessing game
-- `варн ID причина` — warning for a user in bot database (staff role)
-- `снятьварн ID` — remove a warning (staff role)
-- `роль ID название роли` — set role (owner only)
-- `монеты ID сумма` — set balance (owner only)
+Значения вводите непосредственно в VK и Netlify. Не передавайте их в переписку, скриншоты, исходники, публичную папку, GitHub или `netlify.toml`. Для доступа к [/admin.html](https://novastudion.netlify.app/admin.html) нужен только `ADMIN_TOKEN`. Кто знает этот ключ, видит заявки клиентов и может управлять отзывами и предупреждениями.
 
-## Role hierarchy
+## 3. Опубликуйте обновление
 
-Владелец, Создатель, Заместитель, Главный администратор, Администратор, Модератор, Помощник, Пользователь.
+Если изменения уже в GitHub, проверьте последний коммит и сразу перейдите к проверке Netlify.
 
-Set the owner's VK numeric ID in `NOVA_OWNER_IDS`. Owner-only role and balance controls will not work until configured.
+Если используете ZIP, распакуйте его и откройте [файлы репозитория](https://github.com/sashayokato/nova-studio). Убедитесь, что после `c2a0ea27` никто не менял эти файлы. Если ветка продвинулась, примените изменения через сравнение веток, не затирая чужую работу.
 
-## MVP limitations
+1. В GitHub выберите **Add file → Upload files**. Перетащите содержимое распакованной папки, сохранив пути. В корне должны находиться `netlify.toml`, `package.json`, `NOVA-BOT-SETUP.md` и папки `netlify`, `public`, `tests`. Убедитесь, что `netlify/lib` и оба файла `public/admin-panel.*` попали в список. ZIP и дополнительная внешняя папка в репозитории не нужны.
+2. Введите название изменения. Выберите новую ветку, например `nova-vk-callback`, и нажмите **Propose changes → Create pull request**. Проверьте изменения и выполните **Merge pull request → Confirm merge** в `main`.
+3. В Netlify откройте **Deploys**. Выберите последний **Production deploy**. Сверьте ветку и SHA с коммитом в `main` после слияния. Дождитесь **Published**. Переменные применяются при новом развёртывании. Если их изменили позже, нажмите **Trigger deploy → Deploy site**.
+4. В журнале сборки проверьте `npm test` и упаковку функций `vk-callback`, `admin`, `orders`, `reviews`. Публикация одной папки `public` вручную не обновит функции. Если осталась старая форма входа, проверьте адрес и опубликованный коммит.
+5. Войдите в [панель](https://novastudion.netlify.app/admin.html) и откройте **NOVA BOT**. У всех пяти настроек VK должен появиться признак «Задано», у хранилища — «Доступно». Панель не показывает значения и не проверяет действительность токена VK. Перезагрузка страницы завершает сеанс.
 
-- Statistics begin after the bot is connected; historical VK messages are not imported.
-- Profiles and bot-side moderation records are stored in Netlify Blobs.
-- Warning records do not themselves mute or ban VK accounts. Actual VK moderation actions need their own supported VK API methods and permission checks and are not represented as implemented here.
-- The current MVP does not yet include a full staff web console, ticket workflows, anti-raid automation, custom per-command permission editor or full AI chat.
-- Netlify Functions are request-based. For very high message volume, move the bot worker to a persistent server/queue.
+## 4. Подтвердите сервер и проверьте диалоги
+
+1. В сообществе вернитесь в **Callback API → Настройки сервера** и нажмите **Подтвердить**. Для события `confirmation` функция сверяет секрет и группу, затем возвращает строку подтверждения.
+2. В **Типы событий → Сообщения** включите **Входящее сообщение** (`message_new`). Сохраните изменения. Отдельная подписка `message_event` текущим кнопкам не требуется.
+3. От своего личного профиля напишите сообществу `меню`. Нажмите **Профиль**, затем **Игры → Число** и выберите цифру. Отправьте `ежедневно` два раза. За один день по UTC начисляется только одна награда. Сверьте баланс.
+4. Добавьте сообщество в отдельную тестовую беседу. Выберите его упоминание через @ и после него напишите `меню`. Ответ должен появиться в этой же беседе. Если нужны команды без упоминания, отдельно проверьте, какой доступ к переписке разрешён сообществу в этой беседе.
+5. В админке нажмите **Обновить**. Сверьте время команды и отправки. Найдите по ID собственный тестовый профиль. В реальных диалогах не проверяйте выдачу ролей, изменение балансов и предупреждения на посторонних пользователях.
+
+## 5. Команды и права
+
+| Команды | Что происходит |
+|---|---|
+| `меню`, `помощь` | Клавиатура и справка |
+| `стата`, `статистика`, `топ` | Статистика сообщества с начала наблюдений и 10 лидеров по опыту |
+| `профиль`, `баланс` | Роль, предупреждения, сообщения, опыт, уровень и NOVA Coins |
+| `ежедневно`, `перевод ID сумма` | +100 раз в сутки или перевод целого положительного количества монет другому участнику |
+| `игры`, `кубик`, `число`, `угадай 3` | Кубик даёт 5 или 30 монет. За верную догадку от 1 до 5 начисляется 50 монет. На один ответ даётся 60 секунд |
+| `варн ID причина`, `снятьварн ID` | С роли «Модератор», только для более низкой роли. Предупреждение записывается внутри бота и не блокирует участника в VK |
+| `роль ID Главный администратор`, `монеты ID сумма` | Только владелец из `NOVA_OWNER_IDS`. Вторая команда **устанавливает** итоговый баланс, допустим ноль |
+
+Порядок прав от младшей роли к старшей — Пользователь, Помощник, Модератор, Администратор, Главный администратор, Заместитель, Создатель, Владелец. Владелец задаётся только через Netlify. Веб-панель может выдавать и снимать предупреждения у пользователей и помощников, без назначения ролей и изменения баланса.
+
+## 6. Если ответа нет
+
+| Признак | Что проверить |
+|---|---|
+| 404 по адресу Callback | Адрес, опубликованный коммит и наличие функции `vk-callback` в Netlify |
+| 405 при открытии ссылки | Это обычный GET. Выполните подтверждение через интерфейс VK |
+| 403 в журнале VK | Совпадение ID сообщества и секретного ключа на сервере и в Netlify |
+| 503 при подтверждении | Проверить ID, секрет, строку подтверждения и новый деплой |
+| Сервер подтверждён, команды нет | Подписка `message_new`, сообщения сообщества, права в беседе, последняя команда в админке |
+| `VK_5`, `VK_7` или `VK_15` | Проверить ключ сообщества и разрешения |
+| `VK_917` | Проверить присутствие и доступ бота в беседе |
+| Кнопок нет, текст приходит | Проверить настройки ботов и клиент VK. При ошибках 911/912 отправляется повторный ответ без клавиатуры |
+| `HTTP_503` или `VK_NETWORK` | Временная ошибка. При повторной доставке VK бот повторит отправку с тем же random_id. Проверьте журнал функции и время последнего успешного ответа |
+
+## Разработчику
+
+Для тестов достаточно Node.js 22 или 24 и команды `npm test`. Они используют имитацию VK и Netlify Blobs. Реальная установка зависимостей нужна для развёртывания или `npm run dev`. Тесты не проверяют внешние права, боевые секреты и доставку в конкретном сообществе.
+
+Хранилище `nova-studio-data` использует строгую согласованность. При первой записи прежние профили `nova/users/*` копируются в `nova/v2/<group_id>/state`, привязка импорта сохраняется в `nova/v2/legacy-group`. Старые записи остаются без изменений. Перед первым подключением проверьте ID и сохраните резервную копию данных, если бот уже работал. Старые незавершённые партии нужно начать заново. При откате на старую версию она не увидит новые операции. Перед откатом остановите доставку и согласуйте перенос актуальных балансов.
+
+Два баланса и отметка об обработке события меняются одной условной записью по ETag. Для этого используется `@netlify/blobs` от 10.7.13 в ветке 10.x. Защита от повторной доставки действует 48 часов, в журнале сохраняются последние 500 операций. Для небольшой группы подходит один общий объект. При росте нагрузки перенесите операции в транзакционную базу и добавьте очередь доставки. Сейчас фонового повторителя нет. Если VK прекратит повторы, проверьте результат операции по профилю, прежде чем повторно вводить команду.
+
+[Документация Netlify по переменным](https://docs.netlify.com/build/functions/environment-variables/) · [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/) · [Пример Callback API в SDK VK](https://github.com/VKCOM/vk-php-sdk#62-callback-api)

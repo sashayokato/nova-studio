@@ -1,19 +1,145 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVA STUDIO — панель управления</title><style>
-*{box-sizing:border-box}body{margin:0;background:#090a0e;color:#f4f5f7;font:15px Arial,sans-serif}.wrap{max-width:1000px;margin:auto;padding:28px 18px}h1{letter-spacing:.14em}h2{margin-top:32px}.muted{color:#a7adba}.panel,.item{background:#12151c;border:1px solid #303541;padding:18px;margin:12px 0;border-radius:5px}input{width:100%;padding:13px;background:#090b10;color:white;border:1px solid #444b58;margin:8px 0 12px}button{padding:10px 14px;background:#f3f4f6;color:#08090c;border:0;margin:5px 5px 5px 0;font-weight:bold;cursor:pointer}button.alt{background:transparent;color:#fff;border:1px solid #555}button.danger{background:#542c32;color:#fff}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d8e0}.tag{color:#aeb6c5;font-size:12px;letter-spacing:.1em}.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.hidden{display:none}
-</style></head><body><main class="wrap"><div class="tag">NOVA / CONTROL ROOM</div><h1>ПАНЕЛЬ УПРАВЛЕНИЯ</h1><p class="muted">Управление заявками и модерация отзывов.</p>
-<div class="panel" id="login"><label for="token">ADMIN_TOKEN</label><input id="token" type="password" placeholder="Вставь секретный токен администратора"><button id="loginBtn">Войти</button><p class="muted">Токен задаётся в настройках переменных окружения Netlify. Не передавай его другим людям.</p></div>
-<div id="dashboard" class="hidden"><div class="row"><h2>Заявки</h2><button class="alt" id="refresh">Обновить</button></div><div id="orders"></div><h2>Отзывы — модерация</h2><div id="reviews"></div></div><p id="status" class="muted" aria-live="polite"></p></main>
-<script>
-let token=sessionStorage.getItem('novaAdminToken')||'';
-const $=id=>document.getElementById(id);
-async function api(method='GET',body){const r=await fetch('/.netlify/functions/admin',{method,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');return d}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function load(){try{const d=await api();$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('status').textContent='';
-$('orders').innerHTML=d.orders.length?d.orders.map(o=>`<article class="item"><div class="row"><b>${esc(o.name)} · ${esc(o.service)}</b><span class="tag">${esc(o.status)} · ${new Date(o.createdAt).toLocaleString('ru-RU')}</span></div><pre>${esc(o.details)}\nБюджет: ${esc(o.budget||'не указан')}\nID: ${esc(o.id)}</pre><button onclick="act('order-done','${esc(o.id)}')">Выполнено</button><button class="alt" onclick="act('order-new','${esc(o.id)}')">Вернуть в новые</button><button class="danger" onclick="act('delete-order','${esc(o.id)}')">Удалить</button></article>`).join(''):'<p class="muted">Заявок пока нет.</p>';
-$('reviews').innerHTML=d.reviews.length?d.reviews.map(r=>`<article class="item"><div class="row"><b>${esc(r.name)} · ${'★'.repeat(r.rating)}</b><span class="tag">${esc(r.status)} · ${esc(r.date)}</span></div><p>${esc(r.text)}</p><span class="tag">ID: ${esc(r.id)}</span><div><button onclick="act('approve','${esc(r.id)}')">Опубликовать</button><button class="alt" onclick="act('hide','${esc(r.id)}')">Скрыть</button><button class="danger" onclick="act('delete-review','${esc(r.id)}')">Удалить</button></div></article>`).join(''):'<p class="muted">Отзывов пока нет.</p>';
-}catch(e){$('status').textContent=e.message;$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');}}
-window.act=async(action,id)=>{if(!confirm('Подтвердить действие?'))return;try{await api('POST',{action,id});await load()}catch(e){$('status').textContent=e.message}};
-$('loginBtn').onclick=()=>{token=$('token').value.trim();sessionStorage.setItem('novaAdminToken',token);load()};
-$('refresh').onclick=load;
-if(token){$('token').value=token;load()}
-</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>NOVA STUDIO — панель управления</title>
+  <link rel="stylesheet" href="/admin-panel.css">
+  <script defer src="/admin-panel.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="brand" viewBox="0 0 64 48">
+      <path d="M0 48 13 0h12L45 31l8-31h11L51 48H39L19 17l-8 31Z" fill="currentColor"/>
+      <path d="M23 27 36 48H17Z" fill="#85f5ec"/>
+    </symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="refreshIcon" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M4 8a8.6 8.6 0 0 1 16 3M20 16a8.6 8.6 0 0 1-16-3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M3 4h18v13H10l-6 4v-4H3ZM7 9h10m-10 4h6"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 9 4v5c0 6-7 10-9 11-2-1-9-5-9-11V6Z M12 7v5m0 4h.01"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg aria-hidden="true"><use href="#brand"/></svg>NOVA <span>STUDIO</span></a>
+      <a class="subtle" href="/">На сайт <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      <button id="logout" class="secondary" hidden>Выйти</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1 class="sr">Панель управления NOVA STUDIO</h1>
+    <section id="gate">
+      <div class="cover">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 440 420">
+            <defs>
+              <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#f8fcff"/><stop offset="1" stop-color="#6e9eff"/>
+              </linearGradient>
+              <g id="orbit">
+                <ellipse rx="255" ry="76"/><ellipse rx="255" ry="83"/>
+                <ellipse rx="255" ry="91"/><ellipse rx="255" ry="101"/>
+                <ellipse rx="255" ry="113"/><ellipse rx="255" ry="128"/>
+              </g>
+            </defs>
+            <g transform="translate(220 210)" stroke="#aac4ff" fill="none">
+              <circle r="175" stroke-opacity=".25"/><circle r="167" stroke-dasharray="1 9" opacity=".8"/>
+              <use href="#orbit" transform="rotate(-32)" opacity=".34"/>
+              <use href="#orbit" transform="rotate(-65)" opacity=".14"/>
+              <ellipse rx="255" ry="78" transform="rotate(-32)" stroke="#7cfcec"/>
+              <circle r="102" fill="#101825" stroke="#698cb4"/>
+              <circle r="93" stroke-opacity=".24"/>
+              <path d="M-59 44 -35-44h22L24 13l15-57h20L35 44H13L-24-13l-15 57Z" fill="url(#core)" stroke="none"/>
+              <path d="M-16 6 8 44h-35Z" fill="#85f5ec" stroke="none"/>
+              <g fill="#85f5ec" stroke="none"><circle cx="-165" cy="59" r="4"/><circle cx="153" cy="-88" r="3"/></g>
+            </g>
+          </svg>
+        </div>
+        <form id="login" autocomplete="off">
+          <div class="eyebrow">NOVA / CONTROL ROOM</div>
+          <h2>Вход в панель</h2>
+          <p>Управление NOVA BOT, заявками и отзывами студии.</p>
+          <label for="token">Ключ администратора <code>ADMIN_TOKEN</code></label>
+          <input id="token" type="password" placeholder="Введите ключ" autocomplete="off" required>
+          <button id="loginBtn" class="primary">Войти <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <p id="loginError" class="error" role="alert"></p>
+          <p class="note">Ключ задаётся в Netlify. После перезагрузки страницы он понадобится снова.</p>
+        </form>
+      </div>
+    </section>
+    <div id="dashboard" hidden>
+      <div class="toolbar">
+        <nav aria-label="Разделы панели">
+          <button data-view="bot" aria-pressed="true">NOVA BOT</button>
+          <button data-view="orders" aria-pressed="false">Заявки</button>
+          <button data-view="reviews" aria-pressed="false">Отзывы</button>
+        </nav>
+        <button id="refresh" class="subtle" aria-label="Обновить раздел"><svg class="icon" aria-hidden="true"><use href="#refreshIcon"/></svg><span>Обновить</span></button>
+      </div>
+      <p id="status" role="status"></p>
+      <section id="bot">
+        <div class="title">
+          <h2>Обзор бота</h2>
+          <a class="subtle" href="https://vk.ru/novabots" target="_blank" rel="noopener noreferrer">vk.ru/novabots <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+        <div class="metrics">
+          <div><svg class="icon" aria-hidden="true"><use href="#user"/></svg>Профили<strong id="users">—</strong></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#chat"/></svg>Сообщения<strong id="messages">—</strong></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Предупреждения<strong id="warns">—</strong></div>
+        </div>
+        <div class="columns">
+          <section class="panel">
+            <h3>Настройки Netlify</h3>
+            <dl id="env"></dl>
+            <p class="note">Проверяется только наличие параметров. Доставку сообщений проверьте в VK.</p>
+          </section>
+          <section class="panel">
+            <h3>События Callback API</h3>
+            <dl id="activity"></dl>
+            <p class="note" id="activityNote"></p>
+          </section>
+        </div>
+        <div class="panel callback">
+          <div><h3>Адрес сервера VK</h3><code id="callbackUrl">https://novastudion.netlify.app/.netlify/functions/vk-callback</code></div>
+          <button class="secondary" id="copyUrl"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Скопировать</button>
+        </div>
+        <section class="panel">
+          <h3>Профиль участника</h3>
+          <form id="lookup">
+            <label for="vkId">Числовой ID пользователя VK</label>
+            <div class="inputRow"><input id="vkId" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" placeholder="Например, 123456789" required>
+              <button class="primary"><svg class="icon" aria-hidden="true"><use href="#search"/></svg>Найти</button>
+            </div>
+          </form>
+          <p id="profileStatus" role="status"></p>
+          <div id="profile" hidden>
+            <h4 id="member"></h4>
+            <dl id="details"></dl>
+            <form id="moderation" hidden>
+              <label for="reason">Причина предупреждения</label>
+              <input id="reason" type="text" maxlength="250" required>
+              <div class="actions">
+                <button class="danger">Выдать предупреждение</button>
+                <button id="unwarn" type="button" class="secondary">Снять одно</button>
+              </div>
+              <p class="note">Предупреждение сохраняется в профиле бота и не блокирует участника в VK.</p>
+            </form>
+            <p id="protected" class="note" hidden>Для этого профиля изменение предупреждений недоступно.</p>
+            <p class="note">Владелец может изменить роль и баланс в личных сообщениях сообщества командами <code id="roleHint"></code> и <code id="coinsHint"></code>.</p>
+          </div>
+        </section>
+      </section>
+      <section id="orders" hidden><div class="title"><h2>Заявки</h2></div><div id="orderList"></div></section>
+      <section id="reviews" hidden><div class="title"><h2>Модерация отзывов</h2></div><div id="reviewList"></div></section>
+    </div>
+    <noscript>Включите JavaScript для входа в панель.</noscript>
+  </main>
+</body>
+</html>
