@@ -8,6 +8,11 @@
 .nav-actions a:first-child{background:#85f5ec;color:#082122;border-color:#85f5ec}
 .nav-actions a:hover{box-shadow:0 0 24px #85f5ec24}
 .cmd{gap:12px;flex-wrap:wrap}
+.commands h3{margin:22px 0 4px;color:#85f5ec;font-size:15px}
+.commands p{line-height:1.55;color:#b5c0d0;margin:10px 0}
+.commands code{overflow-wrap:anywhere}
+.commands .mention{color:#85f5ec}
+.commands .example{border-left:2px solid #85f5ec;padding-left:14px}
 @media(max-width:540px){.cmd{flex-direction:column;gap:4px}.wrap{padding:18px 14px}.sub{font-size:12px}.nav-actions a{width:100%;text-align:center}}
 </style></head><body><main class="wrap">
 <header class="top"><div class="logo">N</div><div><div class="tag">COMMUNITY MANAGEMENT SYSTEM</div><h1>NOVA BOT</h1><div class="sub">VK • CYBERPUNK CONTROL CENTER</div></div></header>
@@ -26,11 +31,23 @@
 <div class="cmd"><code>стата · статистика</code><span class="muted">Статистика бота</span></div>
 <div class="cmd"><code>профиль · баланс</code><span class="muted">Роль, уровень, опыт и монеты</span></div>
 <div class="cmd"><code>ежедневно</code><span class="muted">100 монет раз в сутки</span></div>
-<div class="cmd"><code>перевод ID сумма</code><span class="muted">Перевести NOVA Coins</span></div>
 <div class="cmd"><code>топ</code><span class="muted">Десятка лидеров по опыту</span></div>
 <div class="cmd"><code>игры · кубик</code><span class="muted">Выбор игры и бросок кубика</span></div>
 <div class="cmd"><code>число · угадай 3</code><span class="muted">Одна попытка за 60 секунд</span></div>
-<div class="cmd"><code>варн ID причина · снятьварн ID</code><span class="muted">Для модераторов и старших ролей</span></div>
-<div class="cmd"><code>роль ID название · монеты ID сумма</code><span class="muted">Только для владельца</span></div>
+<h3>Как выбрать участника</h3>
+<p>В беседе набери <code>@</code> и выбери человека из списка VK. В примерах это <span class="mention">@Иван</span>.</p>
+<div class="cmd"><code>перевести @Иван 25</code><span class="muted">Перевести Ивану 25 монет со своего баланса</span></div>
+<p class="example">Можно ещё проще. Ответь на сообщение Ивана командой <code>перевести 25</code>. Бот поймёт, кому отправить монеты. Так же работают команды ниже.</p>
+<h3>Для модераторов и старших ролей</h3>
+<div class="cmd"><code>предупредить @Иван спам</code><span class="muted">Выдать предупреждение за спам</span></div>
+<div class="cmd"><code>снять предупреждение @Иван</code><span class="muted">Снять одно предупреждение</span></div>
+<p>Предупреждения можно выдавать и снимать только у участников с ролью ниже твоей.</p>
+<h3>Только для владельца</h3>
+<div class="cmd"><code>назначить @Иван модератор</code><span class="muted">Дать права модератора NOVA BOT</span></div>
+<div class="cmd"><code>снять роль @Иван</code><span class="muted">Вернуть роль «Пользователь»</span></div>
+<div class="cmd"><code>выдать монеты @Иван 50</code><span class="muted">Прибавить 50 монет к текущему балансу</span></div>
+<div class="cmd"><code>установить баланс @Иван 500</code><span class="muted">Сделать баланс равным 500 монетам</span></div>
+<p>Роли, предупреждения и баланс общие для всех бесед NOVA BOT в этом сообществе. Права участников в самом VK остаются прежними.</p>
+<p>Прежние команды с числовым ID тоже работают, например <code>перевод 123456 25</code>.</p>
 </section><div class="foot">NOVA STUDIO · Пример команд. После подключения бота напиши «меню» в сообщениях сообщества.</div>
 </main></body></html>
