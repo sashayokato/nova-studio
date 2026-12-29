@@ -1,3 +1,13 @@
+/NOVA-Browser-0.5.7-Portable.exe
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="NOVA-Browser-0.5.7-Portable.exe"
+  X-Content-Type-Options: nosniff
+
+/NOVA-Browser-0.5.7-Android.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="NOVA-Browser-0.5.7-Android.apk"
+  X-Content-Type-Options: nosniff
+
 /manager*
   Cache-Control: private, no-store
   Referrer-Policy: no-referrer

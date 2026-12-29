@@ -40,10 +40,15 @@ h1{font-size:clamp(52px,7vw,88px);line-height:1;letter-spacing:-.07em;margin:19p
 .modes button:hover,.filters button:hover{color:white;background:#243237}
 .response{background:#0b1114;border:1px solid var(--line);border-radius:5px 15px 15px 15px;padding:13px 15px;margin-bottom:12px;min-height:115px;overflow-wrap:anywhere;font-size:14px}
 .response strong{display:block;color:var(--a);font-weight:650;margin-bottom:4px}
-.keys{display:grid;align-content:start;gap:6px;min-height:239px}
+.keys{display:grid;align-content:start;grid-template-columns:minmax(0,1fr);gap:6px;min-height:239px}
 .row{gap:6px;align-items:stretch}
 .row button{flex:1;min-width:0;font-size:14px;font-weight:540;border:1px solid #2d3b41;border-radius:9px;min-height:43px;background:#1f292f;padding:7px 5px}
 .row .primary{background:#203d53;border-color:#30536f}.row .positive{background:#155345;border-color:#217261}
+.row .negative{background:#492328;border-color:#743b44}
+.row input{background:#0b1114;border:1px solid #354449;border-radius:9px;min-width:0;flex:2;padding:8px 11px;font-size:16px}
+.row input::placeholder{color:var(--muted)}
+.keys .examples{font-size:13px;color:var(--muted);margin:2px 0}
+.row.examples button{flex:auto;min-height:36px;font-size:13px;color:var(--a);background:#152526}
 .row button:hover{border-color:var(--a);filter:brightness(1.13)}
 .row button:active{transform:translateY(1px)}
 .strip{justify-content:space-between;gap:10px;margin-top:12px;font-size:12px}
@@ -125,7 +130,7 @@ footer{margin-top:32px;padding:24px 0 40px;border-top:1px solid var(--line);font
       </label>
     </div>
     <div id="filters" class="filters" role="group" aria-label="Раздел команд"></div>
-    <p class="hint">В беседе набери <code>@</code> и выбери человека из списка VK. Чтобы передать Ивану 25 монет, напиши <code>перевести @Иван 25</code> или ответь на его сообщение командой <code>перевести 25</code>. Прежние команды с числовым ID тоже работают, например <code>перевод 123456 25</code>.</p>
+    <p class="hint">Нажми «Баланс» → «Перевод». Отправь отдельным сообщением <code>id123</code> или выбери имя через <code>@</code> в VK. В беседе можно ответить на сообщение участника словом <code>выбрать</code>. Нажми «💰 25» или отправь <code>/сумма 25</code>. Перед подтверждением проверь получателя и сумму.</p>
     <p id="count" class="status" role="status"></p>
     <div id="results"></div>
     <noscript>Для поиска и просмотра меню включи JavaScript. В VK отправь боту «помощь», чтобы открыть список команд.</noscript>
@@ -136,7 +141,7 @@ footer{margin-top:32px;padding:24px 0 40px;border-top:1px solid var(--line);font
 "use strict";
 // A local example of the bot's keyboards. Never send requests or read a VK account.
 const menus = {
-  main: [[["👤 Профиль","профиль"],["💎 Баланс","баланс"]],[["🎁 Приз","ежедневно","positive"],["🎮 Игры","игры"]],[["🏠 Семья","семья"],["🛡 Управление","управление","primary"]],[["🏆 Топ","топ"],["📊 Статистика","стата"]],[["📖 Команды","помощь"]]],
+  main: [[["👤 Профиль","профиль"],["💎 Баланс","баланс"]],[["🎁 Приз","ежедневно","positive"],["🎮 Игры","игры"]],[["🏠 Семья","семья"],["💸 Перевод","как перевести"]],[["🏆 Топ","топ"],["📊 Статистика","стата"]],[["📖 Команды","помощь"]]],
   room: [[["💬 Беседа","беседа","primary"],["🛡 Управление","управление","primary"]],[["🎖 Состав","состав"],["🏠 Семья","семья"]],[["👤 Профиль","профиль"],["💎 Баланс","баланс"]],[["🎁 Приз","ежедневно","positive"],["🎮 Игры","игры"]],[["📖 Команды","помощь"]]],
   profile: [[["🪪 Мой ID","getid"],["🏆 Топ","топ"]],[["💎 Баланс","баланс"],["🎁 Приз","ежедневно","positive"]],[["📊 Статистика","стата"],["🏠 Семья","семья"]],[["📖 Команды","помощь"],["↩ Меню","меню","primary"]]],
   chat: [[["📜 Правила","правила"],["👋 Приветствие","приветствие"]],[["⚡ Актив","актив"],["👑 Админы","staff"]],[["🎖 Состав","состав"],["📋 Отчёты","отчёты"]],[["⚙ Настройки","settings"],["🛡 Управление","управление","primary"]],[["↩ Меню","меню","primary"]]],
@@ -149,8 +154,17 @@ const menus = {
   games: [[["🎲 Кубик","кубик","positive"],["🔢 Число","число"]],[["⚔ Правила дуэли","дуэли"],["🎰 Правила рулетки","рулетки"]],[["💎 Баланс","баланс"],["↩ Меню","меню","primary"]]],
   guesses: [[["1","угадай 1","primary"],["2","угадай 2","primary"],["3","угадай 3","primary"]],[["4","угадай 4","primary"],["5","угадай 5","primary"]],[["🎮 Игры","игры"],["↩ Меню","меню","primary"]]],
   guide: [[["💬 Чат и ники","ники"],["🛡 Модерация","санкции"]],[["🔑 Права","права"],["⚙ Привязка","серверы"]],[["💰 Экономика","экономика"],["🏠 Семьи","семья помощь"]],[["📖 Формат справки","хелпрежим"],["🌐 Ссылки","info"]],[["↩ Меню","меню","primary"]]],
-  logs: [[["🔇 Муты","mutelogs"],["⛔ Баны","логбан"]],[["👟 Кики","логкик"],["👑 Роли","логадм"]],[["📩 Входы","invlogs"],["🕒 Неактивные","inactivelist"]],[["🛡 Управление","управление","primary"],["↩ Меню","меню","primary"]]],
+  logs: [[["🔇 История мутов","mutelogs"],["⛔ История банов","логбан"]],[["👟 Кики","логкик"],["👑 Роли","логадм"]],[["📩 Входы","invlogs"],["🕒 Неактивные","inactivelist"]],[["🛡 Управление","управление","primary"],["↩ Меню","меню","primary"]]],
+  bank: [[["📥 Положить","мастер положить","positive"],["📤 Снять","мастер снять"]],[["💸 Перевод","как перевести"],["💎 Баланс","баланс"]],[["↩ Меню","меню","primary"]]],
+  sanctions: [[["⚠ Выдать варн","мастер warn"],["✅ Снять варн","мастер unwarn"]],[["🔇 Мут","мастер mute"],["🔊 Снять мут","мастер unmute"]],[["⛔ Бан","мастер ban"],["🔓 Разбан","мастер unban"]],[["👟 Исключить","мастер kick"],["📋 Варны","warnlist"]],[["🛡 Управление","управление","primary"],["↩ Меню","меню","primary"]]],
+  roles: [[["👑 Админы","staff"],["🔎 Узнать роль","мастер роль"]],[["🛡 Дать модератора","мастер addmoder"],["➖ Снять роль","мастер removerole"]],[["🛡 Управление","управление","primary"],["↩ Меню","меню","primary"]]],
 };
+const stop = [["Отменить ввод","отменить ввод","negative"],["↩ Меню","меню","primary"]];
+menus.select = [stop];
+menus.amount = [...[[10,25,50],[100,250,500]].map(row=>row.map(n=>["💰 "+n,"сумма "+n,"primary"])),stop];
+menus.duration = [[["5 мин","срок 5"],["10 мин","срок 10"],["30 мин","срок 30"]],[["1 час","срок 60"],["1 день","срок 1440"]],stop];
+menus.approve = [[["Подтвердить №123456","демо да","positive"],stop[0]]];
+menus.confirm = [[["Подтвердить 123456","демо да","negative"],["Отмена","отмена"]]];
 
 // Visible examples and the matching keyboard command, when different.
 const sections = {
@@ -217,12 +231,14 @@ const sections = {
   ],
   "Управление": [
     ["управление", "Открыть команды модерации. Для действий в VK нужны права администратора беседы у тебя и бота."],
-    ["санкции", "Выбрать предупреждение, мут или исключение. Для некоторых действий бот попросит подтверждение."],
+    ["санкции", "В беседе открой «Управление» → «Санкции». Выбери действие и отправь тег участника. Для мута укажи срок."],
+    ["выбрать", "При выборе участника ответь этим словом на его сообщение. Также можно отправить тег из списка VK или id123."],
     ["предупредить @Иван спам", "Выдать предупреждение за спам участнику с более низкой ролью. Коротко — /warn."],
     ["снять предупреждение @Иван", "Снять одно предупреждение. Коротко — /unwarn."],
     ["/getwarn @Иван · /warnhistory @Иван", "Проверить предупреждения и историю."],
     ["/warnlist", "Показать список предупреждений."],
     ["/mute @Иван 10м флуд", "Бот попробует удалять новые сообщения Ивана, которые увидит за 10 минут. Отключение — /unmute @Иван."],
+    ["/срок 15", "Задать срок мута в минутах после выбора участника. Допустимо от 1 до 10 080 минут."],
     ["/mutelist", "Проверить действующие муты."],
     ["/kick @Иван причина", "Запросить исключение участника из беседы."],
     ["/ban @Иван причина", "Запросить исключение из этой беседы. При повторном входе бот попытается исключить участника снова."],
@@ -242,7 +258,7 @@ const sections = {
     ["/server Север", "Привязать чат к группе бесед с общим именем. Для отвязки напиши «/server отвязать»."]
   ],
   "Роли": [
-    ["права", "Проверить команды для ролей NOVA. Роли бота, права VK и игровые ранги задаются отдельно."],
+    ["права", "В беседе открой «Управление» → «Роли», выбери действие и укажи участника. Роли NOVA, права VK и игровые ранги задаются отдельно."],
     ["роль @Иван", "Посмотреть роль участника."],
     ["/addmoder @Иван", "Назначить модератора в этой беседе."],
     ["/addsenmoder @Иван", "Назначить старшего модератора в этой беседе."],
@@ -268,7 +284,9 @@ const sections = {
     ["/подписка", "Получить 500 монет один раз после проверки подписки на сообщество."],
     ["промо", "Забрать разовый подарок в 1 млн игровых монет."],
     ["перевести @Иван 25", "Выбери Ивана из списка VK или ответь на его сообщение командой «перевести 25». Вариант — /передать @Иван 25.", "как перевести"],
-    ["банк", "Проверить кошелёк, счёт, статус VIP и вклад."],
+    ["банк", "Проверить кошелёк, счёт, статус VIP и вклад. Для операции нажми «Положить» или «Снять», выбери сумму и подтверди действие."],
+    ["/сумма 25", "Указать свою сумму при переводе, пополнении или снятии. Затем проверь детали и подтверди операцию."],
+    ["отменить ввод", "Прервать выбор участника или суммы и выйти без изменений."],
     ["положить 50 · снять 20", "Переместить монеты между кошельком и счётом."],
     ["магазин", "Посмотреть цены на VIP и бизнесы."],
     ["/buyvip 1", "Купить 30 дней VIP за 100 тысяч игровых монет."],
@@ -314,10 +332,70 @@ const destinations = {
   "отчеты":"reports", "жалобы":"reports", "семья":"family", "семья помощь":"family",
   "баланс":"money", "экономика":"money", "магазин":"money", "бизнес":"business",
   "игры":"games", "число":"guesses", "помощь":"guide", "ники":"team", "журналы":"logs",
-  "санкции":"moderation", "права":"moderation", "серверы":"moderation"
+  "санкции":"sanctions", "права":"roles", "серверы":"moderation", "банк":"bank"
 };
 let mode = "room";
-function showMenu(key, title, description) {
+function choosePerson(flow,value) {
+  const raw = value.trim().replace(/^\/?выбрать\s+/iu,"");
+  const tag = /^(?:@Иван|\[id123\|Иван\])$/iu.test(raw) || (mode === "room" && /^\/?выбрать$/iu.test(raw));
+  const id = /^(?:[@*]?id|(?:https?:\/\/)?vk\.(?:ru|com)\/id)([1-9]\d*)\/?$/iu.exec(raw)?.[1]
+    || ((mode === "main" || raw !== value.trim()) && /^[1-9]\d*$/.test(raw) ? raw : null);
+  if (!tag && (!id || +id >= 2e9)) return "Для примера выбери @Иван или укажи id123.";
+  flow.person = tag ? "Иван · id123" : "id"+id;
+  if (flow.op === "перевести") chooseAmount(flow);
+  else if (flow.op === "mute") showMenu("duration",flow.title+" · "+flow.person,
+    "Выбери длительность или напиши /срок 15. Время в минутах.",flow);
+  else if (flow.op === "роль") showMenu("roles","Пример · "+flow.person,"Роль в беседе — Модератор. В VK бот покажет роль выбранного участника.");
+  else review(flow);
+}
+function chooseAmount(flow) {
+  showMenu("amount",[flow.title,flow.person].filter(Boolean).join(" · "),
+    "В демо доступно 500 NOVA Coins. Выбери сумму кнопкой или введи /сумма 25.",flow);
+}
+function review(flow,detail) {
+  const confirm = ["mute","unmute","ban","unban","kick"].includes(flow.op);
+  flow.summary = [flow.title,flow.person,detail].filter(Boolean).join(" · ");
+  showMenu(confirm ? "confirm" : "approve","Проверь действие",flow.summary+". В демо подтверждение ничего не изменит.",flow);
+}
+function demoInput(key,flow) {
+  const target = key === "select", duration = key === "duration";
+  const form = element("form","","row");
+  const input = element("input");
+  input.placeholder = target ? "@Иван или id123" : duration ? "/срок 15" : "/сумма 25";
+  input.setAttribute("aria-label",target ? "Участник в демо" : duration ? "Срок мута в минутах" : "Сумма в NOVA Coins");
+  input.autocomplete = "off";
+  input.maxLength = 60;
+  input.required = true;
+  input.addEventListener("input",()=>input.setCustomValidity(""));
+  form.append(input,element("button","Далее","primary"));
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const text = input.value.trim();
+    let error;
+    if (target) error = choosePerson(flow,text);
+    else {
+      const amount = text.replace(duration ? /^\/?срок\s+/iu : /^\/?сумма\s+/iu,"");
+      if (!/^[1-9]\d*$/.test(amount) || +amount > (duration ? 10080 : 500)) {
+        error = duration ? "Укажи от 1 до 10 080 минут." : "В демо можно выбрать от 1 до 500 монет.";
+      } else review(flow,amount + (duration ? " мин" : " NOVA Coins"));
+    }
+    if (error) {
+      input.setCustomValidity(error);
+      input.reportValidity();
+    } else $("keys").querySelector("input,button").focus({preventScroll:true});
+  });
+  if (!target) return [form];
+  const examples = element("div","","row examples");
+  const options = [["@Иван","@Иван"],["id123","id123"]];
+  if (mode === "room") options.push(["Ответ «выбрать»","выбрать"]);
+  for (const [label,text] of options) {
+    const button = element("button",label);
+    button.addEventListener("click",()=>{input.value=text; input.setCustomValidity(""); form.requestSubmit();});
+    examples.append(button);
+  }
+  return [form,element("p","Или нажми на пример сообщения","examples"),examples];
+}
+function showMenu(key, title, description, flow) {
   $("topic").textContent = title;
   $("answer").textContent = description;
   const rows = menus[key].map(row => {
@@ -327,25 +405,41 @@ function showMenu(key, title, description) {
       button.addEventListener("click", event => {
         const cmd = normalize(command);
         if (cmd === "меню") start(mode);
+        else if (cmd === "отменить ввод" || cmd === "отмена") showMenu(mode,"Ввод отменён","Выбери другое действие.");
+        else if (cmd === "демо да") showMenu(flow.back,"Пример завершён",flow.summary+". Данные в VK и в боте не изменились.");
+        else if (cmd.startsWith("сумма ")) review(flow,cmd.slice(6)+" NOVA Coins");
+        else if (cmd.startsWith("срок ")) review(flow,cmd.slice(5)+" мин");
+        else if (cmd === "как перевести" || cmd.startsWith("мастер ")) {
+          const op = cmd === "как перевести" ? "перевести" : cmd.slice(7);
+          const next = {op,title:label,back:key};
+          if (["положить","снять"].includes(op)) chooseAmount(next);
+          else showMenu("select",label+" · Выбери участника",
+            "В VK отправь отдельным сообщением упоминание через @ или id123."+
+            (mode === "room" ? " Можно ответить на сообщение участника словом «выбрать»." : "")+
+            " На выбор есть 2 минуты.", next);
+        }
+        else if (mode === "main" && ["санкции","права"].includes(cmd)) showMenu("guide","Управление беседой",
+          "Переключись на «Беседа» вверху демо, открой «Управление» и выбери «Санкции» или «Роли».");
         else if (cmd.startsWith("угадай ")) showMenu("games", "Пример · " + command,
           "В VK бот проверит число и покажет результат. Для новой игры выбери «Число».");
         else showMenu(destinations[cmd] || key, "Команда · " + command,
           descriptions.get(cmd) || "Напиши «" + command + "» в VK, чтобы открыть этот раздел.");
-        if (event.detail === 0) $("keys").querySelector("button").focus({preventScroll:true});
+        if (event.detail === 0) $("keys").querySelector("input,button").focus({preventScroll:true});
       });
       line.append(button);
     }
     return line;
   });
-  $("keys").replaceChildren(...rows);
+  const inputs = ["select","amount","duration"].includes(key) ? demoInput(key,flow) : [];
+  $("keys").replaceChildren(...inputs,...rows);
 }
 const modes = document.querySelectorAll("[data-mode]");
 function start(next) {
   mode = next;
   for (const b of modes) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   showMenu(mode, "NOVA BOT  /  " + (mode === "room" ? "Беседа" : "Личные сообщения"),
-    mode === "room" ? "Нажми «Состав», чтобы посмотреть ранги и отчёты, или «Беседа», чтобы найти правила чата."
-      : "Выбери «Профиль», чтобы узнать свой ID, или «Баланс», чтобы посмотреть команды для монет.");
+    mode === "room" ? "Нажми «Управление», чтобы попробовать выдать варн или назначить модератора. В «Балансе» можно попробовать перевод."
+      : "Нажми «Перевод» и выбери получателя. Чтобы пополнить игровой счёт, открой «Баланс» → «Банк».");
 }
 for (const b of modes) b.addEventListener("click", () => start(b.dataset.mode));
 $("reset").addEventListener("click", () => start(mode));
