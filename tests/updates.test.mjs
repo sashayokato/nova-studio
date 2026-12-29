@@ -143,3 +143,120 @@ test("a later deploy retries explicit VK rejections but never announces an old b
   await run(2,{state:"b".repeat(64)});
   assert.equal(posts.length,2);
 });
+
+import { connect } from "../netlify/functions/nova-connect.mjs";
+
+const callbackURL = "https://novastudion.netlify.app/.netlify/functions/vk-callback";
+const activeServer = { id: 55, title: "NOVA", url: callbackURL, status: "ok" };
+function connection(servers = []) {
+  const { config, site, group, store } = fixture();
+  const calls = [], commit = "a".repeat(40), custom = {};
+  const deploy = { id: "d1", siteId: "s", state: "ready", context: "production",
+    branch: "main", publishedAt: new Date().toISOString(), commitRef: commit };
+  const settings = { api_version: "5.199", events: { message_new: 0, wall_post_new: 1 } };
+  const confirmation = { code: config.VK_CONFIRMATION_CODE };
+  async function fetch(url, { method, body }) {
+    const name = String(url).split("/").pop();
+    const { access_token, v, ...params } = Object.fromEntries(body);
+    calls.push({ name, url, method, params, access_token, form: body instanceof URLSearchParams });
+    const replies = {
+      "groups.getById": { groups: [group] }, "groups.setSettings": 1,
+      "groups.getCallbackServers": { count: servers.length, items: servers },
+      "groups.getCallbackConfirmationCode": confirmation, "groups.addCallbackServer": { server_id: 55 },
+      "groups.getCallbackSettings": settings, "groups.setCallbackSettings": 1
+    };
+    if (name === "groups.addCallbackServer") servers.push({ ...activeServer });
+    if (name === "groups.setCallbackSettings") settings.events.message_new = Number(params.message_new);
+    return Response.json(custom[name] ?? { response: replies[name] });
+  }
+  const paramsFor = name => calls.filter(c => c.name === "groups." + name).map(c => c.params);
+  async function run() {
+    const result = await connect({ site, deploy }, { manifest: { commit, parts, notes: [] },
+      store, fetch, env: key => config[key] || "" });
+    assert.doesNotMatch(JSON.stringify(result), privateText);
+    for (const call of calls) {
+      assert.match(call.url, /^https:\/\/api\.vk\.com\/method\/(groups\.(get\w+|setSettings|addCallbackServer|setCallbackSettings)|wall\.getById)$/);
+      assert.ok(call.form && call.method === "POST");
+      assert.equal(call.access_token, config.VK_GROUP_TOKEN);
+    }
+    return result;
+  }
+  return { calls, deploy, group, config, confirmation, paramsFor, run, store, custom };
+}
+
+test("connection skips previews, incomplete configuration and unrelated communities", async () => {
+  const f = connection();
+  f.deploy.context = "deploy-preview";
+  await f.run();
+  f.deploy.context = "production";
+  f.config.VK_CALLBACK_SECRET = "";
+  await f.run();
+  assert.equal(f.calls.length, 0);
+  f.config.VK_CALLBACK_SECRET = "mock-private-secret";
+  f.group.id = 456;
+  await f.run();
+  assert.ok(f.calls.every(c => c.name.startsWith("groups.get")));
+});
+
+test("connection enables only bot settings, registers once and keeps existing subscriptions", async () => {
+  const { run, paramsFor, config } = connection();
+  await run();
+  await run();
+  assert.deepEqual(paramsFor("setSettings"), [
+    { group_id: "123", messages: "1", bots_capabilities: "1", bots_add_to_chat: "1" }
+  ]);
+  assert.equal(paramsFor("addCallbackServer").length, 1);
+  const [server] = paramsFor("addCallbackServer");
+  assert.equal(server.url, callbackURL);
+  assert.equal(server.group_id, "123");
+  assert.equal(server.secret_key, config.VK_CALLBACK_SECRET);
+  const [events] = paramsFor("setCallbackSettings");
+  assert.equal(events.server_id, "55");
+  assert.equal(events.message_new, "1");
+  assert.equal(events.wall_post_new, "1");
+});
+
+test("connection reuses an active matching server without editing or duplicating it", async () => {
+  const { run, paramsFor } = connection([{ ...activeServer }]);
+  await run();
+  assert.equal(paramsFor("addCallbackServer").length, 0);
+  assert.equal(paramsFor("setCallbackSettings")[0].server_id, "55");
+});
+
+test("connection refuses to register on a code mismatch or pick among duplicate URLs", async () => {
+  const mismatch = connection();
+  mismatch.confirmation.code = "mock-private-other";
+  const ambiguous = connection([{ ...activeServer }, { ...activeServer, id: 56 }]);
+  for (const f of [mismatch, ambiguous]) {
+    await f.run();
+    assert.equal(f.paramsFor("addCallbackServer").length, 0);
+    assert.equal(f.paramsFor("setCallbackSettings").length, 0);
+  }
+});
+
+test("community access errors do not hide the direct link, expose secrets or create a second post", async () => {
+  const f = connection();
+  await f.store.setJSON("nova/releases/123/wall-v1", {history:{a:{status:"posted",postId:1}}});
+  f.custom["groups.getTokenPermissions"] = {response:{permissions:[{name:"messages"}]}};
+  for (const method of ["groups.setSettings","groups.getCallbackServers","wall.getById"]) {
+    f.custom[method] = {error:{error_code:7,error_msg:"mock-private"}};
+  }
+  const result = await f.run();
+  assert.equal(result.manage,false);
+  assert.equal(result.messages,true);
+  assert.equal(result.link,"https://vk.ru/wall-123_1");
+  assert.equal(result.wall,"VK_7");
+  assert.equal(result.chats,"VK_7");
+  assert.equal(result.callback,"VK_7");
+  assert.equal(f.paramsFor("addCallbackServer").length,0);
+});
+
+test("wall check matches the exact receipt and distinguishes a suggested post", async () => {
+  const f = connection([activeServer]);
+  await f.store.setJSON("nova/releases/123/wall-v1", {history:{a:{status:"posted",postId:81}}});
+  f.custom["wall.getById"] = {response:{items:[
+    {owner_id:-333,id:81,post_type:"post"}, {owner_id:-123,id:81,post_type:"suggest"}
+  ]}};
+  assert.equal((await f.run()).wall,"suggest");
+  assert.deepEqual(f.calls.find(c=>c.name === "wall.getById").params,{posts:"-123_81"});
+});
