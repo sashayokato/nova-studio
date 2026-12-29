@@ -8,7 +8,8 @@ const read = file => readFileSync(new URL(file, import.meta.url), "utf8").replac
 const hash = text => createHash("sha256").update(text).digest("hex");
 const commands = read("netlify/lib/bot-commands.mjs");
 const parts = {
-  commands: hash(commands),
+  commands: hash([commands, ...["menu","access","moderation","family","chat","team","economy"]
+    .map(name => read("netlify/lib/bot-" + name + ".mjs"))].join("\n")),
   state: hash(read("netlify/lib/bot-state.mjs")),
   callback: hash(read("netlify/functions/vk-callback.mjs")),
   updates: hash(read("netlify/functions/nova-updates.mjs") + "\n" + read("netlify/lib/bot-updates.mjs"))
@@ -16,13 +17,14 @@ const parts = {
 // Extra detail for the command sections. The whole-file hash still catches
 // changes if a future refactor removes a marker.
 const sections = [
-  ["menu", "const main ="], ["profile", 'if (["стата"'],
+  ["profile", 'if (["стата"'],
   ["coins", 'if (["баланс"'], ["games", 'if (["игры"'],
   ["roles", 'if (action === "warn"']
 ].map(([key, start]) => [key, commands.indexOf(start)]).filter(([,i]) => i >= 0);
 for (const [i,[key,start]] of sections.entries()) {
   parts[key] = hash(commands.slice(start, sections[i+1]?.[1] ?? commands.length));
 }
+parts.menu = hash(read("netlify/lib/bot-menu.mjs"));
 const notes = JSON.parse(read("NOVA-NEWS.json"));
 if (!Array.isArray(notes) || notes.length > 8 || notes.some(line =>
   typeof line !== "string" || !line.trim() || line.length > 220 ||
