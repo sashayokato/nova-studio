@@ -103,6 +103,21 @@ test("confirmation возвращает только код и проверяе�
   assert.equal((await f.store.list()).blobs.length, 0);
 });
 
+test("журнал confirmation различает пропущенный и неверный секрет, не раскрывая данные", async () => {
+  const entries = [];
+  const handler = createCallback({ env: key => settings[key], trace: entry => entries.push(entry) });
+  for (const secret of [undefined, "wrong", settings.VK_CALLBACK_SECRET]) {
+    const body = JSON.stringify({ ...envelope, type: "confirmation", secret, event_id: "private-event" });
+    await handler(new Request("https://example.test/", { method: "POST", body }));
+  }
+  // Проверяем весь JSON журнала, чтобы исключить утечку ID, токена, секрета и кода ответа.
+  assert.deepEqual(JSON.parse(JSON.stringify(entries)), [
+    { method: "POST", stage: "secret_missing", status: 403 },
+    { method: "POST", stage: "secret_mismatch", status: 403 },
+    { method: "POST", stage: "confirmation", status: 200 }
+  ]);
+});
+
 test("неполная конфигурация не даёт подтвердить сервер", async () => {
   for (const name of ["VK_GROUP_ID", "VK_CALLBACK_SECRET", "VK_CONFIRMATION_CODE"]) {
     const f = fixture({ [name]: "" });
@@ -326,4 +341,89 @@ test("временная ошибка VK допускает повтор отв�
   assert.equal(f.calls.at(-1).message, failed.message);
   assert.equal(await f.balance(), 85);
   assert.equal(await f.balance(bob), 115);
+});
+
+const mention = "[id30|Иван Иванов]";
+const inChat = { peer_id: chat };
+
+test("упоминание VK с пробелами работает для обеих форм назначения и снятия роли", async () => {
+  const f = fixture();
+  await f.send("[club123|NOVA], /назначить " + mention + " модератор", owner, inChat);
+  assert.match(await f.send("профиль", bob), /роль:\s*модератор/i);
+  await f.send("!назначить админом " + mention, owner, inChat);
+  assert.match(await f.send("профиль", bob), /роль:\s*администратор/i);
+  await f.send("@novabots снять роль " + mention, owner, inChat);
+  assert.match(await f.send("профиль", bob), /роль:\s*пользователь/i);
+});
+
+test("перевод, выдача монет и предупреждение по метке не дублируются при повторе VK", async () => {
+  const f = fixture();
+  async function twice(text, from) {
+    const data = f.event(text, from, inChat), count = f.calls.length;
+    await f.accept(data);
+    await f.accept(data);
+    assert.equal(f.calls.length, count + 1, text);
+  }
+  await twice("перевести " + mention + " 25", alice);
+  assert.equal(await f.balance(alice), 75);
+  assert.equal(await f.balance(bob), 125);
+  await f.send("установить баланс " + mention + " 200", owner, inChat);
+  assert.equal(await f.balance(bob), 200);
+  await twice("выдать монеты " + mention + " 50", owner);
+  assert.equal(await f.balance(bob), 250);
+  await f.send("роль 20 модератор", owner);
+  await twice("предупредить " + mention + " спам", alice);
+  assert.match(await f.send("профиль", bob), /предупреждени[яй]\D*1\b/i);
+  await f.send("снять предупреждение " + mention, alice, inChat);
+  assert.match(await f.send("профиль", bob), /предупреждени[яй]\D*0\b/i);
+});
+
+test("в ответе на сообщение в беседе получателем становится его автор", async () => {
+  const f = fixture();
+  const reply = { peer_id: chat, reply_message: { from_id: bob, text: "привет" } };
+  await f.send("назначить модератор", owner, reply);
+  assert.match(await f.send("профиль", bob), /роль:\s*модератор/i);
+  await f.send("предупредить спам", owner, reply);
+  assert.match(await f.send("профиль", bob), /предупреждени[яй]\D*1\b/i);
+  await f.send("перевести 25", alice, reply);
+  assert.equal(await f.balance(alice), 75);
+  assert.equal(await f.balance(bob), 125);
+  await f.send("снять роль", owner, reply);
+  assert.match(await f.send("профиль", bob), /роль:\s*пользователь/i);
+});
+
+test("неоднозначный адресат, сообщество, ник без метки и перевод себе не меняют данные", async () => {
+  const f = fixture();
+  const other = { peer_id: chat, reply_message: { from_id: 40 } };
+  for (const [command, fields] of [
+    ["перевести " + mention + " 25", other],
+    ["перевести " + mention + " [id40|Олег] 25", inChat],
+    ["перевести [club30|Клуб] 25", inChat],
+    ["перевести @nickname 25", inChat],
+    ["перевести [id20|Алиса] 25", inChat]
+  ]) await f.accept(f.event(command, alice, fields));
+  await f.accept(f.event("предупредить " + mention + " [id40|Олег] спам", owner, inChat));
+  await f.accept(f.event("назначить " + mention + " модератор", owner, other));
+  for (const id of [alice, bob, 40]) {
+    assert.equal(await f.balance(id), 100);
+    const profile = await f.send("профиль", id);
+    assert.match(profile, /роль:\s*пользователь/i);
+    assert.match(profile, /предупреждени[яй]\D*0\b/i);
+  }
+  assert.deepEqual((await f.store.get("nova/v2/123/state")).audit, []);
+});
+
+test("упоминание не даёт прав на изменение роли владельца или чужого профиля", async () => {
+  const f = fixture();
+  await f.send("снять роль [id11|Второй владелец]", owner, inChat);
+  assert.match(await f.send("профиль", 11), /роль:\s*владелец/i);
+  for (const command of ["назначить админом " + mention, "выдать монеты " + mention + " 50",
+    "установить баланс " + mention + " 200", "предупредить " + mention + " спам"]) {
+    await f.send(command, alice, inChat);
+  }
+  const profile = await f.send("профиль", bob);
+  assert.match(profile, /роль:\s*пользователь/i);
+  assert.match(profile, /предупреждени[яй]\D*0\b/i);
+  assert.equal(await f.balance(bob), 100);
+  assert.deepEqual((await f.store.get("nova/v2/123/state")).audit, []);
 });
