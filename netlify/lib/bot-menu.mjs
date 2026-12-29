@@ -12,7 +12,7 @@ const team = ["🎖 Состав","состав"];
 const reports = ["📋 Отчёты","отчёты"];
 const helpNav = [helpButton,home];
 const menus = {
-  owner: [[["💬 Чаты VK","чаты","primary"],["📚 Известные","известные"]],[["⛔ Блокировки","блокировки"],["🔐 Как блокировать","владелец"]],[["📝 Ошибки","ошибки"],home]],
+  owner: [[["🌐 Вход на сайт","вход","primary"]],[["💬 Чаты VK","чаты","primary"],["📚 Известные","известные"]],[["⛔ Блокировки","блокировки"],["🔐 Как блокировать","владелец"]],[["📝 Ошибки","ошибки"],home]],
   main: [[profile,money],[prize,games],[family,control],[["🏆 Топ","топ"],["📊 Статистика","стата"]],[helpButton]],
   room: [[group,control],[team,family],[profile,money],[prize,games],[helpButton]],
   profile: [[["🪪 Мой ID","getid"],["🏆 Топ","топ"]],[money,prize],[["📊 Статистика","стата"],family],helpNav],

@@ -140,24 +140,31 @@ export function handle(state, m, cfg, now) {
   const chat = peer>2e9;
   const gate=registryGate(state,m,cfg,now);
   if(gate!==undefined) return gate;
-  const blocked=intercept(state,m,cfg,now);
+  const blocked=!m.dashboard && intercept(state,m,cfg,now);
   if(blocked) return blocked;
   if(m.action) return greet(state,m,cfg);
-  recordChat(state,m,now);
-  if(chat && isId(m.conversation_message_id)){
+  if(m.dashboard && chat) (state.chats??={})[peer]??={};
+  if(!m.dashboard) recordChat(state,m,now);
+  if(!m.dashboard && chat && isId(m.conversation_message_id)){
     const recent=state.chats[peer].recent??=[];
     recent.push({cmid:Number(m.conversation_message_id),id});
     if(recent.length>50) recent.shift();
   }
   const user = member(state,id,now);
-  user.messages++;
-  user.xp++;
+  if(!m.dashboard) {
+    user.messages++;
+    user.xp++;
+  }
   const text=commandText(m,cfg.group);
   const parsed=text.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");
   const raw=/^(?:[а-яa-z]+|мой профиль|главное меню|угадай число)[!?.,]+$/u.test(parsed)
     ? parsed.replace(/[!?.,]+$/, "") : parsed;
   const [cmd,...args]=raw.split(" ");
   const owner=cfg.owners.has(id);
+  if(raw==="вход"){
+    if(!owner || peer!==id || m.dashboard) return reply("🔒 Вход на сайт доступен владельцу только в личных сообщениях NOVA BOT.");
+    return {login:true,menu:null};
+  }
   const registry=registryCommand(state,m,cfg,raw,now);
   if(registry) return registry;
   const role=chatRole(state,peer,id,cfg);
