@@ -1,10 +1,11 @@
 const LINK_RE=/(?:https?:\/\/|www\.|t\.me\/|vk\.com\/|discord\.gg\/)[^\s]+/iu;
 const WINDOW_SECONDS=10;
-const FLOOD_LIMIT=6;
 async function ensure(env){
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  await env.NOVA_DB.prepare("CREATE INDEX IF NOT EXISTS idx_nova_chat_guard_recent ON nova_chat_guard(platform,chat_id,user_id,created_at)").run();
- await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard_settings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,links_enabled INTEGER NOT NULL DEFAULT 1,flood_enabled INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(platform,chat_id))").run();
+ await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard_settings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,links_enabled INTEGER NOT NULL DEFAULT 1,flood_enabled INTEGER NOT NULL DEFAULT 1,flood_limit INTEGER NOT NULL DEFAULT 6,banned_words TEXT NOT NULL DEFAULT '',PRIMARY KEY(platform,chat_id))").run();
+ try{await env.NOVA_DB.prepare("ALTER TABLE nova_chat_guard_settings ADD COLUMN flood_limit INTEGER NOT NULL DEFAULT 6").run();}catch{}
+ try{await env.NOVA_DB.prepare("ALTER TABLE nova_chat_guard_settings ADD COLUMN banned_words TEXT NOT NULL DEFAULT ''").run();}catch{}
 }
 async function removeMessage(token,platform,message){
  try{
@@ -36,9 +37,13 @@ export async function processChatProtection(env,platform,token,message){
  if(platform==="vk"&&Number(chatId)<2000000000)return null;
  try{
   await ensure(env);
-  const settings=await env.NOVA_DB.prepare("SELECT links_enabled,flood_enabled FROM nova_chat_guard_settings WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first();
+  const settings=await env.NOVA_DB.prepare("SELECT links_enabled,flood_enabled,flood_limit,banned_words FROM nova_chat_guard_settings WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first();
   const linksEnabled=settings?settings.links_enabled===1:true;
   const floodEnabled=settings?settings.flood_enabled===1:true;
+  const floodLimit=Math.max(3,Math.min(20,Number(settings?.flood_limit)||6));
+  const bannedWords=String(settings?.banned_words||"").split("\\n").map(x=>x.trim().toLocaleLowerCase("ru")).filter(x=>x.length>=2).slice(0,100);
+  const normalizedText=text.toLocaleLowerCase("ru");
+  if(bannedWords.some(word=>normalizedText.includes(word))){const removed=await removeMessage(token,platform,message);if(removed){await send(token,platform,chatId,"🚫 Сообщение удалено: в беседе включён фильтр запрещённых слов.");return "blocked";}return null;}
   if(linksEnabled&&LINK_RE.test(text)){
    const removed=await removeMessage(token,platform,message);
    if(removed){await send(token,platform,chatId,"🔗 Ссылки в этой беседе запрещены.");return "blocked";}
@@ -49,7 +54,7 @@ export async function processChatProtection(env,platform,token,message){
   await env.NOVA_DB.prepare("DELETE FROM nova_chat_guard WHERE platform=? AND chat_id=? AND created_at<?").bind(platform,String(chatId),now-120).run();
   await env.NOVA_DB.prepare("INSERT INTO nova_chat_guard(platform,chat_id,user_id,created_at) VALUES(?,?,?,?)").bind(platform,String(chatId),String(userId),now).run();
   const count=await env.NOVA_DB.prepare("SELECT COUNT(*) AS n FROM nova_chat_guard WHERE platform=? AND chat_id=? AND user_id=? AND created_at>=?").bind(platform,String(chatId),String(userId),since).first();
-  if(Number(count?.n||0)>=FLOOD_LIMIT){
+  if(Number(count?.n||0)>=floodLimit){
    const removed=await removeMessage(token,platform,message);
    if(removed){await send(token,platform,chatId,"⏳ Пожалуйста, не отправляй сообщения так часто. Сработала защита от флуда.");return "blocked";}
   }
