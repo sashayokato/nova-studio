@@ -41,7 +41,7 @@ export async function processChatProtection(env,platform,token,message){
   const floodEnabled=settings?settings.flood_enabled===1:true;
   if(linksEnabled&&LINK_RE.test(text)){
    const removed=await removeMessage(token,platform,message);
-   if(removed)await send(token,platform,chatId,"🔗 Ссылки в этой беседе запрещены.");
+   if(removed){await send(token,platform,chatId,"🔗 Ссылки в этой беседе запрещены.");return "blocked";}
    return null;
   }
   if(!floodEnabled)return null;
@@ -51,7 +51,7 @@ export async function processChatProtection(env,platform,token,message){
   const count=await env.NOVA_DB.prepare("SELECT COUNT(*) AS n FROM nova_chat_guard WHERE platform=? AND chat_id=? AND user_id=? AND created_at>=?").bind(platform,String(chatId),String(userId),since).first();
   if(Number(count?.n||0)>=FLOOD_LIMIT){
    const removed=await removeMessage(token,platform,message);
-   if(removed)await send(token,platform,chatId,"⏳ Пожалуйста, не отправляй сообщения так часто. Сработала защита от флуда.");
+   if(removed){await send(token,platform,chatId,"⏳ Пожалуйста, не отправляй сообщения так часто. Сработала защита от флуда.");return "blocked";}
   }
  }catch(error){console.error("NOVA chat protection error",error?.message);}
  return null;
