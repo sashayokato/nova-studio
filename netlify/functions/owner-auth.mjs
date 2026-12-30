@@ -13,6 +13,8 @@ function throttled(req) {
 export default async req=>{
   try {
     await bootstrap();
+    const origin=req.headers.get("origin");
+    if (req.method==="POST" && origin!=="https://novastudion.netlify.app") return json({error:"Запрос отклонён."},403);
     const action=new URL(req.url).searchParams.get("action");
     if(req.method==="POST" && action==="login") {
       if(throttled(req)) return json({error:"Слишком много попыток. Подождите минуту."},429);
