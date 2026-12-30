@@ -6,6 +6,16 @@
 <div class="welcome"><div><p class="eyebrow">NOVA INFRASTRUCTURE</p><h2>Центр управления NOVA.</h2><p class="muted">Единая точка контроля платформ, доступа и безопасности.</p></div><div class="orb">N</div></div>
 <div class="section-head"><h2>Состояние системы</h2><span class="muted" id="checked-at">Проверка…</span></div>
 <div class="metrics"><article class="metric"><span class="metric-label">ПАНЕЛЬ</span><strong id="panel-status">Проверка</strong><small id="panel-detail">Проверяем авторизацию</small></article><article class="metric"><span class="metric-label">VK BOT</span><strong class="dim">Не подключён</strong><small>API ещё не настроен</small></article><article class="metric"><span class="metric-label">TELEGRAM BOT</span><strong class="dim">Не подключён</strong><small>Токен ещё не настроен</small></article></div>
+<div class="section-head"><h2>Мониторинг ботов</h2><span class="muted" id="monitor-updated">Ожидание данных…</span></div>
+<div class="metrics bot-metrics">
+<article class="metric"><span class="metric-label">АКТИВНЫЕ БОТЫ</span><strong id="bots-online">— / 2</strong><small id="bots-online-detail">Состояние интеграций</small></article>
+<article class="metric"><span class="metric-label">СОБЫТИЯ ЗА 5 МИНУТ</span><strong id="events-rate">—</strong><small id="events-rate-detail">Входящие обновления</small></article>
+<article class="metric"><span class="metric-label">ВСЕГО СОБЫТИЙ</span><strong id="events-total">—</strong><small>Сохранено в NOVA DB</small></article>
+</div>
+<div class="cards bot-widgets">
+<article class="metric bot-widget"><div class="widget-top"><span class="metric-label">TELEGRAM · UPTIME</span><span class="widget-dot" id="telegram-dot"></span></div><strong id="telegram-uptime">Не подключён</strong><small id="telegram-load">Нет данных о нагрузке</small><div class="load-track"><i id="telegram-load-bar"></i></div><span class="widget-foot" id="telegram-last">Последнее событие: —</span></article>
+<article class="metric bot-widget"><div class="widget-top"><span class="metric-label">VK · UPTIME</span><span class="widget-dot" id="vk-dot"></span></div><strong id="vk-uptime">Не подключён</strong><small id="vk-load">Нет данных о нагрузке</small><div class="load-track"><i id="vk-load-bar"></i></div><span class="widget-foot" id="vk-last">Последнее событие: —</span></article>
+</div>
 <div class="section-head"><h2>Подключённые платформы</h2><span class="muted">Интеграции</span></div><div class="cards">
 <article class="service" id="vk"><div class="service-icon">VK</div><div class="service-head"><h3>VK BOT</h3><span class="state pending">Не подключён</span></div><p class="muted">Управление сообществами, сообщениями, пользователями и модерацией.</p><div class="service-foot"><span>Состояние API</span><b>Ожидает настройки</b></div><a class="action-button" href="/vk.html">Открыть раздел <span>↗</span></a></article>
 <article class="service" id="telegram"><div class="service-icon">TG</div><div class="service-head"><h3>TELEGRAM BOT</h3><span class="state pending">Не подключён</span></div><p class="muted">Управление ботом, группами, участниками и командами.</p><div class="service-foot"><span>Состояние API</span><b>Ожидает настройки</b></div><a class="action-button" href="/telegram.html">Открыть раздел <span>↗</span></a></article></div>
