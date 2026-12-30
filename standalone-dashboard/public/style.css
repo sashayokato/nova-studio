@@ -138,3 +138,49 @@ a,button{-webkit-tap-highlight-color:transparent}
 .audit-main small{font-size:10px;color:#87949b;overflow-wrap:anywhere}
 .audit-row time{font-size:10px;color:#7e8991;white-space:nowrap}
 @media(max-width:600px){.audit-row{grid-template-columns:7px minmax(0,1fr)}.audit-row time{grid-column:2}}
+
+
+/* NOVA deep-space animated starfield */
+body::after{
+  opacity:.62;
+  background-image:
+    radial-gradient(1px 1px at 7% 13%,#e8f4f4 98%,transparent),
+    radial-gradient(1px 1px at 18% 72%,#b9d8df 98%,transparent),
+    radial-gradient(1.5px 1.5px at 27% 34%,#f4fbff 98%,transparent),
+    radial-gradient(1px 1px at 39% 88%,#d8e9ed 98%,transparent),
+    radial-gradient(1px 1px at 48% 19%,#ffffff 98%,transparent),
+    radial-gradient(1.5px 1.5px at 57% 61%,#c5e4e8 98%,transparent),
+    radial-gradient(1px 1px at 68% 9%,#ffffff 98%,transparent),
+    radial-gradient(1px 1px at 76% 46%,#c8dfe5 98%,transparent),
+    radial-gradient(1px 1px at 88% 82%,#ffffff 98%,transparent),
+    radial-gradient(1.5px 1.5px at 94% 26%,#d5e8ed 98%,transparent),
+    radial-gradient(ellipse at 50% 50%,#a8c9d008 0,transparent 68%),
+    linear-gradient(#9eabb208 1px,transparent 1px),
+    linear-gradient(90deg,#9eabb208 1px,transparent 1px);
+  background-size:
+    317px 263px,421px 347px,503px 389px,367px 443px,557px 311px,
+    463px 521px,389px 337px,521px 467px,443px 359px,593px 419px,
+    100% 100%,64px 64px,64px 64px;
+  background-position:0 0,30px 60px,80px 20px,15px 100px,70px 40px,
+    120px 90px,45px 15px,100px 70px,20px 120px,80px 30px,center,
+    0 0,0 0;
+  animation:novaStarDrift 100s linear infinite,novaStarPulse 7s ease-in-out infinite alternate;
+  mask-image:linear-gradient(180deg,#000 0%,#000 70%,transparent 100%);
+}
+@keyframes novaStarDrift{
+  from{background-position:0 0,30px 60px,80px 20px,15px 100px,70px 40px,120px 90px,45px 15px,100px 70px,20px 120px,80px 30px,center,0 0,0 0}
+  to{background-position:170px 230px,-140px 260px,260px -170px,-190px 310px,230px 190px,-260px 180px,190px -230px,-210px 240px,240px -190px,-180px 270px,center,0 180px,0 180px}
+}
+@keyframes novaStarPulse{0%{opacity:.38}50%{opacity:.75}100%{opacity:.48}}
+body::before{
+  background:
+    radial-gradient(ellipse at 18% 25%,#43545a55 0,transparent 27%),
+    radial-gradient(ellipse at 78% 18%,#315b6b70 0,transparent 25%),
+    radial-gradient(ellipse at 66% 78%,#647b8a25 0,transparent 30%),
+    radial-gradient(ellipse at 42% 52%,#273e4b35 0,transparent 38%),
+    linear-gradient(125deg,#080a0d,#101820 48%,#080a0d);
+  background-size:150% 150%;
+}
+@media(prefers-reduced-motion:reduce){
+  body::after{animation:none!important;opacity:.5}
+}
