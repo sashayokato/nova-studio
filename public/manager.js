@@ -1,8 +1,6 @@
 (() => {
   "use strict";
-  // A VK sign-in link may contain a single-use credential. Consume it before loading the UI.
-  let credential = new URLSearchParams(location.hash.slice(1)).get("login");
-  if (location.hash) history.replaceState(null, "", location.pathname);
+  // The dashboard is available only through the NOVA owner password session.
 
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => {
@@ -155,22 +153,9 @@
     return body;
   }
 
-  function signedOut(message = "", error = false) {
+  function signedOut() {
     life++;
-    lookupRound++;
-    names.clear();
-    loadingNames = false;
-    credential = db = chosen = remote = action = null;
-    categories = [];
-    tab = "chats";
-    page = 1;
-    $("confirmation").close();
-    $("code").value = $("search").value = "";
-    for (const id of ["owner","stats","records","target","scope","details","list-hint","page","fields",
-      "category","operation","action-hint","result","confirm-body","status"]) $(id).replaceChildren();
-    $("dashboard").hidden = $("account").hidden = true;
-    $("login").hidden = $("community").hidden = false;
-    report("login-status", message, error);
+    location.replace("/owner-login.html");
   }
 
   async function transaction(fn, status = "status") {
@@ -193,29 +178,20 @@
     }
   }
 
-  async function login(code) {
+  async function login() {
     guest = false;
-    $("code").value = "";
-    if (code != null && !/^[A-Za-z0-9_-]{43}$/.test(code)) {
-      report("login-status", "Нужен код из 43 символов. Скопируйте его целиком из сообщения VK.", true);
-      return;
-    }
-    report("login-status", code == null ? "Проверяем сеанс…" : "Проверяем код…");
     try {
-      if (code != null) await api("login", {code});
-      code = null;
       const data = await api("dashboard");
-      signedOut();
       db = data;
-      $("owner").textContent = "VK · " + db.owner;
+      $("owner").textContent = "NOVA · " + db.owner;
       $("login").hidden = $("community").hidden = true;
       $("dashboard").hidden = $("account").hidden = false;
       renderStats();
       changeTab("chats");
       loadNames();
     } catch (error) {
-      if (!error.unauthorized) throw error;
-      signedOut(code == null ? "" : "Код неверный или уже истёк. Запросите новый через /вход.", code != null);
+      if (error.unauthorized) signedOut();
+      else report("login-status", error.message, true);
     }
   }
 
@@ -557,23 +533,7 @@
 
   function start() {
     drawStars();
-    $("login-form").addEventListener("submit",event => {
-      event.preventDefault();
-      transaction(() => login($("code").value.trim()),"login-status");
-    });
-    $("copy-command").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText("/вход");
-        $("copy-icon").setAttribute("href","#tick");
-        report("login-status","Команда скопирована.");
-        setTimeout(() => {
-          $("copy-icon").setAttribute("href","#copy");
-          if ($("login-status").textContent === "Команда скопирована.") report("login-status");
-        },2200);
-      } catch {
-        report("login-status","Скопируйте команду вручную — /вход.");
-      }
-    });
+    // No VK-code form: owner-login.html establishes the secure session.
     $("logout").onclick = () => transaction(async () => {
       try { await api("logout"); }
       catch (error) {
@@ -615,12 +575,10 @@
     });
     $("cancel").onclick = () => $("confirmation").close("no");
     $("confirm").onclick = () => $("confirmation").close("yes");
-    addEventListener("pagehide",() => signedOut());
     addEventListener("pageshow",event => {
-      if (event.persisted && !guest) transaction(() => login(null),"login-status");
+      if (event.persisted && !guest) transaction(() => login(),"login-status");
     });
-    transaction(() => login(credential),"login-status");
-    credential = null;
+    transaction(() => login(),"login-status");
   }
   document.addEventListener("DOMContentLoaded",start,{once:true});
 })();
