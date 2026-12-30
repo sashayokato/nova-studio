@@ -6,7 +6,7 @@ const cookie=(value,maxAge)=>`${COOKIE}=${value}; Path=/; Max-Age=${maxAge}; Htt
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
 const unhex=s=>new Uint8Array((s.match(/../g)||[]).map(x=>parseInt(x,16)));
 async function digest(s){return hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));}
-async function passwordHash(password,saltHex){const salt=saltHex?unhex(saltHex):crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:310000},key,256);return{salt:hex(salt),hash:hex(bits)};}
+async function passwordHash(password,saltHex){const salt=saltHex?unhex(saltHex):crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:100000},key,256);return{salt:hex(salt),hash:hex(bits)};}
 async function verify(password,row){const got=await passwordHash(password,row.salt);return got.hash===row.password_hash;}
 function token(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");}
 function readCookie(request){const raw=request.headers.get("cookie")||"";const found=raw.split(";").map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+"="));return found.length===1?found[0].slice(COOKIE.length+1):"";}
