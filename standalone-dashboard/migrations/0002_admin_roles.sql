@@ -1,3 +1,6 @@
+-- Administrator accounts are provisioned by the auth bootstrap.
+-- Session role columns are added idempotently by the Pages Function bootstrap
+-- so existing deployments can upgrade without a manual downtime window.
 CREATE TABLE IF NOT EXISTS nova_admins (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -10,6 +13,4 @@ CREATE TABLE IF NOT EXISTS nova_admins (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-ALTER TABLE sessions ADD COLUMN role TEXT NOT NULL DEFAULT 'owner';
-ALTER TABLE sessions ADD COLUMN admin_id INTEGER;
 CREATE INDEX IF NOT EXISTS nova_admins_active_idx ON nova_admins(active,role);
