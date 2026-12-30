@@ -4,8 +4,6 @@ async function ensure(env){
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  await env.NOVA_DB.prepare("CREATE INDEX IF NOT EXISTS idx_nova_chat_guard_recent ON nova_chat_guard(platform,chat_id,user_id,created_at)").run();
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard_settings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,links_enabled INTEGER NOT NULL DEFAULT 1,flood_enabled INTEGER NOT NULL DEFAULT 1,flood_limit INTEGER NOT NULL DEFAULT 6,banned_words TEXT NOT NULL DEFAULT '',PRIMARY KEY(platform,chat_id))").run();
- try{await env.NOVA_DB.prepare("ALTER TABLE nova_chat_guard_settings ADD COLUMN flood_limit INTEGER NOT NULL DEFAULT 6").run();}catch{}
- try{await env.NOVA_DB.prepare("ALTER TABLE nova_chat_guard_settings ADD COLUMN banned_words TEXT NOT NULL DEFAULT ''").run();}catch{}
 }
 async function removeMessage(token,platform,message){
  try{
