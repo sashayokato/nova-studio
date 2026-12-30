@@ -7,7 +7,7 @@ async function digest(s){return hex(await crypto.subtle.digest("SHA-256",enc.enc
 function cookie(request){const found=(request.headers.get("cookie")||"").split(";").map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+"="));return found.length===1?found[0].slice(COOKIE.length+1):"";}
 async function owner(request,env){const token=cookie(request);if(!/^[a-f0-9]{64}$/.test(token))return false;const row=await env.NOVA_DB.prepare("SELECT expires_at,role FROM sessions WHERE token_hash=?").bind(await digest(token)).first();return !!row&&row.expires_at>Date.now()&&(row.role||"owner")==="owner";}
 async function passwordHash(password){const salt=crypto.getRandomValues(new Uint8Array(16)),key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]),bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:100000},key,256);return{salt:hex(salt),hash:hex(bits)};}
-const presets={moderator:["users.view","users.moderate","events.view"],support:["users.view","events.view"],analyst:["users.view","events.view","audit.view"]};
+const presets={moderator:["users.view","users.moderate","events.view","tickets.view","tickets.respond"],support:["users.view","events.view","tickets.view","tickets.respond"],analyst:["users.view","events.view","audit.view","tickets.view"]};
 export async function onRequest({request,env}){try{
  if(!env.NOVA_DB)return json({error:"D1 binding missing"},503);
  if(!await owner(request,env))return json({error:"Требуется вход владельца."},401);
