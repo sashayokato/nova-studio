@@ -2,7 +2,7 @@ const ensure=async env=>{await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS n
 const wallet=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_wallets(platform,user_id,balance) VALUES(?,?,1000)").bind(p,String(u)).run();return await env.NOVA_DB.prepare("SELECT balance,last_daily FROM nova_wallets WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 const stats=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_game_stats(platform,user_id) VALUES(?,?)").bind(p,String(u)).run();return await env.NOVA_DB.prepare("SELECT wins,losses,draws,xp FROM nova_game_stats WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 export async function processChatCommand(env,platform,userId,chatId,input,displayName="Игрок"){
- const raw=String(input||"").trim();const m=raw.match(/^\/?([\p{L}\p{N}_]+)(?:\s+([\s\S]+))?$/u);if(!m)return null;
+ const raw=String(input||"").trim();const m=raw.match(/^\/([\p{L}\p{N}_]+)(?:\s+([\s\S]+))?$/u);if(!m)return null;
  const cmd=m[1].toLowerCase(),arg=(m[2]||"").trim();
  const aliases={balance:"баланс",daily:"дейлик",profile:"профиль",coin:"монетка",dice:"кубик",pay:"перевод",top:"топ",help:"команды"};
  const c=aliases[cmd]||cmd;
