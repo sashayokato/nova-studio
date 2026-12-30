@@ -1,0 +1,32 @@
+async function apiTelegram(token,method,data){const r=await fetch("https://api.telegram.org/bot"+token+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.description||"Telegram API error");return d.result;}
+async function apiVk(token,method,data){const body=new URLSearchParams({access_token:token,v:"5.199",...Object.fromEntries(Object.entries(data).map(([k,v])=>[k,String(v)]))});const r=await fetch("https://api.vk.com/method/"+method,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const d=await r.json();if(!r.ok||d.error)throw Error(d.error?.error_msg||"VK API error");return d.response;}
+export async function processModeration(env,platform,token,message){
+ const raw=String(message?.text||"").trim();const m=raw.match(/^\/?(бан|кик|мут|размут|варн|варны|unban|kick|ban|mute|unmute|warn|warns)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]+))?$/iu);if(!m)return null;
+ const map={unban:"размут",kick:"кик",ban:"бан",mute:"мут",unmute:"размут",warn:"варн",warns:"варны"};const command=map[m[1].toLowerCase()]||m[1].toLowerCase();const args=(m[2]||"").trim();
+ const chatId=platform==="telegram"?message?.chat?.id:message?.peer_id;const actorId=platform==="telegram"?message?.from?.id:message?.from_id;
+ if(!chatId||!actorId)return "Команды модерации доступны только внутри беседы.";
+ let targetId=null,reason="Нарушение правил",minutes=30;
+ if(platform==="telegram"){targetId=message.reply_to_message?.from?.id||null;}else{targetId=message.reply_message?.from_id||null;}
+ const parts=args.split(/\s+/).filter(Boolean);if(!targetId&&parts[0]&&/^\d{1,20}$/.test(parts[0]))targetId=parts.shift();
+ if(command==="варны"){const who=targetId||actorId;await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_warnings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,moderator_id TEXT NOT NULL,reason TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();const rows=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at FROM nova_warnings WHERE platform=? AND chat_id=? AND user_id=? ORDER BY created_at DESC LIMIT 10").bind(platform,String(chatId),String(who)).all();return "✦ Предупреждения пользователя "+who+"\n"+((rows.results||[]).map((x,i)=>(i+1)+". "+x.reason+" · модератор "+x.moderator_id).join("\n")||"Предупреждений нет.");}
+ if(command==="варн"){if(!targetId)return "Ответь на сообщение участника или укажи его ID: /варн ID причина.";reason=parts.join(" ")||reason;await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_warnings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,moderator_id TEXT NOT NULL,reason TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();await env.NOVA_DB.prepare("INSERT INTO nova_warnings(platform,chat_id,user_id,moderator_id,reason) VALUES(?,?,?,?,?)").bind(platform,String(chatId),String(targetId),String(actorId),reason.slice(0,300)).run();const count=await env.NOVA_DB.prepare("SELECT COUNT(*) AS n FROM nova_warnings WHERE platform=? AND chat_id=? AND user_id=?").bind(platform,String(chatId),String(targetId)).first();return "⚠️ Участник "+targetId+" получил предупреждение №"+count.n+". Причина: "+reason;}
+ if(!targetId)return "Ответь на сообщение участника или укажи его ID. Например: /кик 123456.";
+ if(String(targetId)===String(actorId))return "Нельзя применить это действие к самому себе.";
+ if(command==="мут"){const n=Number(parts[0]);if(Number.isFinite(n)&&n>=1&&n<=10080){minutes=Math.floor(n);parts.shift();}reason=parts.join(" ")||reason;}else reason=parts.join(" ")||reason;
+ try{
+  if(platform==="telegram"){
+   const me=await apiTelegram(token,"getMe",{});const [actor,target,bot]=await Promise.all([apiTelegram(token,"getChatMember",{chat_id:chatId,user_id:actorId}),apiTelegram(token,"getChatMember",{chat_id:chatId,user_id:targetId}),apiTelegram(token,"getChatMember",{chat_id:chatId,user_id:me.id})]);
+   if(!["administrator","creator"].includes(actor.status))return "Недостаточно прав: команда доступна только администраторам.";
+   if(!["administrator","creator"].includes(bot.status))return "Сначала выдай боту права администратора в этой группе.";
+   if(["administrator","creator"].includes(target.status))return "Нельзя применить наказание к администратору или создателю чата.";
+   if(command==="кик"||command==="бан"){await apiTelegram(token,"banChatMember",{chat_id:chatId,user_id:targetId});if(command==="кик")await apiTelegram(token,"unbanChatMember",{chat_id:chatId,user_id:targetId,only_if_banned:true});return (command==="бан"?"⛔ Участник заблокирован.":"👢 Участник удалён из чата.")+" ID: "+targetId+"\nПричина: "+reason;}
+   if(command==="мут"){const until=Math.floor(Date.now()/1000)+minutes*60;await apiTelegram(token,"restrictChatMember",{chat_id:chatId,user_id:targetId,until_date:until,permissions:{can_send_messages:false,can_send_audios:false,can_send_documents:false,can_send_photos:false,can_send_videos:false,can_send_video_notes:false,can_send_voice_notes:false,can_send_polls:false,can_send_other_messages:false,can_add_web_page_previews:false}});return "🔇 Участник ограничен на "+minutes+" мин. ID: "+targetId+"\nПричина: "+reason;}
+   if(command==="размут"){await apiTelegram(token,"restrictChatMember",{chat_id:chatId,user_id:targetId,permissions:{can_send_messages:true,can_send_audios:true,can_send_documents:true,can_send_photos:true,can_send_videos:true,can_send_video_notes:true,can_send_voice_notes:true,can_send_polls:true,can_send_other_messages:true,can_add_web_page_previews:true}});return "🔊 Ограничения сняты с участника "+targetId+".";}
+  }else{
+   const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});const actor=(members.items||[]).find(x=>String(x.member_id)===String(actorId));if(!actor?.is_admin)return "Недостаточно прав: команда доступна только администраторам беседы.";
+   if(command==="кик"||command==="бан"){await apiVk(token,"messages.removeChatUser",{chat_id:Number(chatId)-2000000000,user_id:targetId});return "👢 Участник удалён из беседы. ID: "+targetId+"\nПричина: "+reason;}
+   return "В VK сейчас доступны предупреждения и удаление участника. Мут и размут требуют отдельной поддержки со стороны VK API.";
+  }
+ }catch(error){return "Не удалось выполнить действие: "+String(error?.message||"ошибка API").slice(0,220);}
+ return null;
+}
