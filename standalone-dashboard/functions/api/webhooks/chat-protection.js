@@ -1,0 +1,58 @@
+const LINK_RE=/(?:https?:\/\/|www\.|t\.me\/|vk\.com\/|discord\.gg\/)[^\s]+/iu;
+const WINDOW_SECONDS=10;
+const FLOOD_LIMIT=6;
+async function ensure(env){
+ await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
+ await env.NOVA_DB.prepare("CREATE INDEX IF NOT EXISTS idx_nova_chat_guard_recent ON nova_chat_guard(platform,chat_id,user_id,created_at)").run();
+ await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard_settings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,links_enabled INTEGER NOT NULL DEFAULT 1,flood_enabled INTEGER NOT NULL DEFAULT 1,PRIMARY KEY(platform,chat_id))").run();
+}
+async function removeMessage(token,platform,message){
+ try{
+  if(platform==="telegram"){
+   const r=await fetch("https://api.telegram.org/bot"+token+"/deleteMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:message.chat.id,message_id:message.message_id})});
+   const d=await r.json();return !!(r.ok&&d.ok);
+  }
+  const body=new URLSearchParams({access_token:token,v:"5.199",peer_id:String(message.peer_id),message_id:String(message.id),delete_for_all:"1"});
+  const r=await fetch("https://api.vk.com/method/messages.delete",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});
+  const d=await r.json();return !!(r.ok&&!d.error&&d.response);
+ }catch{return false;}
+}
+async function send(token,platform,chatId,text){
+ try{
+  if(platform==="telegram"){
+   await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text})});
+  }else{
+   const body=new URLSearchParams({access_token:token,v:"5.199",peer_id:String(chatId),random_id:String(crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff),message:text});
+   await fetch("https://api.vk.com/method/messages.send",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});
+  }
+ }catch{}
+}
+export async function processChatProtection(env,platform,token,message){
+ const text=String(message?.text||"").trim();
+ const chatId=platform==="telegram"?message?.chat?.id:message?.peer_id;
+ const userId=platform==="telegram"?message?.from?.id:message?.from_id;
+ if(!text||!chatId||!userId)return null;
+ if(platform==="telegram"&&!["group","supergroup"].includes(message.chat?.type))return null;
+ if(platform==="vk"&&Number(chatId)<2000000000)return null;
+ try{
+  await ensure(env);
+  const settings=await env.NOVA_DB.prepare("SELECT links_enabled,flood_enabled FROM nova_chat_guard_settings WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first();
+  const linksEnabled=settings?settings.links_enabled===1:true;
+  const floodEnabled=settings?settings.flood_enabled===1:true;
+  if(linksEnabled&&LINK_RE.test(text)){
+   const removed=await removeMessage(token,platform,message);
+   if(removed)await send(token,platform,chatId,"🔗 Ссылки в этой беседе запрещены.");
+   return null;
+  }
+  if(!floodEnabled)return null;
+  const now=Math.floor(Date.now()/1000),since=now-WINDOW_SECONDS;
+  await env.NOVA_DB.prepare("DELETE FROM nova_chat_guard WHERE platform=? AND chat_id=? AND created_at<?").bind(platform,String(chatId),now-120).run();
+  await env.NOVA_DB.prepare("INSERT INTO nova_chat_guard(platform,chat_id,user_id,created_at) VALUES(?,?,?,?)").bind(platform,String(chatId),String(userId),now).run();
+  const count=await env.NOVA_DB.prepare("SELECT COUNT(*) AS n FROM nova_chat_guard WHERE platform=? AND chat_id=? AND user_id=? AND created_at>=?").bind(platform,String(chatId),String(userId),since).first();
+  if(Number(count?.n||0)>=FLOOD_LIMIT){
+   const removed=await removeMessage(token,platform,message);
+   if(removed)await send(token,platform,chatId,"⏳ Пожалуйста, не отправляй сообщения так часто. Сработала защита от флуда.");
+  }
+ }catch(error){console.error("NOVA chat protection error",error?.message);}
+ return null;
+}
