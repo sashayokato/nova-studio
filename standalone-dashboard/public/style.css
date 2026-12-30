@@ -114,3 +114,15 @@ a,button{-webkit-tap-highlight-color:transparent}
 }
 @media(max-width:420px){header{align-items:flex-start}.online{font-size:8px;padding:7px 8px}.welcome{gap:10px}.orb{width:56px;height:56px;font-size:29px}.welcome h2{font-size:22px}.welcome .muted{max-width:235px}.history-summary{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){body::before,.mark::after{animation:none!important}.metric,.service,.action-button,.console nav a{transition:none!important}}
+
+
+/* NOVA overview header actions */
+.header-tools{display:flex;align-items:center;gap:10px}
+.refresh-control{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #a9c7c62b;border-radius:999px;background:linear-gradient(135deg,#1c282d,#11191d);color:#cbd7da;font:600 10px/1 inherit;letter-spacing:.04em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.refresh-control:hover{background:linear-gradient(135deg,#293b40,#172328);border-color:#a9c7c66b;transform:translateY(-1px)}
+.refresh-control span{font-size:16px;line-height:10px;color:#b5d4d1}
+.refresh-control:disabled{opacity:.65;cursor:wait;transform:none}
+.refresh-control.is-loading span{animation:novaRefresh .8s linear infinite}
+@keyframes novaRefresh{to{transform:rotate(360deg)}}
+@media(max-width:760px){.header-tools{align-items:flex-end;flex-direction:column-reverse;gap:7px}.refresh-control{padding:7px 10px;font-size:9px}.online{display:flex}}
+@media(prefers-reduced-motion:reduce){.refresh-control.is-loading span{animation:none}}
