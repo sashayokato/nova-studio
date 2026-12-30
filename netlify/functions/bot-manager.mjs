@@ -164,6 +164,7 @@ export function createManager({store,env=readEnv,fetch=globalThis.fetch}={}) {
       await bootstrapOwner();
       const authenticated=await ownerSession(req);
       if(!authenticated) return unauth();
+      if(authenticated.mustChangePassword) return fail("Сначала установи новый пароль владельца.",403);
       // NOVA's password owner maps to the first configured VK owner identity.
       // This preserves existing bot command permissions while the dashboard
       // uses the password session as its sole browser login.
