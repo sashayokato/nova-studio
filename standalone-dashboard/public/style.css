@@ -273,3 +273,6 @@ body.readonly .user-moderate{display:none!important}
 /* NOVA game server workspace */
 .game-search{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;align-items:end;max-width:720px}.game-search label{margin:10px 0 0}.game-search .action-button{margin:0 0 0 0}.game-actions h3{margin:4px 0 8px}.game-actions label{margin-top:18px}.game-actions .action-button{margin-right:7px}.game-actions input:disabled,.game-search input:disabled{opacity:.55;cursor:not-allowed}.game-actions button:disabled,.game-search button:disabled{opacity:.42;cursor:not-allowed;transform:none}.game-actions .metric{min-width:0}
 @media(max-width:760px){.game-search{grid-template-columns:1fr}.game-search .action-button{justify-self:start}}
+
+/* NOVA per-chat protection controls */
+.protection-panel form{max-width:680px}.protection-panel form>label:first-child{margin-top:12px}.protection-panel .toggle-line{display:flex;align-items:center;gap:11px;margin:14px 0 0;padding:12px 14px;border:1px solid #2a343b;border-radius:10px;background:#0d1216;color:#cbd4d8;font-size:12px}.protection-panel .toggle-line input{width:17px;height:17px;flex:0 0 17px;margin:0;accent-color:#9bc9c7}.protection-panel .action-button{margin-top:18px}.protection-panel input[type=text]{font-variant-numeric:tabular-nums}
