@@ -59,7 +59,11 @@ export async function changePassword(req) {
   if (!owner || !(await verify(body.currentPassword,owner))) return Response.json({error:"Текущий пароль неверен."},{status:400});
   const credentials=await hash(body.newPassword);
   await db.setJSON("owner",{username:USER,...credentials,mustChangePassword:false,createdAt:owner.createdAt,updatedAt:Date.now()});
-  return Response.json({ok:true},{headers:{"Cache-Control":"no-store"}});
+  const { blobs=[] } = await db.list({ prefix:"session:" });
+  await Promise.all(blobs.map(({key})=>db.delete(key)));
+  const nextToken=randomBytes(32).toString("base64url"), expires=Date.now()+SESSION_MS;
+  await db.setJSON("session:"+digest(nextToken),{expires});
+  return Response.json({ok:true},{headers:{"Cache-Control":"no-store","Set-Cookie":cookie(nextToken,SESSION_MS/1000)}});
 }
 export async function logout(req) {
   const token=readCookie(req);
