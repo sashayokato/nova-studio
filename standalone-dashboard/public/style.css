@@ -261,3 +261,5 @@ button:disabled{opacity:.48;filter:saturate(.6)}
 .data-table td{color:#d4e0e2}
 .data-table tbody tr:hover{background:#dcebed08}
 @media(max-width:600px){.user-tools{align-items:stretch;flex-direction:column}.user-tools label{min-width:0}.user-tools .action-button{width:100%}}
+
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.admin-grid label{margin-top:12px}.admin-grid input,.admin-grid select{display:block;width:100%;margin-top:7px;padding:12px 13px;border-radius:10px;border:1px solid #303941;background:#090d11;color:#edf2f4;font:inherit}.admin-grid select{appearance:auto}.admin-actions{display:flex;flex-wrap:wrap;gap:5px}.admin-actions .ghost{margin:0;padding:7px 9px;border:1px solid #303941;border-radius:8px;font-size:10px}.admin-actions .danger{color:#e6a5a5}.admin-form .action-button{margin-top:20px}@media(max-width:760px){.admin-grid{grid-template-columns:1fr}.admin-actions{min-width:180px}.table-wrap{overflow-x:auto}.data-table{min-width:780px}}
