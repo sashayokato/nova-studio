@@ -184,3 +184,57 @@ body::before{
 @media(prefers-reduced-motion:reduce){
   body::after{animation:none!important;opacity:.5}
 }
+
+
+/* NOVA translucent glass controls */
+button,.action-button,.refresh-control,.ghost,.primary{
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  backdrop-filter:blur(16px) saturate(145%);
+}
+.primary{
+  color:#eaf5f5;
+  border:1px solid #d5eeee38;
+  background:linear-gradient(135deg,#d5eeee24,#8baeb31a 55%,#ffffff0a);
+  box-shadow:inset 0 1px #ffffff30,inset 0 -1px #ffffff08,0 8px 28px #0002;
+}
+.primary:hover{
+  background:linear-gradient(135deg,#d5eeee36,#8baeb32b 55%,#ffffff12);
+  border-color:#d5eeee60;
+  box-shadow:inset 0 1px #ffffff40,0 10px 30px #0003,0 0 24px #9bc9c71a;
+}
+.action-button,.refresh-control{
+  color:#dce9eb;
+  border:1px solid #d6eeee25;
+  background:linear-gradient(135deg,#d9eeee12,#8eafb30b);
+  box-shadow:inset 0 1px #ffffff18,inset 0 -1px #ffffff05,0 7px 24px #0002;
+}
+.action-button:hover,.refresh-control:hover{
+  color:#f4ffff;
+  border-color:#c7e9e95c;
+  background:linear-gradient(135deg,#d9eeee25,#8eafb31b);
+  box-shadow:inset 0 1px #ffffff2b,0 9px 28px #0003,0 0 20px #9bc9c71a;
+}
+.ghost{
+  color:#bdcbd0;
+  border:1px solid transparent;
+  background:#dcebed08;
+}
+.ghost:hover{
+  color:#f2fbfc;
+  border-color:#d6eeee20;
+  background:#dcebed14;
+}
+button:active,.action-button:active,.refresh-control:active{
+  transform:translateY(1px) scale(.99);
+}
+button:focus-visible,.action-button:focus-visible,.refresh-control:focus-visible,.ghost:focus-visible{
+  outline:2px solid #b7e2df!important;
+  outline-offset:3px;
+}
+button:disabled{opacity:.48;filter:saturate(.6)}
+@media(prefers-reduced-transparency:reduce){
+  .primary,.action-button,.refresh-control,.ghost{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    background:#182329;
+  }
+}
