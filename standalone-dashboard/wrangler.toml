@@ -5,5 +5,5 @@ compatibility_date = "2026-12-30"
 [[d1_databases]]
 binding = "NOVA_DB"
 database_name = "nova-dashboard"
-database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+database_id = "bee6ca73-5b50-4b17-aaba-0d563267e3b4"
 migrations_dir = "migrations"
