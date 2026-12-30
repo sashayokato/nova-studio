@@ -5,6 +5,7 @@ export async function processModeration(env,platform,token,message){
  const map={unban:"размут",kick:"кик",ban:"бан",mute:"мут",unmute:"размут",warn:"варн",warns:"варны"};const command=map[m[1].toLowerCase()]||m[1].toLowerCase();const args=(m[2]||"").trim();
  const chatId=platform==="telegram"?message?.chat?.id:message?.peer_id;const actorId=platform==="telegram"?message?.from?.id:message?.from_id;
  if(!chatId||!actorId)return "Команды модерации доступны только внутри беседы.";
+ try{if(platform==="telegram"){const actor=await apiTelegram(token,"getChatMember",{chat_id:chatId,user_id:actorId});if(!["administrator","creator"].includes(actor.status))return "Недостаточно прав: команда доступна только администраторам.";}else{const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});const actor=(members.items||[]).find(x=>String(x.member_id)===String(actorId));if(!actor?.is_admin)return "Недостаточно прав: команда доступна только администраторам беседы.";}}catch(error){return "Не удалось проверить права модератора: "+String(error?.message||"ошибка API").slice(0,180);}
  let targetId=null,reason="Нарушение правил",minutes=30;
  if(platform==="telegram"){targetId=message.reply_to_message?.from?.id||null;}else{targetId=message.reply_message?.from_id||null;}
  const parts=args.split(/\s+/).filter(Boolean);if(!targetId&&parts[0]&&/^\d{1,20}$/.test(parts[0]))targetId=parts.shift();
