@@ -3,7 +3,7 @@ const duration=ms=>{let s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400);
 const date=v=>v?new Date(v.replace(" ","T")+"Z").toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
 function bot(p,row,event){const ok=!!row&&Number(row.enabled)===1;const count=Number(event?.recent||0);const el=id=>$("#"+p+"-"+id);if(el("uptime"))el("uptime").textContent=ok?duration(Date.now()-Date.parse(row.updated_at.replace(" ","T")+"Z")):"Не подключён";if(el("load"))el("load").textContent=ok?(count===0?"Нет активности":count<20?"Низкая нагрузка":count<100?"Умеренная нагрузка":"Высокая нагрузка")+" · "+count+" событий / 5 мин":"Нет данных о нагрузке";if(el("last"))el("last").textContent="Последнее событие: "+date(event?.last_event);if(el("dot"))el("dot").classList.toggle("active",ok);if(el("load-bar"))el("load-bar").style.width=Math.min(100,count)+"%";return ok;}
 function renderHistory(d){
-const hourly=d.hourly||[],types=d.types||[],chart=$("#history-chart"),now=Date.now(),start=now-86400000;
+const hourly=d.hourly||[],types=d.types||[],chart=$("#history-chart"),end=Math.floor(Date.now()/3600000)*3600000,start=end-23*3600000;
 const bins=Array.from({length:24},()=>0);
 for(const item of hourly){const stamp=Date.parse(item.bucket.replace(" ","T")+":00:00Z");const index=Math.floor((stamp-start)/3600000);if(index>=0&&index<24)bins[index]+=Number(item.total||0);}
 const max=Math.max(1,...bins);
