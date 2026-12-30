@@ -126,3 +126,15 @@ a,button{-webkit-tap-highlight-color:transparent}
 @keyframes novaRefresh{to{transform:rotate(360deg)}}
 @media(max-width:760px){.header-tools{align-items:flex-end;flex-direction:column-reverse;gap:7px}.refresh-control{padding:7px 10px;font-size:9px}.online{display:flex}}
 @media(prefers-reduced-motion:reduce){.refresh-control.is-loading span{animation:none}}
+
+
+/* NOVA immutable-style operational audit feed */
+.audit-feed{margin-top:10px;padding:7px 18px}
+.audit-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid #ffffff0b}
+.audit-row:last-child{border-bottom:0}
+.audit-mark{width:7px;height:7px;border-radius:50%;background:#a8c9c6;box-shadow:0 0 10px #9bc9c755}
+.audit-main{min-width:0;display:grid;gap:4px}
+.audit-main b{font-size:11px;font-weight:650;color:#d9e2e5}
+.audit-main small{font-size:10px;color:#87949b;overflow-wrap:anywhere}
+.audit-row time{font-size:10px;color:#7e8991;white-space:nowrap}
+@media(max-width:600px){.audit-row{grid-template-columns:7px minmax(0,1fr)}.audit-row time{grid-column:2}}
