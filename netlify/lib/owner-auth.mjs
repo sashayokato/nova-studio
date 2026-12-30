@@ -2,7 +2,7 @@ import { randomBytes, scrypt as scryptCb, timingSafeEqual, createHash } from "no
 import { promisify } from "node:util";
 import { getStore } from "@netlify/blobs";
 const scrypt = promisify(scryptCb);
-const store = () => getStore("nova-owner-auth");
+const store = () => getStore({ name:"nova-owner-auth", consistency:"strong" });
 const USER = "Nova";
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const cookieName = "__Host-nova-owner";
