@@ -39,7 +39,7 @@ export async function processModeration(env,platform,token,message){
    await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, platform TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
    const pattern=command==="logkick"?"%kick%":command==="logban"?"%ban%":command==="mutelogs"?"%mute%":command==="invlogs"?"%invite%":"%moderation.%";
    const rows=await env.NOVA_DB.prepare("SELECT action,details,created_at FROM nova_audit_logs WHERE platform=? AND action LIKE ? AND details LIKE ? ORDER BY id DESC LIMIT 30").bind(platform,pattern,"%Чат "+String(chatId)+" ·%").all();
-   return "📜 ЖУРНАЛ "+({logadmin:"АДМИНИСТРАЦИИ",logkick:"КИКОВ",logban:"БЛОКИРОВОК",mutelogs:"МУТОВ",invlogs:"ПРИГЛАШЕНИЙ"}[command])+"\\n"+((rows.results||[]).map(x=>x.created_at+" · "+x.action+"\\n"+x.details).join("\\n")||"Записей в журнале NOVA пока нет.");
+   return "📜 ЖУРНАЛ "+({logadmin:"АДМИНИСТРАЦИИ",logkick:"КИКОВ",logban:"БЛОКИРОВОК",mutelogs:"МУТОВ",invlogs:"ПРИГЛАШЕНИЙ"}[command])+"\n"+((rows.results||[]).map(x=>x.created_at+" · "+x.action+"\n"+x.details).join("\n")||"Записей в журнале NOVA пока нет.");
   }
   if(command==="getban"){
    if(!targetId)return "Укажи ID или ответь на сообщение: /getban ID.";
