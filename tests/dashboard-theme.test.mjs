@@ -383,7 +383,7 @@ test("shared BotPanel-inspired entrance and navigation motion is enabled across 
   for(const page of ["dashboard","telegram","vk","funpay","users","tickets","server","admins","audit","settings"]){
     const html=await readFile(new URL("../standalone-dashboard/public/"+page+".html",import.meta.url),"utf8");
     assert.match(html,/<script[^>]+src="\/dashboard\.js"/,page+" must load shared motion controller");
-    assert.match(html,/class="console"/,page+" must use shared shell");
+    assert.match(html,/class="[^"]*\\bconsole\\b[^"]*"/,page+" must use shared shell");
   }
 });
 
@@ -400,4 +400,18 @@ test("audit journal exports the currently filtered page as CSV", async () => {
   assert.match(dashboard, /function exportAuditPage\(\)/);
   assert.match(dashboard, /nova-audit-page-/);
   assert.match(dashboard, /currentAuditItems=items/);
+});
+
+
+test("audit journal supports date range filtering in the UI, API and CSV export", async () => {
+  const html = await readFile(new URL("../standalone-dashboard/public/audit.html", import.meta.url), "utf8");
+  const js = await readFile(new URL("../standalone-dashboard/public/audit.js", import.meta.url), "utf8");
+  const api = await readFile(new URL("../standalone-dashboard/functions/api/integrations.js", import.meta.url), "utf8");
+  assert.match(html, /id="audit-from"/);
+  assert.match(html, /id="audit-to"/);
+  assert.match(js, /auditFrom:\$\("#audit-from"\)\.value/);
+  assert.match(js, /auditTo:\$\("#audit-to"\)\.value/);
+  assert.match(api, /date\(created_at\)>=date\(\?\)/);
+  assert.match(api, /date\(created_at\)<=date\(\?\)/);
+  assert.match(js, /query\.set\("auditExport","1"\)/);
 });
