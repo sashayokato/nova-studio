@@ -599,4 +599,6 @@ test("moderation resolves @usernames for Telegram cache and VK screen names", as
   assert.match(moderation, /lower\(username\)=lower\(\?\)/);
   assert.match(moderation, /apiVk\(token,"users\.get",\{screen_name:username\}\)/);
   assert.match(moderation, /parts\[0\].*resolveModerationTarget/s);
+  assert.match(moderation, /\[a-zA-Z0-9_\.\]\{3,64\}/);
+  assert.match(moderation, /numericLink=username\.match\(\/\^id/);
 });
