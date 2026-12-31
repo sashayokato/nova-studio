@@ -1560,3 +1560,17 @@ body.nova-botpanel-dashboard{
 @media(max-width:480px){
   .console .module-telemetry-grid{grid-template-columns:1fr}
 }
+
+
+/* Keep the collapsed desktop rail usable when the shared shell becomes mobile. */
+@media(max-width:760px){
+ .console.nova-sidebar-collapsed{display:block}
+ .console.nova-sidebar-collapsed>aside{width:100%;min-width:0;flex-basis:auto;padding:12px 13px 10px}
+ .console.nova-sidebar-collapsed>aside .brand{justify-content:space-between;flex-wrap:nowrap}
+ .console.nova-sidebar-collapsed>aside .brand-lockup{display:flex;flex:1;justify-content:flex-start}
+ .console.nova-sidebar-collapsed>aside .brand-lockup>div:last-child{display:block;font-size:initial}
+ .console.nova-sidebar-collapsed nav a{display:flex;justify-content:flex-start;padding:8px 10px;font-size:10px}
+ .console.nova-sidebar-collapsed nav a::before{width:5px;height:5px;flex-basis:5px;margin:0}
+ .console.nova-sidebar-collapsed .side-bottom .owner-chip{display:flex;font-size:10px}
+ .console.nova-sidebar-collapsed .side-bottom #logout{display:inline-flex}
+}
