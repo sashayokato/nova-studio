@@ -1328,3 +1328,20 @@ body::before,body::after{display:none!important;animation:none!important}
 :root[data-theme="dark"] .console .welcome h2,:root[data-theme="dark"] .console .bridge-console h2,:root[data-theme="dark"] .console .command-deck h2,:root[data-theme="dark"] .console .metric strong,:root[data-theme="dark"] .console .service h3{color:var(--text)}
 :root[data-theme="dark"] .console .deck-control,:root[data-theme="dark"] .console .module-history-tools,:root[data-theme="dark"] .console .activity-chart-card,:root[data-theme="dark"] .console .activity-feed-card{background:var(--surface);border-color:var(--line);color:var(--body)}
 :root[data-theme="dark"] .console input,:root[data-theme="dark"] .console select,:root[data-theme="dark"] .console textarea{background:var(--surface);color:var(--text);border-color:var(--line)}
+
+body.nova-botpanel-dashboard{
+ color-scheme:light;
+ --bg:#f5f7fb;--card:#fff;--card2:#fff;--surface:#f6f8fc;--line:#e4e8f0;--line2:#dce1eb;
+ --text:#161d31;--muted:#66748d;--dim:#8491a8;--body:#47536d;--track:#ecf0f6;
+ --acc:#385def;--plot:#466aff;--mint:#10ba9c;--ok:#078960;--warn:#b86310;--bad:#d4394f;
+ --ok-bg:#e6f8f1;--warn-bg:#fff3df;--bad-bg:#fff0f2;--acc-bg:#ebf0ff;
+ background:var(--bg);color:var(--text)
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard{
+ color-scheme:dark;
+ --bg:#09090b;--card:#141416;--card2:#111113;--surface:#19191c;--line:#29292e;--line2:#3a3a40;
+ --text:#f5f5f6;--muted:#a3a3ab;--dim:#929299;--body:#d1d1d7;--track:#2d2d33;
+ --acc:#ebebef;--plot:#c6c6d9;--mint:#73dcc1;--ok:#7ce6bc;--warn:#f6c587;--bad:#ff999d;
+ --ok-bg:#172b25;--warn-bg:#30251a;--bad-bg:#321f22;--acc-bg:#28282e;
+ background:var(--bg);color:var(--text)
+}
