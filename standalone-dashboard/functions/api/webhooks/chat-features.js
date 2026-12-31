@@ -4,7 +4,7 @@ const stats=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO no
 export async function processChatCommand(env,platform,userId,chatId,input,displayName="Игрок"){
  const raw=String(input||"").trim();const m=raw.match(/^\/([\p{L}\p{N}_]+)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]+))?$/u);if(!m)return null;
  const cmd=m[1].toLowerCase(),arg=(m[2]||"").trim();
- const aliases={balance:"баланс",wallet:"баланс",кошелек:"баланс",daily:"дейлик",bonus:"дейлик",profile:"профиль",me:"профиль",stats:"профиль",стата:"профиль",coin:"монетка",flip:"монетка",dice:"кубик",roll:"кубик",pay:"перевод",send:"перевод",передать:"перевод",top:"топ",rating:"топ",help:"команды",menu:"команды",меню:"команды",games:"игры",tickets:"моиобращения",support:"моиобращения",applications:"моизаявки",myapps:"моизаявки"};
+ const aliases={balance:"баланс",wallet:"баланс",кошелек:"баланс",daily:"дейлик",bonus:"дейлик",profile:"профиль",me:"профиль",stats:"профиль",стата:"профиль",coin:"монетка",flip:"монетка",dice:"кубик",roll:"кубик",pay:"перевод",send:"перевод",передать:"перевод",top:"топ",rating:"топ",help:"команды",помощь:"команды",menu:"команды",меню:"команды",games:"игры",tickets:"моиобращения",support:"моиобращения",applications:"моизаявки",myapps:"моизаявки"};
  const c=aliases[cmd]||cmd;
  const known=["команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация","моиобращения","моизаявки"];
  if(!known.includes(c))return null;
