@@ -2066,3 +2066,24 @@ body.nova-botpanel-dashboard{
 :root[data-theme="dark"] .nova-module-console ::-webkit-scrollbar-thumb{background:#34444d;border:2px solid #0b1116;border-radius:10px}
 :root[data-theme="dark"] body.nova-botpanel-dashboard ::-webkit-scrollbar-thumb:hover,
 :root[data-theme="dark"] .nova-module-console ::-webkit-scrollbar-thumb:hover{background:#50636c}
+
+
+/* Bot workspace: compact jump navigation and consistent, readable settings cards. */
+.bot-settings-nav{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 22px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel,#12191f)}
+.bot-settings-nav a{display:inline-flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid transparent;border-radius:9px;color:var(--silver,#d7dde2);text-decoration:none;font-size:12px;font-weight:650;transition:background .18s,border-color .18s,transform .18s}
+.bot-settings-nav a span{color:var(--teal,#8ddbd3);font-size:10px;letter-spacing:.12em}
+.bot-settings-nav a:hover,.bot-settings-nav a:focus-visible{background:#8ddbd312;border-color:#8ddbd344;outline:none}
+.nova-module-console .integration-panel,.nova-module-console .cooldown-panel,.nova-module-console .protection-panel{scroll-margin-top:24px;position:relative;overflow:hidden}
+.nova-module-console .integration-panel:before,.nova-module-console .cooldown-panel:before,.nova-module-console .protection-panel:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,var(--teal,#8ddbd3),transparent);opacity:.75}
+.nova-module-console .integration-panel form,.nova-module-console .cooldown-panel form,.nova-module-console .protection-panel form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.nova-module-console .integration-panel form>label,.nova-module-console .cooldown-panel form>label,.nova-module-console .protection-panel form>label,.nova-module-console .integration-panel form>.form-hint,.nova-module-console .cooldown-panel form>.form-hint,.nova-module-console .protection-panel form>.form-hint,.nova-module-console .integration-panel form>button,.nova-module-console .cooldown-panel form>button,.nova-module-console .protection-panel form>button{min-width:0}
+.nova-module-console .integration-panel form>label:first-child,.nova-module-console .integration-panel form>.form-hint,.nova-module-console .integration-panel form>button,.nova-module-console .protection-panel form>label:last-of-type,.nova-module-console .protection-panel form>button{grid-column:1/-1}
+.nova-module-console .integration-panel input:not([type=checkbox]),.nova-module-console .cooldown-panel input,.nova-module-console .protection-panel input:not([type=checkbox]),.nova-module-console .protection-panel textarea{min-height:44px}
+.nova-module-console .integration-panel .form-hint,.nova-module-console .protection-panel .form-hint{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#8ddbd308;line-height:1.55}
+.nova-module-console .integration-panel form button,.nova-module-console .cooldown-panel form button,.nova-module-console .protection-panel form button{justify-self:start;min-width:190px}
+.nova-module-console .service-foot{margin-top:18px;padding-top:14px}
+@media(max-width:680px){.bot-settings-nav{display:grid;grid-template-columns:1fr;gap:4px}.bot-settings-nav a{padding:9px 10px}.nova-module-console .integration-panel form,.nova-module-console .cooldown-panel form,.nova-module-console .protection-panel form{grid-template-columns:1fr}.nova-module-console .integration-panel form>* ,.nova-module-console .cooldown-panel form>*,.nova-module-console .protection-panel form>*{grid-column:1/-1}.nova-module-console .integration-panel form button,.nova-module-console .cooldown-panel form button,.nova-module-console .protection-panel form button{width:100%}}
+:root[data-theme="light"] .bot-settings-nav{background:#fff;border-color:#dce5e8}
+:root[data-theme="light"] .bot-settings-nav a{color:#34434b}
+:root[data-theme="light"] .bot-settings-nav a:hover,:root[data-theme="light"] .bot-settings-nav a:focus-visible{background:#e9f7f5;border-color:#b9ded8}
+:root[data-theme="light"] .nova-module-console .integration-panel .form-hint,:root[data-theme="light"] .nova-module-console .protection-panel .form-hint{background:#f1f8f7;border-color:#dce8e6}
