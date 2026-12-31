@@ -368,3 +368,21 @@ test("monitoring panorama supports keyboard navigation and animation toggle",asy
   assert.match(js,/e\.key==="ArrowRight"/);
   assert.match(js,/e\.key===" ".*nova-scene-motion/);
 });
+
+
+test("shared BotPanel-inspired entrance and navigation motion is enabled across NOVA sections",async()=>{
+  const css=await readFile(new URL("../standalone-dashboard/public/style.css",import.meta.url),"utf8");
+  const js=await readFile(new URL("../standalone-dashboard/public/dashboard.js",import.meta.url),"utf8");
+  assert.match(css,/@keyframes nova-view-enter/);
+  assert.match(css,/@keyframes nova-nav-enter/);
+  assert.match(css,/\.console\.nova-ui-ready>\.main/);
+  assert.match(css,/\.console>aside nav>a:hover/);
+  assert.match(css,/\.console \.main dialog\[open\]/);
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(js,/classList\.add\("nova-ui-ready"\)/);
+  for(const page of ["dashboard","telegram","vk","funpay","users","tickets","server","admins","audit","settings"]){
+    const html=await readFile(new URL("../standalone-dashboard/public/"+page+".html",import.meta.url),"utf8");
+    assert.match(html,/<script[^>]+src="\/dashboard\.js"/,page+" must load shared motion controller");
+    assert.match(html,/class="console"/,page+" must use shared shell");
+  }
+});
