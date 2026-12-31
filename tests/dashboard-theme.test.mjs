@@ -203,3 +203,12 @@ test("VK and Telegram bot panels expose clear quick navigation and grouped setti
   assert.match(css, /Bot workspace: compact jump navigation/);
   assert.match(css, /@media\(max-width:680px\)/);
 });
+
+
+test("retired game and faction wording is absent from active support and user interfaces", async () => {
+  const users = await readFile(new URL("../standalone-dashboard/public/users.html", import.meta.url), "utf8");
+  const tickets = await readFile(new URL("../standalone-dashboard/public/tickets.html", import.meta.url), "utf8");
+  for (const [page, html] of [["users", users], ["tickets", tickets]]) {
+    assert.doesNotMatch(html, /фракц|игров(?:ой|ого|ые|ых) сервер|игровой ник|игроков|игрока/i, page + " still contains retired game context");
+  }
+});
