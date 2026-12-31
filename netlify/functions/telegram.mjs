@@ -143,7 +143,7 @@ const aliases=new Map([
   ["games","games"],["игры","games"],["кубик","dice"],["dice","dice"],["число","games"],
   ["угадай","guess"],["guess","guess"],["перевод","pay"],["pay","pay"],["transfer","pay"],
   ["правила","rules"],["rules","rules"],["варн","warn"],["warn","warn"],["снятьварн","unwarn"],
-  ["unwarn","unwarn"],["getwarn","warnings"],["варны","warnings"],["warnings","warnings"],["chatid","chatid"],["айди чата","chatid"],["ping","ping"],["пинг","ping"]
+  ["unwarn","unwarn"],["getwarn","warnings"],["варны","warnings"],["warnings","warnings"],["chatid","chatid"],["ping","ping"],["пинг","ping"]
 ]);
 const directButton=(text,action)=>({text,callback_data:"nova:"+action});
 function menu(action,privateChat,username){
@@ -168,7 +168,7 @@ function botText(action,data){
     case "games":return "🎮 Игры NOVA\nБрось кубик или угадай число от 1 до 5. Каждая кнопка запускает новый раунд.";
     case "top":return "🏆 Топ NOVA\n\n"+top.map((u,i)=>(i+1)+". "+u.name+" · "+u.coins).join("\n");
     case "pay":return "💸 В личке нажми «Открыть NOVA», выбери перевод, укажи Telegram ID получателя и сумму. Проверь данные перед подтверждением.";
-    case "help":return "✦ Команды NOVA\n/start · меню и приложение\n/profile · профиль и ID\n/balance · баланс\n/daily · приз раз в день\n/pay · перевод в приложении\n/top · рейтинг\n/games · игры\n/dice · кубик\n/guess 3 · угадай число\n\nВ группах · /rules · /chatid · /getwarn. Администраторы могут ответить на сообщение командой /warn или /unwarn. Владелец NOVA может использовать /warn и /unwarn независимо от админ-статуса.";
+    case "help":return "✦ Команды NOVA\n/start · меню и приложение\n/profile или /myid · профиль и ID\n/balance · баланс\n/daily · приз раз в день\n/pay · перевод в приложении\n/top · рейтинг\n/games · игры\n/dice · кубик\n/guess 3 · угадай число\n/ping · проверка связи\n\nВ группах · /rules · /chatid · /getwarn. Администраторы могут ответить на сообщение командой /warn или /unwarn. Владелец NOVA может использовать /warn и /unwarn независимо от админ-статуса.";
     case "rules":return "Уважай участников. Без спама и чужих личных данных. NOVA Coins — игровые монеты без денежной стоимости.";
     case "ping":return "🏓 NOVA на связи.";
     default:return message+"\n"+wallet;
