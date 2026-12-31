@@ -243,6 +243,7 @@ test("dashboard header provides direct Telegram and VK platform navigation", asy
   assert.match(html, /class="platform-switch"[^>]*aria-label="Перейти к платформе"/);
   assert.match(html, /class="platform-link telegram" href="\/telegram\.html"/);
   assert.match(html, /class="platform-link vk" href="\/vk\.html"/);
+    assert.match(html, /class="platform-link funpay" href="\\/funpay\\.html"/, page + " missing FunPay shortcut");
   assert.match(css, /\.console \.platform-switch/);
   assert.match(css, /\.platform-link\.telegram:hover/);
   assert.match(css, /\.platform-link\.vk:hover/);
