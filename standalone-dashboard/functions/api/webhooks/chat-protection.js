@@ -3,7 +3,7 @@ const WINDOW_SECONDS=10;
 async function ensure(env){
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
  await env.NOVA_DB.prepare("CREATE INDEX IF NOT EXISTS idx_nova_chat_guard_recent ON nova_chat_guard(platform,chat_id,user_id,created_at)").run();
- await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard_settings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,links_enabled INTEGER NOT NULL DEFAULT 1,flood_enabled INTEGER NOT NULL DEFAULT 1,flood_limit INTEGER NOT NULL DEFAULT 6,banned_words TEXT NOT NULL DEFAULT '',PRIMARY KEY(platform,chat_id))").run();
+ await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_guard_settings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,links_enabled INTEGER NOT NULL DEFAULT 1,flood_enabled INTEGER NOT NULL DEFAULT 1,flood_limit INTEGER NOT NULL DEFAULT 6,banned_words TEXT NOT NULL DEFAULT '',quiet_enabled INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,chat_id))").run();try{await env.NOVA_DB.prepare("ALTER TABLE nova_chat_guard_settings ADD COLUMN quiet_enabled INTEGER NOT NULL DEFAULT 0").run();}catch{}
 }
 async function removeMessage(token,platform,message){
  try{
@@ -35,7 +35,18 @@ export async function processChatProtection(env,platform,token,message){
  if(platform==="vk"&&Number(chatId)<2000000000)return null;
  try{
   await ensure(env);
-  const settings=await env.NOVA_DB.prepare("SELECT links_enabled,flood_enabled,flood_limit,banned_words FROM nova_chat_guard_settings WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first();
+  const settings=await env.NOVA_DB.prepare("SELECT links_enabled,flood_enabled,flood_limit,banned_words,quiet_enabled FROM nova_chat_guard_settings WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first();
+  if(settings?.quiet_enabled===1){
+   let exempt=false;
+   try{const role=await env.NOVA_DB.prepare("SELECT rank FROM nova_chat_roles WHERE platform=? AND chat_id=? AND user_id=?").bind(platform,String(chatId),String(userId)).first();exempt=Number(role?.rank||0)>=2;}catch{}
+   if(!exempt){
+    try{
+     if(platform==="telegram"){const r=await fetch("https://api.telegram.org/bot"+token+"/getChatMember",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,user_id:userId})});const d=await r.json();exempt=!!(r.ok&&d.ok&&["creator","administrator"].includes(d.result?.status));}
+     else{const body=new URLSearchParams({access_token:token,v:"5.199",peer_id:String(chatId)});const r=await fetch("https://api.vk.com/method/messages.getConversationMembers",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const d=await r.json();const member=(d.response?.items||[]).find(x=>String(x.member_id)===String(userId));exempt=!!(member?.is_admin||member?.is_owner);}
+    }catch{}
+   }
+   if(!exempt){const removed=await removeMessage(token,platform,message);if(removed)return "blocked";return null;}
+  }
   const linksEnabled=settings?settings.links_enabled===1:true;
   const floodEnabled=settings?settings.flood_enabled===1:true;
   const floodLimit=Math.max(3,Math.min(20,Number(settings?.flood_limit)||6));
