@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const css = await readFile(new URL("../standalone-dashboard/public/style.css", import.meta.url), "utf8");
+const dashboard = await readFile(new URL("../standalone-dashboard/public/dashboard.js", import.meta.url), "utf8");
+
+test("NOVA theme defaults to dark and persists only light/dark", () => {
+  assert.match(dashboard, /localStorage\.getItem\(["']nova-theme["']\)/);
+  assert.match(dashboard, /apply\(read\(\)\s*\|\|\s*["']dark["']\)/);
+  assert.match(dashboard, /root\.dataset\.theme\s*=\s*dark\s*\?\s*["']dark["']\s*:\s*["']light["']/);
+  assert.match(dashboard, /root\.dataset\.theme\s*===\s*["']dark["']\s*\?\s*["']light["']\s*:\s*["']dark["']/);
+});
+
+test("dark theme covers dashboard cards, navigation, controls and shared module surfaces", () => {
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  assert.ok(dark.includes('body.nova-botpanel-dashboard .console>aside'));
+  for (const selector of [".command-deck", ".metric", ".security-card", ".service", ".compact article", ".nova-visual-tools", "input:not([type=checkbox])", "select", "textarea"]) {
+    assert.ok(dark.includes(selector), "dark theme missing " + selector);
+  }
+  assert.ok(dark.includes(".nova-module-console>.main>.welcome"));
+  assert.ok(dark.includes(".module-panorama"));
+  assert.ok(dark.includes(".module-activity"));
+  assert.ok(dark.includes(".module-event-history"));
+  assert.ok(dark.includes(".module-event-dialog"));
+});
+
+test("dark theme declares a dark color scheme and themed surface tokens", () => {
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  assert.match(dark, /color-scheme\s*:\s*dark/);
+  assert.match(dark, /--card\s*:/);
+  assert.match(dark, /--surface\s*:/);
+  assert.match(dark, /--line\s*:/);
+});
