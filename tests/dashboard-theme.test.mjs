@@ -589,6 +589,6 @@ test("NOVA families persist membership, invitations, ranks and leader-only manag
   assert.match(features, /CREATE TABLE IF NOT EXISTS nova_family_invites/);
   assert.match(features, /c==="семья"/);
   for (const command of ["создать","пригласить","принять","отказаться","выйти","топ","ранг","выгнать","удалить"]) assert.ok(features.includes('sub==="'+command+'"'));
-  assert.match(features, /expires_at\?\)/);
+  assert.match(features, /expires_at>\?/);
   assert.match(features, /id!==String\(own\.leader_id\)/);
 });
