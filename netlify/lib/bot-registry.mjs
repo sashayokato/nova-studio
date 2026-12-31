@@ -1,7 +1,7 @@
 import {randomInt} from "node:crypto";
 import {audit,isId} from "./bot-state.mjs";
 
-const ownerReply=message=>({menu:"owner",message});
+const ownerReply=message=>({menu:"main",message});
 const CHAT=2_000_000_000;
 const PAGE=40, LOCAL=20;
 const titleOf=s=>typeof s==="string" ? Array.from(s.normalize("NFKC").replace(/[^\p{L}\p{N} _–—-]/gu," ").replace(/\s+/g," ").trim()).slice(0,39).join("") : "";
@@ -52,7 +52,7 @@ export function registryCommand(state,m,cfg,raw,now) {
     const page=Number(list[2]||1);
     if(page<1) return ownerReply("Страницы начинаются с 1.");
     if(["известные","блокировки"].includes(list[1])) return localList(state,db,page,list[1]==="блокировки");
-    return {menu:"owner",effect:{op:"directory",actor,peer,page}};
+    return {menu:"main",effect:{op:"directory",actor,peer,page}};
   }
   if(block){
     const chat=block[1].endsWith("чат")||block[1].endsWith("чата");
@@ -82,7 +82,7 @@ export function registryCommand(state,m,cfg,raw,now) {
   if(undo){delete db.blocks[target];return ownerReply("✅ Доступ восстановлен · "+label(db,target));}
   db.blocks[target]={by:actor,at:now,retryAt:now+30000};
   // The block and its unique notification job are committed in the same receipt.
-  return {menu:"owner",effect:{op:"notifyBlock",peer,actor,target,at:now,rid:randomInt(1,2147483647)}};
+  return {menu:"main",effect:{op:"notifyBlock",peer,actor,target,at:now,rid:randomInt(1,2147483647)}};
 }
 
 export async function executeRegistry(e,cfg,fetch){
