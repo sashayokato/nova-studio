@@ -33,9 +33,12 @@ export async function processModeration(env,platform,token,message){
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_warnings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,moderator_id TEXT NOT NULL,reason TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_sanctions (id INTEGER PRIMARY KEY AUTOINCREMENT,platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,kind TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,moderator_id TEXT NOT NULL,reason TEXT NOT NULL DEFAULT '',expires_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
   if(command==="getwarn"||command==="warnhistory"){
-   if(command==="getwarn"&&!targetId)return "Укажи ID или ответь на сообщение: /getwarn ID.";
+   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_users (platform TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,status TEXT NOT NULL DEFAULT 'active',first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,message_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();
+   if(command==="getwarn"&&!targetId)return "Укажи ID или ответь на сообщение: /getwarn ID."; 
+   const user=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(target)).first();
    const rows=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at FROM nova_warnings WHERE platform=? AND chat_id=? AND user_id=? "+(command==="getwarn"?"AND created_at>=datetime('now','-30 days') ":"")+"ORDER BY created_at DESC LIMIT 30").bind(platform,String(chatId),String(target)).all();
-   return (command==="getwarn"?"🛡 Активные предупреждения ":"📜 История предупреждений ")+target+" · "+(rows.results||[]).length+"\n"+((rows.results||[]).map((x,i)=>(i+1)+". "+x.reason+" · "+x.moderator_id+" · "+x.created_at).join("\n")||"Записей нет.");
+   const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"")+" · ID "+target;
+   return (command==="getwarn"?"🛡 Активные предупреждения ":"📜 История предупреждений ")+label+" · "+(rows.results||[]).length+"\n"+((rows.results||[]).map((x,i)=>(i+1)+". "+x.reason+" · модератор "+x.moderator_id+" · "+x.created_at).join("\n")||"Записей нет.");
   }
   if(command==="warnlist"){
    await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_users (platform TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,status TEXT NOT NULL DEFAULT 'active',first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,message_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();
