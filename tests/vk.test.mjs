@@ -19,6 +19,17 @@ addzsa server settings clearwarn title srroleall srnickall`.split(/\s+/);
   }
 });
 
+test("Постоянный владелец NOVA выполняет старшие команды без админ-роли в беседе",()=>{
+  const id=1109325000;
+  const cfg={group:123,owners:new Set()};
+  cfg.owners.has=(value)=>Number(value)===id;
+  const peer=2000000042;
+  const state={users:{},chats:{[peer]:{roles:{[id]:"Пользователь"},suspended:{[id]:true}}},games:{},audit:[],registry:{known:{},blocks:{},pending:{}}};
+  const result=handle(state,{peer_id:peer,from_id:id,text:"/логадм"},cfg,Date.now());
+  assert.ok(result?.message || result?.effect);
+  assert.doesNotMatch(result.message??"","Недостаточно прав");
+});
+ 
 test("Каждая кнопка открывает доступный экран, меню укладывается в лимиты VK",()=>{
   for(const menu of "main room profile chat moderation team reports family money business games guesses guide logs".split(" ")){
     const board=JSON.parse(keyboard(menu,true));
