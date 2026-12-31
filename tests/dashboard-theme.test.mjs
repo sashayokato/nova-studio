@@ -592,3 +592,11 @@ test("NOVA families persist membership, invitations, ranks and leader-only manag
   assert.match(features, /expires_at>\?/);
   assert.match(features, /id!==String\(own\.leader_id\)/);
 });
+
+test("moderation resolves @usernames for Telegram cache and VK screen names", async () => {
+  const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+  assert.match(moderation, /resolveModerationTarget/);
+  assert.match(moderation, /lower\(username\)=lower\(\?\)/);
+  assert.match(moderation, /apiVk\(token,"users\.get",\{screen_name:username\}\)/);
+  assert.match(moderation, /parts\[0\].*resolveModerationTarget/s);
+});
