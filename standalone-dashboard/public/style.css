@@ -2663,3 +2663,14 @@ body:has(.auth-shell){
  .console>aside nav>a,.console .main .card,.console .main .metric,.console .main .panel,.console .main .service,.console .main button,.console .main a{transition:none!important}
  .console>aside nav>a:hover,.console .main button:not(:disabled):active{transform:none!important}
 }
+
+/* Compact home widgets and a cleaner separation between overview and server controls. */
+.dashboard-widgets{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(280px,1.2fr);gap:14px;margin:18px 0 24px}
+.dashboard-widgets>.metric{min-width:0;padding:20px 22px}
+.clock-widget strong{display:block;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.055em;line-height:1.15;font-variant-numeric:tabular-nums;margin:10px 0 5px}
+.clock-widget small{display:block;text-transform:capitalize}
+.quick-widget-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.quick-widget-links a{display:flex;align-items:center;min-height:42px;padding:9px 11px;border:1px solid var(--nova-border);border-radius:10px;color:inherit;text-decoration:none;font-size:.86rem;background:color-mix(in srgb,var(--nova-panel) 78%,transparent)}
+.quick-widget-links a:hover{border-color:var(--nova-telegram);transform:translateY(-1px)}
+@media(max-width:760px){.dashboard-widgets{grid-template-columns:1fr}.quick-widget-links{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.quick-widget-links{grid-template-columns:1fr}}
