@@ -173,3 +173,33 @@ test("FunPay section follows the shared NOVA light theme", async () => {
     assert.ok(fpCss.includes(selector), "FunPay light theme missing " + selector);
   }
 });
+
+
+test("retired faction and game-server modules are absent from NOVA navigation", async () => {
+  const pages = ["dashboard","admins","audit","funpay","settings","users","tickets","vk","telegram","server"];
+  for (const page of pages) {
+    const html = await readFile(new URL(`../standalone-dashboard/public/${page}.html`, import.meta.url), "utf8");
+    assert.doesNotMatch(html, /href=["']\/factions\.html|href=["']\/game\.html/i, `${page} still links to a retired module`);
+  }
+  const game = await readFile(new URL("../standalone-dashboard/public/game.html", import.meta.url), "utf8");
+  const factions = await readFile(new URL("../standalone-dashboard/public/factions.html", import.meta.url), "utf8");
+  assert.match(game, /location\.replace\("\/dashboard\.html"\)/);
+  assert.match(factions, /location\.replace\("\/dashboard\.html"\)/);
+  const telegram = await readFile(new URL("../standalone-dashboard/public/telegram.html", import.meta.url), "utf8");
+  assert.doesNotMatch(telegram, /\/фракции|\/заявка/i);
+});
+
+test("VK and Telegram bot panels expose clear quick navigation and grouped settings", async () => {
+  for (const page of ["vk","telegram"]) {
+    const html = await readFile(new URL(`../standalone-dashboard/public/${page}.html`, import.meta.url), "utf8");
+    assert.match(html, /class="bot-settings-nav"/);
+    assert.match(html, /href="#bot-connection"/);
+    assert.match(html, /href="#chat-protection"/);
+    assert.match(html, /href="#response-limits"/);
+    assert.match(html, /id="bot-connection"/);
+    assert.match(html, /id="chat-protection"/);
+    assert.match(html, /id="response-limits"/);
+  }
+  assert.match(css, /Bot workspace: compact jump navigation/);
+  assert.match(css, /@media\(max-width:680px\)/);
+});
