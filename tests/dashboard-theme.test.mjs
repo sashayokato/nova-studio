@@ -282,3 +282,19 @@ test("active sidebar navigation uses each platform accent without changing the s
   assert.match(design, /--nova-vk:#818cf8/);
   assert.match(design, /--nova-funpay:#22c55e/);
 });
+
+
+test("owner password recovery is token-gated, rate-limited and revokes all sessions", async () => {
+  const html = await readFile(new URL("../standalone-dashboard/public/index.html", import.meta.url), "utf8");
+  const app = await readFile(new URL("../standalone-dashboard/public/app.js", import.meta.url), "utf8");
+  const auth = await readFile(new URL("../standalone-dashboard/functions/api/auth.js", import.meta.url), "utf8");
+  assert.match(html, /id="show-recovery"/);
+  assert.match(html, /id="recovery"/);
+  assert.match(app, /reset-password/);
+  assert.match(auth, /env\.NOVA_OWNER_RESET_TOKEN/);
+  assert.match(auth, /Too many attempts|Слишком много попыток/);
+  assert.match(auth, /DELETE FROM sessions/);
+  assert.match(auth, /must_change=0/);
+  assert.match(auth, /body\.newPassword\.length<12/);
+  assert.match(auth, /diff!==0/);
+});
