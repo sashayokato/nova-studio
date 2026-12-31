@@ -70,7 +70,7 @@ export async function processModeration(env,platform,token,message){
    if(!targetId)return "Укажи ID или ответь на сообщение: /getban ID.";
    await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_users (platform TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,status TEXT NOT NULL DEFAULT 'active',first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,message_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();
    const user=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(target)).first();
-   const row=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at FROM nova_chat_sanctions WHERE platform=? AND chat_id=? AND user_id=? AND kind='ban' AND active=1 ORDER BY id DESC LIMIT 1").bind(platform,String(chatId),String(target)).first();
+   const row=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at FROM nova_chat_sanctions WHERE platform=? AND chat_id=? AND user_id=? AND kind='ban' AND active=1 AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP) ORDER BY id DESC LIMIT 1").bind(platform,String(chatId),String(target)).first();
    const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"")+" · ID "+target;
    if(!row)return "В локальном журнале NOVA активный бан не найден для "+label+". Это не исключает блокировку, сделанную вне NOVA.";
    const moderator=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(row.moderator_id)).first();
