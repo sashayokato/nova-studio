@@ -9,4 +9,4 @@ document.querySelectorAll("[data-user-platform]").forEach(btn=>btn.addEventListe
 document.querySelectorAll("[data-group-platform]").forEach(btn=>btn.addEventListener("click",()=>{groupPlatform=btn.dataset.groupPlatform;document.querySelectorAll("[data-group-platform]").forEach(x=>x.classList.toggle("selected",x===btn));renderGroups();}));
 groupSearch?.addEventListener("input",renderGroups);groupSort?.addEventListener("change",renderGroups);
 document.querySelector("#groups-refresh")?.addEventListener("click",async event=>{const button=event.currentTarget;button.disabled=true;button.textContent="Обновляем…";try{await loadGroups();}finally{button.disabled=false;button.textContent="Обновить список ↻";}});
-load();})();
+const historyDialog=document.querySelector("#warning-history-dialog");document.querySelector("#close-warning-history")?.addEventListener("click",()=>historyDialog.close());historyDialog?.addEventListener("click",event=>{if(event.target===historyDialog)historyDialog.close();});load();})();
