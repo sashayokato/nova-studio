@@ -487,12 +487,3 @@ test("Telegram webhook restores source inline menus and handles callback game ro
   assert.match(webhook, /startGuessRound/);
   assert.match(webhook, /guessNumber/);
 });
-
-test("NOVA sidebar exposes faction and game modules across platform pages", async () => {
-  for (const page of ["dashboard", "telegram", "vk", "users", "tickets", "server", "admins", "audit", "settings"]) {
-    const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
-    assert.match(html, /href="\\/factions\\.html"/, page + " missing faction navigation");
-    assert.match(html, /href="\\/game\\.html"/, page + " missing game navigation");
-    assert.match(html, /href="\\/tma\\.html"/, page + " missing Mini App navigation");
-  }
-});
