@@ -99,3 +99,13 @@ test("mobile dashboard keeps navigation and event history layouts usable", () =>
   assert.ok(css.includes(".module-event-history{padding:15px"));
   assert.ok(css.includes(".module-history-pager{justify-content:space-between}"));
 });
+
+
+test("mobile navigation exposes a clear keyboard focus target", () => {
+  assert.ok(css.includes(".console nav{overscroll-behavior-x:contain;scroll-padding-inline:12px}"));
+  assert.ok(css.includes(".console nav a{scroll-snap-align:start}"));
+  assert.ok(css.includes(".console nav a:focus-visible"));
+  assert.ok(css.includes("outline:2px solid var(--acc,#8ddbd3)"));
+  assert.ok(css.includes(":root[data-theme=\"dark\"] .console nav a:focus-visible"));
+  assert.ok(css.includes("background:#202830"));
+});
