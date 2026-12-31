@@ -243,7 +243,7 @@ test("dashboard header provides direct Telegram and VK platform navigation", asy
   assert.match(html, /class="platform-switch"[^>]*aria-label="Перейти к платформе"/);
   assert.match(html, /class="platform-link telegram" href="\/telegram\.html"/);
   assert.match(html, /class="platform-link vk" href="\/vk\.html"/);
-    assert.ok(html.includes('class="platform-link funpay" href="/funpay.html"'), "dashboard missing FunPay shortcut");
+    assert.ok(!html.includes('href="/funpay.html"'), "dashboard must not expose a FunPay bot");
   assert.match(css, /\.console \.platform-switch/);
   assert.match(css, /\.platform-link\.telegram:hover/);
   assert.match(css, /\.platform-link\.vk:hover/);
@@ -260,7 +260,7 @@ test("NOVA login screen shares the dark glass design and accessible focus states
 });
 
 test("Telegram, VK, settings and FunPay share the same header platform switch", async () => {
-  for (const page of ["telegram", "vk", "settings", "funpay"]) {
+  for (const page of ["telegram", "vk", "settings"]) {
     const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
     assert.match(html, /class="platform-switch" aria-label="Переключение платформ"/, page + " header is missing platform switch");
     assert.match(html, /class="platform-link telegram" href="\/telegram\.html"/, page + " missing Telegram shortcut");
@@ -278,7 +278,7 @@ test("active sidebar navigation uses each platform accent without changing the s
   const design = css.slice(css.indexOf("NOVA unified control-center design system"));
   assert.match(design, /nav a\[href="\/telegram\.html"\]\.selected/);
   assert.match(design, /nav a\[href="\/vk\.html"\]\.selected/);
-  assert.match(design, /nav a\[href="\/funpay\.html"\]\.selected/);
+  assert.doesNotMatch(design, /nav a\[href="\/funpay\.html"\]\.selected/);
   assert.match(design, /--nova-telegram:#38bdf8/);
   assert.match(design, /--nova-vk:#818cf8/);
   assert.match(design, /--nova-funpay:#22c55e/);
@@ -286,10 +286,10 @@ test("active sidebar navigation uses each platform accent without changing the s
 
 
 test("every NOVA module uses the same complete sidebar and active-page state", async () => {
-  const pages = ["dashboard", "telegram", "vk", "funpay", "users", "tickets", "server", "admins", "audit", "settings"];
+  const pages = ["dashboard", "telegram", "vk", "users", "tickets", "server", "admins", "audit", "settings"];
   for (const page of pages) {
     const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
-    for (const href of ["/dashboard.html", "/vk.html", "/telegram.html", "/funpay.html", "/users.html", "/tickets.html", "/server.html", "/admins.html", "/audit.html", "/settings.html"]) {
+    for (const href of ["/dashboard.html", "/vk.html", "/telegram.html", "/users.html", "/tickets.html", "/server.html", "/admins.html", "/audit.html", "/settings.html"]) {
       assert.ok(html.includes('href="' + href + '"'), page + " sidebar is missing " + href);
     }
     assert.match(html, /class="nova-sidebar-toggle" id="nova-sidebar-toggle"/, page + " has a different sidebar toggle");
@@ -300,14 +300,14 @@ test("every NOVA module uses the same complete sidebar and active-page state", a
 });
  
 test("all NOVA sections share the same three-platform header switch", async () => {
-  for (const page of ["dashboard", "telegram", "vk", "funpay", "users", "tickets", "server", "admins", "audit", "settings"]) {
+  for (const page of ["dashboard", "telegram", "vk", "users", "tickets", "server", "admins", "audit", "settings"]) {
     const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
     assert.match(html, /class="platform-switch"/, page + " missing platform switch");
-    for (const [platform, href] of [["telegram", "telegram"], ["vk", "vk"], ["funpay", "funpay"]]) {
+    for (const [platform, href] of [["telegram", "telegram"], ["vk", "vk"]]) {
       assert.match(html, new RegExp('class="platform-link ' + platform + '" href="/' + href + '\\.html"'), page + " missing " + platform);
     }
   }
-  assert.match(css, /platform-link\.funpay\[aria-current="page"\]/);
+  assert.doesNotMatch(css, /platform-link\.funpay\[aria-current="page"\]/);
   assert.match(css, /platform-link\.telegram\[aria-current="page"\]/);
   assert.match(css, /platform-link\.vk\[aria-current="page"\]/);
 });
@@ -331,15 +331,15 @@ test("owner password recovery is token-gated, rate-limited and revokes all sessi
 });
 
 test("every NOVA section uses the same icon-led BotPanel navigation", async()=>{
-  const pages=["dashboard","telegram","vk","funpay","users","tickets","server","admins","audit","settings"];
+  const pages=["dashboard","telegram","vk","users","tickets","server","admins","audit","settings"];
   const css=await readFile(new URL("../standalone-dashboard/public/style.css",import.meta.url),"utf8");
   for(const page of pages){
     const html=await readFile(new URL("../standalone-dashboard/public/"+page+".html",import.meta.url),"utf8");
     assert.match(html,/<nav aria-label="Основная навигация">/,page+" missing shared sidebar");
-    for(const href of ["/dashboard.html","/vk.html","/telegram.html","/funpay.html","/users.html","/tickets.html","/server.html","/admins.html","/audit.html","/settings.html"])
+    for(const href of ["/dashboard.html","/vk.html","/telegram.html","/users.html","/tickets.html","/server.html","/admins.html","/audit.html","/settings.html"])
       assert.ok(html.includes('href="'+href+'"'),page+" missing "+href);
   }
-  for(const href of ["/dashboard.html","/vk.html","/telegram.html","/funpay.html","/users.html","/tickets.html","/server.html","/admins.html","/audit.html","/settings.html"])
+  for(const href of ["/dashboard.html","/vk.html","/telegram.html","/users.html","/tickets.html","/server.html","/admins.html","/audit.html","/settings.html"])
     assert.ok(css.includes('a[href="'+href+'"]::before'),"missing sidebar icon for "+href);
 });
 
