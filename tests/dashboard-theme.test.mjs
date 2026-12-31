@@ -109,3 +109,16 @@ test("mobile navigation exposes a clear keyboard focus target", () => {
   assert.ok(css.includes(":root[data-theme=\"dark\"] .console nav a:focus-visible"));
   assert.ok(css.includes("background:#202830"));
 });
+
+
+test("wide administration and user tables stay inside mobile scroll containers", async () => {
+  assert.match(css, /\.table-wrap\{[^}]*overflow-x:auto/);
+  for (const page of ["admins", "factions", "users"]) {
+    const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
+    const tableAt = html.indexOf('<table class="data-table">');
+    assert.ok(tableAt >= 0, page + " should contain its data table");
+    const wrapperStart = html.lastIndexOf('<div class="table-wrap">', tableAt);
+    assert.ok(wrapperStart >= 0, page + " table must have a horizontal scroll wrapper");
+    assert.ok(tableAt - wrapperStart < 160, page + " table wrapper should be close to the table");
+  }
+});
