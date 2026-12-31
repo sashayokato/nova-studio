@@ -436,3 +436,12 @@ test("audit date controls prevent reversed ranges before requests and exports", 
   assert.match(js, /async function load\(\)\{if\(state\.busy\|\|!validDateRange\(\)\)return;/);
   assert.match(js, /async function exportAudit\(\)\{if\(!validDateRange\(\)\)return;/);
 });
+
+
+test("audit CSV neutralizes spreadsheet formula injection in exported fields", async () => {
+  const js = await readFile(new URL("../standalone-dashboard/public/audit.js", import.meta.url), "utf8");
+  assert.match(js, /function csvCell\(value\)/);
+  assert.match(js, /\[=\+@-\]/);
+  assert.match(js, /text="'"\+text/);
+  assert.match(js, /replace\(\/"\/g,'""'\)/);
+});
