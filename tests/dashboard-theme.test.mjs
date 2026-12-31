@@ -521,3 +521,13 @@ test("shared command aliases cover user and staff command names", async () => {
   assert.match(telegram, /botAlternativeHelp/);
   assert.match(vk, /botAlternativeHelp/);
 });
+
+
+test("moderation commands include warning, ban, mute and staff lists", async () => {
+  const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+  for (const command of ["warnhistory","getwarn","warnlist","getban","banlist","mutelist","staff","getnick","nlist","nonick","getbynick","getacc","setnick","removenick","delete"]) assert.match(moderation, new RegExp(command));
+  assert.match(moderation, /nova_chat_sanctions/);
+  assert.match(moderation, /getChatAdministrators/);
+  assert.match(moderation, /messages\.delete/);
+  assert.match(moderation, /Недостаточно прав: команда доступна только администраторам/);
+});
