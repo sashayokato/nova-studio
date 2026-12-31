@@ -683,3 +683,7 @@ body.nova-botpanel-dashboard::before{display:none!important}
  .nova-botpanel-dashboard .header-tools .nova-visual-tools button{max-width:38px;overflow:hidden;white-space:nowrap;font-size:0}
  .nova-botpanel-dashboard .header-tools .nova-visual-tools button::first-letter{font-size:12px}
 }
+
+:root.nova-motion-paused body.nova-botpanel-dashboard *,
+:root.nova-motion-paused body.nova-botpanel-dashboard *::before,
+:root.nova-motion-paused body.nova-botpanel-dashboard *::after{animation-play-state:paused!important}
