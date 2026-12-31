@@ -2416,3 +2416,64 @@ body.nova-botpanel-dashboard{
   :root[data-theme="dark"] .console .platform-switch{gap:2px;padding:3px}
   :root[data-theme="dark"] .console .platform-link{padding:5px 7px;font-size:10px}
 }
+
+
+/* NOVA access screen: same graphite/glass language as the authenticated console. */
+body:has(.auth-shell){
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  padding:32px 0;
+  background:
+    radial-gradient(ellipse at 50% 12%,rgba(56,189,248,.09),transparent 34%),
+    radial-gradient(ellipse at 88% 82%,rgba(129,140,248,.055),transparent 28%),
+    #090b0f;
+}
+.auth-shell{width:min(430px,calc(100% - 36px));margin:0 auto}
+.auth-shell>.brand{margin:0 0 26px 5px;gap:14px}
+.auth-shell .brand .mark{
+  width:48px;height:48px;border-radius:15px;
+  border:1px solid rgba(171,190,207,.22);
+  background:linear-gradient(145deg,#25313d,#111820);
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.3);
+}
+.auth-shell .panel{
+  padding:clamp(23px,5vw,34px);
+  border:1px solid rgba(171,190,207,.15);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(25,32,41,.94),rgba(13,18,24,.96));
+  box-shadow:0 28px 80px rgba(0,0,0,.38);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+.auth-shell .eyebrow{color:#75cbed}
+.auth-shell h1{font-size:clamp(26px,6vw,31px);letter-spacing:-.045em}
+.auth-shell .muted{font-size:13px;line-height:1.65}
+.auth-shell label{margin-top:20px;color:#aebbc7;font-weight:600}
+.auth-shell input,.auth-shell select{
+  width:100%;min-height:47px;padding:12px 14px;
+  border:1px solid rgba(164,185,202,.18);
+  border-radius:11px;background:rgba(8,13,19,.78);
+  color:#edf2f7;outline:none;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.auth-shell input:focus-visible,.auth-shell select:focus-visible{
+  border-color:#38bdf8;
+  box-shadow:0 0 0 3px rgba(56,189,248,.13);
+  background:#0d151d;
+}
+.auth-shell .primary{
+  min-height:48px;border:1px solid rgba(56,189,248,.28);
+  border-radius:11px;
+  background:linear-gradient(110deg,#16435a,#17617a);
+  color:#effaff;
+  box-shadow:0 9px 24px rgba(0,0,0,.2);
+  transition:filter .18s ease,transform .18s ease;
+}
+.auth-shell .primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.auth-shell .primary:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
+.auth-shell footer{color:#667585}
+@media(max-width:480px){
+  body:has(.auth-shell){padding:22px 0}
+  .auth-shell>.brand{margin-bottom:20px}
+}
