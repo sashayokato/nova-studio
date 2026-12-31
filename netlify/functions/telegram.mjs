@@ -155,6 +155,7 @@ function menu(action,privateChat,username){
     [[directButton("👤 Профиль","profile"),directButton("💎 Баланс","balance")],
       [directButton("🎁 Приз","daily"),directButton("🎮 Игры","games")],
       [directButton("🏆 Топ","top"),directButton("Помощь","help")]];
+  if(!privateChat) rows.push([directButton("📜 Правила","rules"),directButton("🏓 Проверка связи","ping")]);
   return {inline_keyboard:open?[[open],...rows]:rows};
 }
 function botText(action,data){
@@ -203,7 +204,7 @@ async function webhook(store,cfg,body,api,identity){
     !Number.isSafeInteger(chat?.id)||!["private","group","supergroup"].includes(chat.type)) return ok();
   const dm=chat.type==="private";
   if((dm && chat.id!==from.id)||(!dm && chat.id>=0)||(!cb && m.sender_chat)) return ok();
-  if(cb && (typeof cb.id!=="string"||!/^nova:(?:start|profile|balance|daily|top|help|games|dice|guess [1-5])$/.test(cb.data))) return ok();
+  if(cb && (typeof cb.id!=="string"||!/^nova:(?:start|profile|balance|daily|top|help|games|dice|rules|ping|guess [1-5])$/.test(cb.data))) return ok();
   const text=cb?cb.data.slice(5):typeof m.text==="string"?m.text.trim():"";
   if(!text || text.length>200 || (!dm && !cb && !text.startsWith("/"))) return ok();
   const [head,arg,...rest]=text.toLowerCase().replace(/^\//,"").split(/\s+/);
