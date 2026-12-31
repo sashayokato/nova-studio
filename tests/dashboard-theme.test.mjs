@@ -125,7 +125,7 @@ test("wide administration and user tables stay inside mobile scroll containers",
 
 
 test("native user and event dialogs keep browser controls in dark mode", () => {
-  const dark = css.slice(css.lastIndexOf(':root[data-theme="dark"]'));
+  const dark = css.slice(css.indexOf("/* Native dialog controls must follow NOVA"));
   for (const selector of [".warning-history-dialog", ".module-event-dialog"]) {
     assert.ok(dark.includes(selector), "dark dialog styling missing " + selector);
   }
@@ -133,4 +133,7 @@ test("native user and event dialogs keep browser controls in dark mode", () => {
   assert.match(dark, /overscroll-behavior:contain/);
   assert.match(dark, /background-color:#0d151b/);
   assert.match(dark, /border-color:#34444d/);
+  assert.ok(dark.includes("max-height:calc(100dvh - 32px)"));
+  assert.ok(dark.includes("background:#111b22"));
+  assert.ok(dark.includes("@media(max-width:520px)"));
 });
