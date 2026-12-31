@@ -2,13 +2,14 @@ import { normalizeBotCommand } from "./command-aliases.js";
 async function apiTelegram(token,method,data){const r=await fetch("https://api.telegram.org/bot"+token+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.description||"Telegram API error");return d.result;}
 async function apiVk(token,method,data){const body=new URLSearchParams({access_token:token,v:"5.199",...Object.fromEntries(Object.entries(data).map(([k,v])=>[k,String(v)]))});const r=await fetch("https://api.vk.com/method/"+method,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const d=await r.json();if(!r.ok||d.error)throw Error(d.error?.error_msg||"VK API error");return d.response;}
 async function auditModeration(env,action,platform,chatId,actorId,targetId,reason){
- await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, platform TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+ await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, platform TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, chat_id TEXT, actor_id TEXT, target_id TEXT)").run();
+ for(const column of ["chat_id TEXT","actor_id TEXT","target_id TEXT"]){try{await env.NOVA_DB.prepare("ALTER TABLE nova_audit_logs ADD COLUMN "+column).run();}catch{}}
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_users (platform TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,status TEXT NOT NULL DEFAULT 'active',first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,message_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();
  const users=await env.NOVA_DB.prepare("SELECT user_id,username,display_name FROM nova_users WHERE platform=? AND user_id IN (?,?)").bind(platform,String(actorId),String(targetId)).all();
  const byId=new Map((users.results||[]).map(x=>[String(x.user_id),x]));
  const label=id=>{const user=byId.get(String(id));return (user?.display_name||"Участник")+(user?.username?" (@"+user.username+")":"")+" [ID "+id+"]";};
  const details="Чат "+chatId+" · модератор "+label(actorId)+" · участник "+label(targetId)+(reason?" · причина: "+String(reason).slice(0,240):"");
- await env.NOVA_DB.prepare("INSERT INTO nova_audit_logs(action,platform,details) VALUES(?,?,?)").bind("moderation."+action,platform,details).run();
+ await env.NOVA_DB.prepare("INSERT INTO nova_audit_logs(action,platform,details,chat_id,actor_id,target_id) VALUES(?,?,?,?,?,?)").bind("moderation."+action,platform,details,String(chatId),String(actorId),String(targetId)).run();
 }
 async function resolveModerationTarget(env,platform,token,chatId,value){
  const raw=String(value||"").trim();
@@ -56,10 +57,13 @@ export async function processModeration(env,platform,token,message){
    return "🧹 Предупреждения участника "+targetId+" очищены. Удалено записей: "+Number(removed.meta?.changes||0)+".";
   }
   if(["logadmin","logkick","logban","mutelogs","invlogs"].includes(command)){
-   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, platform TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, platform TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, chat_id TEXT, actor_id TEXT, target_id TEXT)").run();
+   for(const column of ["chat_id TEXT","actor_id TEXT","target_id TEXT"]){try{await env.NOVA_DB.prepare("ALTER TABLE nova_audit_logs ADD COLUMN "+column).run();}catch{}}
+   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_users (platform TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,status TEXT NOT NULL DEFAULT 'active',first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,message_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();
    const pattern=command==="logkick"?"%kick%":command==="logban"?"%ban%":command==="mutelogs"?"%mute%":command==="invlogs"?"%invite%":"%moderation.%";
-   const rows=await env.NOVA_DB.prepare("SELECT action,details,created_at FROM nova_audit_logs WHERE platform=? AND action LIKE ? AND details LIKE ? ORDER BY id DESC LIMIT 30").bind(platform,pattern,"%Чат "+String(chatId)+" ·%").all();
-   return "📜 ЖУРНАЛ "+({logadmin:"АДМИНИСТРАЦИИ",logkick:"КИКОВ",logban:"БЛОКИРОВОК",mutelogs:"МУТОВ",invlogs:"ПРИГЛАШЕНИЙ"}[command])+"\n"+((rows.results||[]).map(x=>x.created_at+" · "+x.action+"\n"+x.details).join("\n")||"Записей в журнале NOVA пока нет.");
+   const rows=await env.NOVA_DB.prepare("SELECT a.action,a.details,a.created_at,a.actor_id,a.target_id,actor.username AS actor_username,actor.display_name AS actor_name,target.username AS target_username,target.display_name AS target_name FROM nova_audit_logs a LEFT JOIN nova_users actor ON actor.platform=a.platform AND actor.user_id=a.actor_id LEFT JOIN nova_users target ON target.platform=a.platform AND target.user_id=a.target_id WHERE a.platform=? AND a.action LIKE ? AND (a.chat_id=? OR (a.chat_id IS NULL AND a.details LIKE ?)) ORDER BY a.id DESC LIMIT 30").bind(platform,pattern,String(chatId),"%Чат "+String(chatId)+" ·%").all();
+   const label=(name,username,id)=>id?(name||"Участник")+(username?" (@"+username+")":"")+" [ID "+id+"]":null;
+   return "📜 ЖУРНАЛ "+({logadmin:"АДМИНИСТРАЦИИ",logkick:"КИКОВ",logban:"БЛОКИРОВОК",mutelogs:"МУТОВ",invlogs:"ПРИГЛАШЕНИЙ"}[command])+"\n"+((rows.results||[]).map(x=>x.created_at+" · "+x.action+"\n"+(x.actor_id?"Модератор: "+label(x.actor_name,x.actor_username,x.actor_id)+"\nУчастник: "+label(x.target_name,x.target_username,x.target_id)+(x.details.includes(" · причина:")?"\n"+x.details.slice(x.details.indexOf(" · причина:")+3):""):""+x.details)).join("\n")||"Записей в журнале NOVA пока нет.");
   }
   if(command==="getban"){
    if(!targetId)return "Укажи ID или ответь на сообщение: /getban ID.";
