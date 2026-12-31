@@ -266,3 +266,16 @@ test("Telegram — игры возвращают допустимые резул
   for(const guess of [0,6,2.5]) await f.app(bob,"guess",{guess});
   assert.equal((await f.view(bob)).profile.coins,profile.coins);
 });
+
+
+test("Telegram — постоянный владелец имеет доступ к модерации в любой группе независимо от ранга", async()=>{
+  const f=fixture();
+  const owner={id:5853805443,first_name:"NOVA",is_bot:false};
+  const otherAdmin={...group,id:group.id-20};
+  const data=update(60,"/warn",otherAdmin);
+  data.message.from=owner;
+  data.message.reply_to_message={message_id:59,chat:otherAdmin,from:bob};
+  assert.ok((await f.webhook(data)).ok);
+  assert.match(f.messages.at(-1).text,/предупреждений.*1/);
+  assert.deepEqual(f.unexpected,[]);
+});
