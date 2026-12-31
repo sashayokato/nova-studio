@@ -7,6 +7,7 @@ export async function allowChatReply(env,platform,chatId,userId,input){
  const command=match[1].toLowerCase();
  const publicCommands=["start","help","команды","помощь","menu","меню","games","игры"];
  const publicReply=publicCommands.includes(command);
+ if(publicReply)return true;
  const scopeUser=String(userId??"unknown");
  const commandKey=publicReply?"public":"user-global";
  await ensure(env);
