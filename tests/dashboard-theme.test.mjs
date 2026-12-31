@@ -552,3 +552,13 @@ test("chat staff roles and configuration commands are role-gated", async () => {
   assert.match(moderation, /actorRank<=desired\.rank/);
   assert.match(moderation, /Нельзя изменить роль участника с равным или более высоким уровнем/);
 });
+
+
+test("quiet mode is gated and enforced by both bot webhooks", async () => {
+  const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+  const protection = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-protection.js", import.meta.url), "utf8");
+  assert.match(moderation, /command==="quiet"/);
+  assert.match(moderation, /novaRank<5/);
+  assert.match(protection, /quiet_enabled/);
+  assert.match(protection, /if\(!exempt\)/);
+});
