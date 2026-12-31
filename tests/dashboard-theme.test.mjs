@@ -122,3 +122,15 @@ test("wide administration and user tables stay inside mobile scroll containers",
     assert.ok(tableAt - wrapperStart < 160, page + " table wrapper should be close to the table");
   }
 });
+
+
+test("native user and event dialogs keep browser controls in dark mode", () => {
+  const dark = css.slice(css.lastIndexOf(':root[data-theme="dark"]'));
+  for (const selector of [".warning-history-dialog", ".module-event-dialog"]) {
+    assert.ok(dark.includes(selector), "dark dialog styling missing " + selector);
+  }
+  assert.match(dark, /color-scheme:dark/);
+  assert.match(dark, /overscroll-behavior:contain/);
+  assert.match(dark, /background-color:#0d151b/);
+  assert.match(dark, /border-color:#34444d/);
+});
