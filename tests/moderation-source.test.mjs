@@ -45,3 +45,10 @@ test("moderation — getmute checks active and unexpired local mutes", () => {
   assert.ok(source.includes("kind='mute' AND active=1 AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP)"));
   assert.match(source, /Активный мут/);
 });
+
+
+test("moderation — per-user audit history is scoped to current chat and target", () => {
+  assert.match(source, /историямодерации:"userlogs"/);
+  assert.match(source, /a\.target_id=\?/);
+  assert.match(source, /Укажи ID или ответь на сообщение: \/историямодерации ID/);
+});
