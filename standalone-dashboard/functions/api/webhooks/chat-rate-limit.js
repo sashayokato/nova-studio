@@ -5,7 +5,7 @@ export async function allowChatReply(env,platform,chatId,userId,input){
  const match=raw.match(/^\/([\p{L}\p{N}_]+)(?:@[a-zA-Z0-9_]+)?/u);
  if(!match)return true;
  const command=match[1].toLowerCase();
- const publicCommands=["start","help","команды","помощь"];
+ const publicCommands=["start","help","команды","помощь","menu","меню","games","игры"];
  const publicReply=publicCommands.includes(command);
  const scopeUser=publicReply?"*":String(userId??"unknown");
  const commandKey=publicReply?"public":"user-global";
