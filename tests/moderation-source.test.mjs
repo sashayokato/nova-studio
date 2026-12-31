@@ -27,5 +27,15 @@ test("moderation — username target lookup is platform-scoped and case-insensit
 });
 
 test("moderation — getban does not report expired local bans as active", () => {
-  assert.match(source, /kind='ban' AND active=1 AND \\(expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP\\)/);
+  assert.ok(source.includes("kind='ban' AND active=1 AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP)"));
+});
+
+
+test("moderation — Russian aliases expose ban, mute, warning and combined lists", () => {
+  assert.match(source, /банлист:"banlist"/);
+  assert.match(source, /мутлист:"mutelist"/);
+  assert.match(source, /предлист:"warnlist"/);
+  assert.match(source, /списки:"lists"/);
+  assert.match(source, /СВОДКА МОДЕРАЦИИ/);
+  assert.match(source, /ПРЕДУПРЕЖДЕНИЯ ЗА 30 ДНЕЙ/);
 });
