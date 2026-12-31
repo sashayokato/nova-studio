@@ -149,3 +149,27 @@ test("dark native controls, file pickers, placeholders and scrollbars stay on pa
   assert.match(dark, /background:#34444d/);
   assert.match(dark, /accent-color:#8ddbd3/);
 });
+
+
+test("Telegram Mini App uses the same persisted NOVA theme and toggle", async () => {
+  const html = await readFile(new URL("../standalone-dashboard/public/tma.html", import.meta.url), "utf8");
+  const js = await readFile(new URL("../standalone-dashboard/public/tma.js", import.meta.url), "utf8");
+  const tmaCss = await readFile(new URL("../standalone-dashboard/public/tma.css", import.meta.url), "utf8");
+  assert.match(html, /localStorage\.getItem\(["']nova-theme["']\)/);
+  assert.match(html, /id=["']nova-mode["']/);
+  assert.match(js, /localStorage\.setItem\(["']nova-theme["']/);
+  assert.match(js, /addEventListener\(["']storage["']/);
+  assert.ok(tmaCss.includes(':root[data-theme="light"]'));
+  assert.ok(tmaCss.includes(':root[data-theme="dark"]'));
+});
+
+test("FunPay section follows the shared NOVA light theme", async () => {
+  const html = await readFile(new URL("../standalone-dashboard/public/funpay.html", import.meta.url), "utf8");
+  const fpCss = await readFile(new URL("../standalone-dashboard/public/funpay.css", import.meta.url), "utf8");
+  assert.match(html, /\/style\.css/);
+  assert.match(html, /\/funpay\.css/);
+  assert.ok(fpCss.includes(':root[data-theme="light"] .funpay-page'));
+  for (const selector of [".fp-panel", ".fp-hero", ".fp-btn", ".fp-chat", ".fp-terminal pre"]) {
+    assert.ok(fpCss.includes(selector), "FunPay light theme missing " + selector);
+  }
+});
