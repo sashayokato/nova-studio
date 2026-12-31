@@ -66,3 +66,12 @@ test("dark button interaction rules cover pointer and keyboard states without na
   assert.match(dark, /background-image:\s*none!important/);
   assert.match(dark, /-webkit-tap-highlight-color:\s*transparent/);
 });
+
+test("dark analytics panels and nested event-feed cards use dark surfaces", () => {
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  for (const selector of [".activity-chart-card", ".activity-feed-card", ".activity-type-chip", ".activity-feed-row", ".activity-window"]) {
+    assert.ok(dark.includes(selector), "dark theme missing nested analytics selector " + selector);
+  }
+  assert.ok(!css.includes('data-nova-theme="ice"'), "obsolete extra theme must not return");
+  assert.ok(!css.includes('data-nova-theme="amber"'), "obsolete extra theme must not return");
+});
