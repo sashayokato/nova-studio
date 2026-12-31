@@ -1986,3 +1986,26 @@ body.nova-botpanel-dashboard{
   border-color:#34444d;
   color:#e5eff0;
 }
+
+/* Keep native dialogs within the viewport on narrow screens and preserve dark surfaces. */
+:root[data-theme="dark"] .warning-history-dialog,
+:root[data-theme="dark"] .module-event-dialog{
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+:root[data-theme="dark"] .module-event-dialog{
+  background:#111b22;
+  border-color:#34444d;
+  color:#e5eff0;
+}
+:root[data-theme="dark"] .module-event-dialog dt,
+:root[data-theme="dark"] .module-event-dialog dd{border-color:#2a3941}
+:root[data-theme="dark"] .module-event-dialog dd{color:#dce7e9}
+@media(max-width:520px){
+  :root[data-theme="dark"] .warning-history-dialog,
+  :root[data-theme="dark"] .module-event-dialog{width:calc(100% - 20px);max-width:calc(100% - 20px);padding:14px}
+  :root[data-theme="dark"] .warning-history-dialog .history-dialog-head{padding:14px}
+  :root[data-theme="dark"] .warning-history-content{max-height:calc(100dvh - 150px);padding:12px}
+  :root[data-theme="dark"] .module-event-dialog dl{grid-template-columns:minmax(82px,30%) minmax(0,1fr)}
+}
