@@ -531,3 +531,15 @@ test("moderation commands include warning, ban, mute and staff lists", async () 
   assert.match(moderation, /messages\.delete/);
   assert.match(moderation, /Недостаточно прав: команда доступна только администраторам/);
 });
+
+
+test("economy commands include charity, VIP, promo and selectable help styles", async () => {
+  const features = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
+  assert.match(features, /nova_charity_donations/);
+  assert.match(features, /nova_promos/);
+  assert.match(features, /vip_until/);
+  assert.match(features, /nova_help_preferences/);
+  assert.match(features, /c==="topthanks"/);
+  assert.match(features, /c==="buyvip"/);
+  assert.match(features, /c==="helpstyle"/);
+});
