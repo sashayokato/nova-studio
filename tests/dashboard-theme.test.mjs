@@ -236,3 +236,14 @@ test("NOVA dashboard uses one responsive dark glass design system", () => {
   assert.match(design, /@media\(max-width:480px\)/);
   assert.match(design, /prefers-reduced-motion:reduce/);
 });
+
+
+test("dashboard header provides direct Telegram and VK platform navigation", async () => {
+  const html = await readFile(new URL("../standalone-dashboard/public/dashboard.html", import.meta.url), "utf8");
+  assert.match(html, /class="platform-switch"[^>]*aria-label="Перейти к платформе"/);
+  assert.match(html, /class="platform-link telegram" href="\/telegram\.html"/);
+  assert.match(html, /class="platform-link vk" href="\/vk\.html"/);
+  assert.match(css, /\.console \.platform-switch/);
+  assert.match(css, /\.platform-link\.telegram:hover/);
+  assert.match(css, /\.platform-link\.vk:hover/);
+});
