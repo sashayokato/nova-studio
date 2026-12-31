@@ -383,7 +383,7 @@ test("shared BotPanel-inspired entrance and navigation motion is enabled across 
   for(const page of ["dashboard","telegram","vk","funpay","users","tickets","server","admins","audit","settings"]){
     const html=await readFile(new URL("../standalone-dashboard/public/"+page+".html",import.meta.url),"utf8");
     assert.match(html,/<script[^>]+src="\/dashboard\.js"/,page+" must load shared motion controller");
-    assert.match(html,/class="[^"]*\\bconsole\\b[^"]*"/,page+" must use shared shell");
+    assert.match(html,/class="[^"]*\bconsole\b[^"]*"/,page+" must use shared shell");
   }
 });
 
