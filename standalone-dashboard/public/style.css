@@ -2538,3 +2538,41 @@ body:has(.auth-shell){
 @media(max-width:760px){
   .console .platform-switch{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
 }
+
+
+/* BotPanel-style navigation: quiet monochrome glyphs keep every NOVA module in one shell. */
+.console>aside>nav[aria-label="Основная навигация"]>a{
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+.console>aside>nav[aria-label="Основная навигация"]>a::before{
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 20px;
+  width:20px;
+  height:20px;
+  color:var(--nova-muted,#8995a4);
+  font:600 15px/1 "Segoe UI Symbol",system-ui,sans-serif;
+  opacity:.88;
+}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/dashboard.html"]::before{content:"◫"}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/vk.html"]::before{content:"ᴠκ";font-size:12px;font-weight:800}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/telegram.html"]::before{content:"➤";font-size:14px}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/funpay.html"]::before{content:"F";font-size:13px;font-weight:850}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/users.html"]::before{content:"◎";font-size:18px}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/tickets.html"]::before{content:"▤";font-size:17px}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/server.html"]::before{content:"▥";font-size:17px}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/admins.html"]::before{content:"♙";font-size:17px}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/audit.html"]::before{content:"≋";font-size:19px}
+.console>aside>nav[aria-label="Основная навигация"]>a[href="/settings.html"]::before{content:"⚙";font-size:16px}
+:root[data-theme="dark"] .console>aside>nav[aria-label="Основная навигация"]>a.selected::before{
+  color:#d9e8f2;
+  opacity:1;
+}
+:root[data-theme="dark"] .console>aside>nav[aria-label="Основная навигация"]>a[href="/vk.html"].selected::before{color:#c7c9ff}
+:root[data-theme="dark"] .console>aside>nav[aria-label="Основная навигация"]>a[href="/funpay.html"].selected::before{color:#baf4ce}
+@media(max-width:760px){
+  .console>aside>nav[aria-label="Основная навигация"]>a{gap:9px}
+  .console>aside>nav[aria-label="Основная навигация"]>a::before{flex-basis:18px;width:18px}
+}
