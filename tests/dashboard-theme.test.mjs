@@ -487,3 +487,21 @@ test("Telegram webhook restores source inline menus and handles callback game ro
   assert.match(webhook, /startGuessRound/);
   assert.match(webhook, /guessNumber/);
 });
+
+
+test("VK menu action steps persist target selection and explicit confirmation", async () => {
+  const vk = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
+  assert.match(vk, /CREATE TABLE IF NOT EXISTS nova_vk_menu_steps/);
+  assert.match(vk, /async function advanceVkMenu/);
+  assert.match(vk, /stage:"confirm"/);
+  assert.match(vk, /согласен\\s\+/);
+  assert.match(vk, /processModeration\(env,"vk"/);
+  assert.match(vk, /"мастер положить":"deposit"/);
+});
+
+test("NOVA wallet supports bank deposits and withdrawals without negative balances", async () => {
+  const features = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
+  assert.match(features, /bank INTEGER NOT NULL DEFAULT 0/);
+  assert.match(features, /balance=balance-\?,bank=bank\+\? WHERE platform=\? AND user_id=\? AND balance>=\?/);
+  assert.match(features, /balance=balance\+\?,bank=bank-\? WHERE platform=\? AND user_id=\? AND bank>=\?/);
+});
