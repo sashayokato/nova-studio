@@ -52,7 +52,8 @@ export async function processChatCommand(env,platform,userId,chatId,input,displa
  const cmd=m[1].toLowerCase(),arg=(m[2]||"").trim();
  const aliases={balance:"баланс",wallet:"баланс",кошелек:"баланс",daily:"дейлик",bonus:"дейлик",profile:"профиль",me:"профиль",stats:"профиль",стата:"профиль",coin:"монетка",flip:"монетка",dice:"кубик",roll:"кубик",pay:"перевод",send:"перевод",передать:"перевод",deposit:"положить",withdraw:"снять",top:"топ",rating:"топ",help:"команды",помощь:"команды",menu:"команды",меню:"команды",games:"игры",tickets:"моиобращения",support:"моиобращения",applications:"моизаявки",myapps:"моизаявки"};
  const c=aliases[cmd]||cmd;
- if(c==="семья"){return await familyCommand(env,platform,userId,raw);}\n const known=["команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация","положить","снять","моиобращения","моизаявки","thanks","topthanks","buyvip","магазин","promo","helpstyle"];
+ if(c==="семья"){return await familyCommand(env,platform,userId,raw);}
+ const known=["команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация","положить","снять","моиобращения","моизаявки","thanks","topthanks","buyvip","магазин","promo","helpstyle"];
  if(!known.includes(c))return null;
  await ensure(env);const w=await wallet(env,platform,userId);const s=await stats(env,platform,userId);
  if(c==="helpstyle"){
