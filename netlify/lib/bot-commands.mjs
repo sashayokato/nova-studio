@@ -239,7 +239,7 @@ function route(state, m, cfg, now) {
   const high = ["логадм","invlogs","inactivelist"].includes(raw) || action==="nickhistory";
   const restricted = ["warnlist","mutelogs","логкик","логбан","nlist","nonick","getacc","getbynick"].includes(cmd) ||
     (["history","warnings"].includes(action) && targetId!==id);
-  if ((high && (!moderator || roles.indexOf(role)<3)) || (restricted && !moderator)) return denied();
+  if ((high && !owner && (!moderator || roles.indexOf(role)<3)) || (restricted && !owner && !moderator)) return denied();
   if(request && value && ["nick","enlist","complain","gssnick","ssetnick"].includes(action)) {
     const body = text.replace(tag," ").trim().replace(/\s+/g," ");
     request.value = body.slice(-value.length);
