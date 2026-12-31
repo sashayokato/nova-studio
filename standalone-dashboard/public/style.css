@@ -1894,3 +1894,32 @@ body.nova-botpanel-dashboard{
   border-color:#34444d;
   color:#aab9be;
 }
+
+
+/* Dark theme for event archive rows, counters and event detail metadata. */
+:root[data-theme="dark"] .nova-module-console .history-count{
+  background:#10181e;
+  border-color:#34444d;
+  color:#aab9be;
+}
+:root[data-theme="dark"] .nova-module-console .module-history-row{
+  border-color:#29363e;
+}
+:root[data-theme="dark"] .nova-module-console .module-history-row b,
+:root[data-theme="dark"] .nova-module-console .module-event-dialog dd{
+  color:#dce7e9;
+}
+:root[data-theme="dark"] .nova-module-console .module-history-row small,
+:root[data-theme="dark"] .nova-module-console .module-history-pager>span,
+:root[data-theme="dark"] .nova-module-console .module-event-dialog dt,
+:root[data-theme="dark"] .nova-module-console .module-event-dialog-head .eyebrow{
+  color:#91a2a8;
+}
+:root[data-theme="dark"] .nova-module-console .module-event-dialog dt,
+:root[data-theme="dark"] .nova-module-console .module-event-dialog dd,
+:root[data-theme="dark"] .nova-module-console .module-history-pager{
+  border-color:#29363e;
+}
+:root[data-theme="dark"] .nova-module-console .module-history-tools label>span{
+  color:#aab9be;
+}
