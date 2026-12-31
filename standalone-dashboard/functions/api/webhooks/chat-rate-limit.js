@@ -8,7 +8,7 @@ export async function allowChatReply(env,platform,chatId,userId,input){
  const publicCommands=["start","help","команды","помощь"];
  const publicReply=publicCommands.includes(command);
  const scopeUser=publicReply?"*":String(userId??"unknown");
- const commandKey=publicReply?"public":command;
+ const commandKey=publicReply?"public":"user-global";
  await ensure(env);
  const settings=await env.NOVA_DB.prepare("SELECT public_cooldown,command_cooldown FROM nova_chat_guard_settings WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first().catch(()=>null);
  const configured=Number(publicReply?settings?.public_cooldown:settings?.command_cooldown);
