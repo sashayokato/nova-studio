@@ -1780,3 +1780,35 @@ body.nova-botpanel-dashboard{
 :root[data-theme="dark"] body.nova-botpanel-dashboard textarea{
   background:#0d1015!important;color:var(--text)!important;border-color:var(--line2)!important;color-scheme:dark
 }
+
+
+/* Dark theme consistency for shared NOVA module consoles. */
+:root[data-theme="dark"] .nova-module-console>.main>header .nova-visual-tools select,
+:root[data-theme="dark"] .nova-module-console>.main>header .nova-visual-tools button,
+:root[data-theme="dark"] .nova-module-console>.main>.welcome,
+:root[data-theme="dark"] .module-panorama,
+:root[data-theme="dark"] .module-activity,
+:root[data-theme="dark"] .module-event-history{
+  background:var(--card);border-color:var(--line);color:var(--text);box-shadow:var(--shadow)
+}
+:root[data-theme="dark"] .module-panorama-controls,
+:root[data-theme="dark"] .module-history-tools,
+:root[data-theme="dark"] .module-panorama-tabs button[aria-pressed=true],
+:root[data-theme="dark"] .module-panorama-controls>[data-panorama-motion]{
+  background:var(--surface);border-color:var(--line);color:var(--body)
+}
+:root[data-theme="dark"] .module-history-tools input,
+:root[data-theme="dark"] .module-history-tools select,
+:root[data-theme="dark"] .module-event-dialog{
+  background:#0d1015;border-color:var(--line2);color:var(--text);color-scheme:dark
+}
+:root[data-theme="dark"] .module-panorama-tabs button:hover,
+:root[data-theme="dark"] .module-panorama-controls>[data-panorama-motion]:hover{
+  background:#252932;border-color:#4a505c;color:var(--text)
+}
+:root[data-theme="dark"] .nova-module-console>.main>.welcome h2,
+:root[data-theme="dark"] .nova-module-console>.main>.welcome p,
+:root[data-theme="dark"] .module-event-dialog h2,
+:root[data-theme="dark"] .module-event-dialog p{
+  color:var(--text)
+}
