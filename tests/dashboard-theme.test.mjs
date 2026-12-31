@@ -342,3 +342,18 @@ test("every NOVA section uses the same icon-led BotPanel navigation", async()=>{
   for(const href of ["/dashboard.html","/vk.html","/telegram.html","/funpay.html","/users.html","/tickets.html","/server.html","/admins.html","/audit.html","/settings.html"])
     assert.ok(css.includes('a[href="'+href+'"]::before'),"missing sidebar icon for "+href);
 });
+
+
+test("dashboard includes BotPanel-style motion and respects reduced-motion preferences", async()=>{
+  const css=await readFile(new URL("../standalone-dashboard/public/style.css",import.meta.url),"utf8");
+  const html=await readFile(new URL("../standalone-dashboard/public/dashboard.html",import.meta.url),"utf8");
+  assert.match(css,/@keyframes nova-panel-appear/);
+  assert.match(css,/@keyframes nova-panel-spin/);
+  assert.match(css,/@keyframes nova-panel-pulse/);
+  assert.match(css,/\.nova-botpanel-dashboard \.metric:hover/);
+  assert.match(css,/\.nova-botpanel-dashboard \.widget-dot\.active/);
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(html,/id="nova-scene-motion"/);
+  assert.match(html,/id="nova-scene-expand"/);
+  assert.match(html,/id="refresh-monitor"/);
+});
