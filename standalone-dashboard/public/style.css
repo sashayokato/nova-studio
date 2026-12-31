@@ -1669,3 +1669,53 @@ body.nova-botpanel-dashboard{
 :root[data-theme="dark"] body.nova-botpanel-dashboard .profile-identity code{
   color:var(--text)
 }
+
+
+/* Additional dark-mode coverage for secondary dashboard widgets and legacy light overrides. */
+:root[data-theme="dark"] body.nova-botpanel-dashboard .command-deck,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .panorama-panel,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .service,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .compact article,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .bridge-console,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .metric,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .security-card{
+  background:var(--card);border-color:var(--line);color:var(--text);box-shadow:var(--shadow)
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .panorama-view,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .bridge-readouts>div,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .bridge-actions a,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .nova-sidebar-toggle,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .refresh-control,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .online,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .owner-chip{
+  background:#172127;border-color:var(--line2);color:var(--body)
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .panorama-visual::before{
+  background:#111a20
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .bridge-actions a:hover,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .console nav a:hover,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .nova-sidebar-toggle:hover,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .refresh-control:hover{
+  background:#203039;border-color:#527276;color:var(--text)
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .notice{
+  background:#332719;border-color:#8a6536;color:#e7c18f
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .audit-filters input,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .audit-filters select{
+  background:#0b1217;color:var(--text);border-color:var(--line2)
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .deck-control{
+  background:#151f25;border-color:var(--line2);color:var(--body)
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .deck-control:hover{
+  background:#203039;border-color:#527276;color:var(--text)
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard .bridge-readouts b,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .service h3,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .compact h3,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .panorama-panel h2,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .panorama-panel h3{
+  color:var(--text)
+}
