@@ -709,3 +709,38 @@ body.nova-botpanel-dashboard::before{display:none!important}
 @keyframes panoramaOrbit{to{transform:rotate(360deg)}}
 @media(max-width:1050px){.panorama-grid{grid-template-columns:1fr}.panorama-view{min-height:130px}.panorama-visual{flex-basis:82px;width:82px;height:82px}}
 @media(max-width:600px){.panorama-panel{padding:17px;border-radius:17px}.panorama-heading{align-items:flex-start;flex-direction:column}.panorama-view{padding:14px}.panorama-foot{flex-wrap:wrap;gap:7px}.panorama-foot span:last-child{display:none}}
+
+/* NOVA monitoring scene — layout closely follows the source BotPanel panorama */
+:root{--nova-scene-accent:#edc37e;--nova-scene-ring:#edc37e55}
+:root[data-nova-palette="ice"]{--nova-scene-accent:#8dcaff;--nova-scene-ring:#8dcaff55}
+:root[data-nova-palette="silver"]{--nova-scene-accent:#e4e6ed;--nova-scene-ring:#e4e6ed55}
+#nova-monitor-scene{isolation:isolate;position:relative;display:flex;flex-direction:column;container-type:inline-size;margin:0 0 24px;border:1px solid var(--nova-scene-ring);border-radius:var(--radius,14px);color:#f8f6f1;background:#0b0b0c;overflow:hidden;box-shadow:0 6px 24px #0002,inset 0 0 0 1px #ffffff04}
+.nova-scene-sky{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,2.4vw,48px);height:clamp(212px,17vw,314px);touch-action:pan-y;isolation:isolate}
+#nova-terrain{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.nova-scene-sky::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#09090af5,#09090a99 19%,transparent 38% 62%,#09090a92 81%,#09090ae8)}
+.nova-scene-readout{width:32%;min-width:0;text-shadow:0 2px 9px #000}
+.nova-scene-title{display:flex;gap:10px;align-items:center;color:var(--nova-scene-accent);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.nova-scene-title::before{content:"";width:6px;height:6px;flex-shrink:0;background:var(--nova-scene-accent);transform:rotate(45deg);box-shadow:0 0 10px var(--nova-scene-ring)}
+.nova-scene-value{font-size:clamp(34px,4.7cqw,76px);letter-spacing:-.043em;font-weight:470;font-variant-numeric:tabular-nums;line-height:1.1;margin:13px 0 11px;white-space:nowrap}
+#nova-scene-note{color:#d2cfca;font-size:clamp(13px,1.3cqw,17px);line-height:1.5}
+#nova-scene-facts{margin:0;width:26%;max-width:340px;font-variant-numeric:tabular-nums;min-width:0}
+#nova-scene-facts div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #e6dfcd22}
+#nova-scene-facts div:last-child{border:0}#nova-scene-facts dt{color:#b4b1ac;font-size:clamp(12px,1.17cqw,16px)}
+#nova-scene-facts dd{margin:0;font-size:clamp(13px,1.34cqw,18px);font-weight:550;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-scene-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px clamp(14px,2cqw,30px) 13px;background:linear-gradient(0deg,#0b0b0c,#0b0b0c00)}
+.nova-scene-bar button{display:flex;align-items:center;justify-content:center;color:#b4b2b1;font-size:12px;padding:0;min-width:33px;height:33px;background:#151516;border:1px solid #363532;border-radius:50%;cursor:pointer}
+.nova-scene-bar button:hover,.nova-scene-bar button:focus-visible{color:var(--nova-scene-accent);border-color:var(--nova-scene-ring);background:#edc37e12}
+.nova-scene-ruler{height:13px;flex:1;margin:0 10px;background:repeating-linear-gradient(90deg,#d9cdb65e 0 1px,transparent 1px 42px) center/100% 11px no-repeat,repeating-linear-gradient(90deg,#c8c0b638 0 1px,transparent 1px 6px) center/100% 5px no-repeat;mask-image:linear-gradient(90deg,transparent,#000 15% 85%,transparent)}
+#nova-scene-tabs{display:flex;align-items:center;gap:clamp(13px,2.3cqw,32px)}
+#nova-scene-tabs button{border:0;border-radius:6px;gap:8px;background:transparent;color:#aaa9a8;font-size:clamp(12px,1.22cqw,15px);font-weight:500;white-space:nowrap}
+#nova-scene-tabs b{font:12px/1 Consolas,monospace;width:27px;height:27px;display:grid;place-items:center;border:1px solid transparent;border-radius:50%;color:#97948e}
+#nova-scene-tabs button[aria-pressed=true],#nova-scene-tabs button[aria-pressed=true] b{color:var(--nova-scene-accent)}
+#nova-scene-tabs button[aria-pressed=true] b{border-color:var(--nova-scene-ring);background:#edc37e12}
+#nova-scene-theatre{background:transparent;color:inherit;padding:0;border:0;width:95vw;max-width:1920px;height:min(90dvh,1080px);max-height:95dvh;overflow:visible}
+#nova-scene-theatre::backdrop{background:#050506e8;backdrop-filter:blur(16px)}
+#nova-scene-theatre #nova-monitor-scene{height:100%;margin:0}
+#nova-scene-theatre .nova-scene-sky{flex:1}
+body:has(#nova-scene-theatre[open]){overflow:hidden}
+@media(max-width:680px){.nova-scene-readout{width:47%}#nova-scene-facts{display:none}.nova-scene-sky{height:198px;padding:0 18px}.nova-scene-bar{gap:5px;padding:7px 10px 12px}.nova-scene-bar button{height:31px;min-width:31px}#nova-scene-tabs{gap:9px}}
+@media(max-width:540px){#nova-scene-tabs button span{display:none}#nova-scene-tabs{gap:3px}.nova-scene-value{font-size:clamp(21px,7.6cqw,34px);margin:10px 0 8px}.nova-scene-bar .nova-scene-ruler{margin:0}.nova-scene-bar{gap:3px}}
+@media(prefers-reduced-motion:reduce){#nova-terrain{display:none}}
