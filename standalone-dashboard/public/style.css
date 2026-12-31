@@ -1463,3 +1463,29 @@ body.nova-botpanel-dashboard{
  .nova-botpanel-dashboard .history-summary strong{font-size:19px}
  .nova-botpanel-dashboard .overview-operations-column .service{padding:16px}
 }
+
+
+/* Complete theme coverage for nested moderation and participant surfaces. */
+.nova-botpanel-dashboard .participant-card,
+.nova-botpanel-dashboard .auto-moderation-panel{
+ background:var(--card);color:var(--body);border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.nova-botpanel-dashboard .participant-card-stats>div,
+.nova-botpanel-dashboard .participant-history-item{
+ background:var(--surface);color:var(--body);border-color:var(--line);
+}
+.nova-botpanel-dashboard .participant-card-stats b,
+.nova-botpanel-dashboard .participant-history-item b{color:var(--text)}
+.nova-botpanel-dashboard .participant-card-stats small,
+.nova-botpanel-dashboard .participant-history-item small{color:var(--muted)}
+.nova-botpanel-dashboard .participant-card-columns h4,
+.nova-botpanel-dashboard .auto-moderation-panel h3{color:var(--text)}
+.nova-botpanel-dashboard .auto-moderation-panel label,
+.nova-botpanel-dashboard .participant-card-head .muted{color:var(--muted)}
+.nova-botpanel-dashboard .auto-moderation-panel input:not([type=checkbox]),
+.nova-botpanel-dashboard .auto-moderation-panel select,
+.nova-botpanel-dashboard .auto-moderation-panel textarea{
+ background:var(--surface);color:var(--text);border-color:var(--line2);
+}
+.nova-botpanel-dashboard .participant-card-list .muted,
+.nova-botpanel-dashboard .participant-card-feedback{color:var(--muted)}
