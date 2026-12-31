@@ -386,3 +386,18 @@ test("shared BotPanel-inspired entrance and navigation motion is enabled across 
     assert.match(html,/class="console"/,page+" must use shared shell");
   }
 });
+
+test("dashboard metrics reads guard settings before calculating protection indicators", () => {
+  const guardDeclaration = dashboard.indexOf("const guards=d.guardSettings||[],activeBots=");
+  const guardUse = dashboard.indexOf("guardActiveCount=guards.filter");
+  assert.ok(guardDeclaration >= 0 && guardUse > guardDeclaration);
+  assert.equal((dashboard.match(/const guards=d\.guardSettings\|\|\[\]/g) || []).length, 1);
+});
+
+test("audit journal exports the currently filtered page as CSV", async () => {
+  const html = await readFile(new URL("../standalone-dashboard/public/dashboard.html", import.meta.url), "utf8");
+  assert.match(html, /id="audit-export"/);
+  assert.match(dashboard, /function exportAuditPage\(\)/);
+  assert.match(dashboard, /nova-audit-page-/);
+  assert.match(dashboard, /currentAuditItems=items/);
+});
