@@ -32,7 +32,7 @@ const refreshButton=$("#refresh-monitor");if(refreshButton)refreshButton.addEven
 
 /* BotPanel original theme behaviour: light / dark only */
 (()=>{const root=document.documentElement,read=()=>{try{return localStorage.getItem("nova-theme")}catch{return null}},write=value=>{try{localStorage.setItem("nova-theme",value)}catch{}};
-function apply(value,persist=false){const dark=value!=="light";root.dataset.theme=dark?"dark":"light";document.querySelectorAll("#nova-mode").forEach(button=>{button.textContent=dark?"☼":"☾";button.title=dark?"Светлая тема":"Тёмная тема";button.setAttribute("aria-label",button.title);button.setAttribute("aria-pressed",String(dark));});if(persist)write(dark?"dark":"light");document.dispatchEvent(new Event("nova-theme-change"));}
+function apply(value,persist=false){const dark=value!=="light";root.dataset.theme=dark?"dark":"light";const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.setAttribute("content",dark?"#09090b":"#f5f7fb");document.querySelectorAll("#nova-mode").forEach(button=>{button.textContent=dark?"☼":"☾";button.title=dark?"Светлая тема":"Тёмная тема";button.setAttribute("aria-label",button.title);button.setAttribute("aria-pressed",String(dark));});if(persist)write(dark?"dark":"light");document.dispatchEvent(new Event("nova-theme-change"));}
 apply(read()||"dark");
 document.querySelectorAll("#nova-mode").forEach(button=>button.addEventListener("click",()=>apply(root.dataset.theme==="dark"?"light":"dark",true)));
 window.addEventListener("storage",event=>{if(event.key==="nova-theme")apply(event.newValue||"dark");});
