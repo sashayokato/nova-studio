@@ -2502,3 +2502,8 @@ body:has(.auth-shell){
 :root[data-theme="dark"] .console nav a[href="/funpay.html"].selected{
   color:#d7fbe4;
 }
+
+/* Owner password recovery link follows the access screen glass palette. */
+.auth-recovery-link{display:block;margin:14px auto 0;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#8ddbd3;font:inherit;font-size:13px;cursor:pointer}
+.auth-recovery-link:hover,.auth-recovery-link:focus-visible{color:#e5fbf8;background:rgba(141,219,211,.08);border-color:rgba(141,219,211,.2);outline:2px solid transparent}
+.auth-recovery-link:focus-visible{outline:2px solid #8ddbd3;outline-offset:3px}
