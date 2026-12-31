@@ -2009,3 +2009,60 @@ body.nova-botpanel-dashboard{
   :root[data-theme="dark"] .warning-history-content{max-height:calc(100dvh - 150px);padding:12px}
   :root[data-theme="dark"] .module-event-dialog dl{grid-template-columns:minmax(82px,30%) minmax(0,1fr)}
 }
+
+
+/* Final dark control pass: native inputs, menus, upload controls and scrollbars. */
+:root[data-theme="dark"] body.nova-botpanel-dashboard :is(input,select,textarea),
+:root[data-theme="dark"] .nova-module-console :is(input,select,textarea){
+  color-scheme:dark;
+  background-color:#0d151b;
+  color:#e5eff0;
+  border-color:#34444d;
+  accent-color:#8ddbd3;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard :is(input,select,textarea)::placeholder,
+:root[data-theme="dark"] .nova-module-console :is(input,select,textarea)::placeholder{
+  color:#82939a;
+  opacity:1;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard select option,
+:root[data-theme="dark"] .nova-module-console select option{
+  background:#111b22;
+  color:#e5eff0;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard :is(input[type=file],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]),
+:root[data-theme="dark"] .nova-module-console :is(input[type=file],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]){
+  color-scheme:dark;
+  color:#dce7e9;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard input[type=file]::file-selector-button,
+:root[data-theme="dark"] .nova-module-console input[type=file]::file-selector-button{
+  margin-right:12px;
+  padding:7px 11px;
+  border:1px solid #40515a;
+  border-radius:7px;
+  background:#202830;
+  color:#e5eff0;
+  cursor:pointer;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard :is(input,select,textarea):focus-visible,
+:root[data-theme="dark"] .nova-module-console :is(input,select,textarea):focus-visible{
+  outline:2px solid #8ddbd3;
+  outline-offset:2px;
+  border-color:#8ddbd3;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard :is(input,select,textarea):disabled,
+:root[data-theme="dark"] .nova-module-console :is(input,select,textarea):disabled{
+  background-color:#151c22;
+  color:#829198;
+  border-color:#29363e;
+  opacity:.7;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard ::-webkit-scrollbar,
+:root[data-theme="dark"] .nova-module-console ::-webkit-scrollbar{width:10px;height:10px}
+:root[data-theme="dark"] body.nova-botpanel-dashboard ::-webkit-scrollbar-track,
+:root[data-theme="dark"] .nova-module-console ::-webkit-scrollbar-track{background:#0b1116}
+:root[data-theme="dark"] body.nova-botpanel-dashboard ::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .nova-module-console ::-webkit-scrollbar-thumb{background:#34444d;border:2px solid #0b1116;border-radius:10px}
+:root[data-theme="dark"] body.nova-botpanel-dashboard ::-webkit-scrollbar-thumb:hover,
+:root[data-theme="dark"] .nova-module-console ::-webkit-scrollbar-thumb:hover{background:#50636c}
