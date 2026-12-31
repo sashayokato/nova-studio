@@ -27,7 +27,7 @@ test("Постоянный владелец NOVA выполняет старши
   const state={users:{},chats:{[peer]:{roles:{[id]:"Пользователь"},suspended:{[id]:true}}},games:{},audit:[],registry:{known:{},blocks:{},pending:{}}};
   const result=handle(state,{peer_id:peer,from_id:id,text:"/логадм"},cfg,Date.now());
   assert.ok(result?.message || result?.effect);
-  assert.doesNotMatch(result.message??"","Недостаточно прав");
+  assert.ok(!(result.message??"").includes("Недостаточно прав"));
 });
  
 test("Каждая кнопка открывает доступный экран, меню укладывается в лимиты VK",()=>{
