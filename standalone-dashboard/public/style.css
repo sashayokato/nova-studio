@@ -1116,3 +1116,11 @@ html[data-nova-theme="amber"] .telemetry-track i{background:#d2a05c}
 .module-history-pager .action-button{min-height:31px;padding:6px 11px;font-size:9px}
 .module-history-pager .action-button:disabled{opacity:.38;cursor:not-allowed}
 @media(max-width:480px){.module-history-pager{justify-content:space-between}.module-history-pager>span{font-size:8px}}
+
+
+.nova-visual-tools .nova-brightness-label{margin-left:5px}
+.nova-visual-tools .nova-brightness{width:76px;min-width:58px;height:4px;accent-color:var(--teal);cursor:pointer}
+.nova-visual-tools .nova-brightness:focus-visible{outline:2px solid var(--teal);outline-offset:5px}
+#nova-panel-sky{opacity:var(--nova-glow-opacity,.75)}
+.nova-brightness-label{white-space:nowrap}
+@media(max-width:760px){.nova-visual-tools{justify-content:flex-start;gap:7px}.nova-visual-tools .nova-brightness{width:64px}}
