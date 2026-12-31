@@ -554,6 +554,16 @@ test("chat staff roles and configuration commands are role-gated", async () => {
 });
 
 
+test("alternate moderation commands reset warnings and expose scoped audit logs", async () => {
+  const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+  const aliases = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/command-aliases.js", import.meta.url), "utf8");
+  assert.match(moderation, /command==="clearwarn"/);
+  assert.match(moderation, /DELETE FROM nova_warnings WHERE platform=\? AND chat_id=\? AND user_id=\?/);
+  for (const command of ["logadmin","logkick","logban","mutelogs","invlogs"]) assert.match(moderation, new RegExp(command));
+  assert.match(aliases, /aban/);
+  assert.match(aliases, /clearwarn/);
+});
+
 test("quiet mode is gated and enforced by both bot webhooks", async () => {
   const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
   const protection = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-protection.js", import.meta.url), "utf8");
