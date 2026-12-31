@@ -48,3 +48,6 @@ if(!canvas)return;const ctx=canvas.getContext("2d");if(!ctx)return;let w=0,h=0,r
 
 /* Shared entrance state for every page using the NOVA shell. */
 (()=>{const shell=document.querySelector(".console");if(!shell)return;const enter=()=>requestAnimationFrame(()=>shell.classList.add("nova-ui-ready"));if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enter,{once:true});else enter();})();
+
+/* Small owner dashboard widgets: device-local clock and date. */
+(()=>{const clock=document.getElementById("nova-local-clock"),date=document.getElementById("nova-local-date"),zone=document.getElementById("nova-local-zone");if(!clock)return;const timeFmt=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});const dateFmt=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});const zoneFmt=new Intl.DateTimeFormat(undefined,{timeZoneName:"short"});function tick(){const now=new Date();clock.textContent=timeFmt.format(now);date.textContent=dateFmt.format(now);if(zone)zone.textContent="Часовой пояс · "+(Intl.DateTimeFormat().resolvedOptions().timeZone||zoneFmt.format(now));}tick();setInterval(tick,1000);})();
