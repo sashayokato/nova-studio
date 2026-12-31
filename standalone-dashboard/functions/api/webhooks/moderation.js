@@ -7,15 +7,15 @@ async function auditModeration(env,action,platform,chatId,actorId,targetId,reaso
  await env.NOVA_DB.prepare("INSERT INTO nova_audit_logs(action,platform,details) VALUES(?,?,?)").bind("moderation."+action,platform,details).run();
 }
 export async function processModeration(env,platform,token,message){
- const raw=normalizeBotCommand(message?.text);const m=raw.match(/^\/(бан|разбан|кик|мут|размут|варн|варны|unban|unwarn|kick|ban|mute|unmute|warn|warns|getwarn|getwarns|warnhistory|historywarns|whistory|warnlist|wlist|staff|getban|checkban|banlist|bans|mutelist|mutes|getnick|gnick|nlist|nicklist|nicks|nonick|nonicks|nonicklist|nolist|nnlist|getbynick|getacc|acc|setnick|snick|addnick|removenick|rnick|clearnick|cnick)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]+))?$/iu);if(!m)return null;
- const map={unban:"разбан",kick:"кик",ban:"бан",mute:"мут",unmute:"размут",warn:"варн",warns:"варны",getwarn:"getwarn",getwarns:"getwarn",warnhistory:"warnhistory",historywarns:"warnhistory",whistory:"warnhistory",warnlist:"warnlist",wlist:"warnlist",getban:"getban",checkban:"getban",banlist:"banlist",bans:"banlist",mutelist:"mutelist",mutes:"mutelist",getnick:"getnick",gnick:"getnick",nicklist:"nlist",nicks:"nlist",nonicks:"nonick",nonicklist:"nonick",nolist:"nonick",nnlist:"nonick",getbynick:"getbynick",acc:"getacc",snick:"setnick",addnick:"setnick",rnick:"removenick",clearnick:"removenick",cnick:"removenick"};const command=map[m[1].toLowerCase()]||m[1].toLowerCase();const args=(m[2]||"").trim();
+ const raw=normalizeBotCommand(message?.text);const m=raw.match(/^\/(бан|разбан|кик|мут|размут|варн|варны|unban|unwarn|kick|ban|mute|unmute|warn|warns|getwarn|getwarns|warnhistory|historywarns|whistory|warnlist|wlist|staff|getban|checkban|banlist|bans|mutelist|mutes|getnick|gnick|nlist|nicklist|nicks|nonick|nonicks|nonicklist|nolist|nnlist|getbynick|getacc|acc|setnick|snick|addnick|removenick|rnick|clearnick|cnick|delete)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]+))?$/iu);if(!m)return null;
+ const map={unban:"разбан",kick:"кик",ban:"бан",mute:"мут",unmute:"размут",warn:"варн",warns:"варны",getwarn:"getwarn",getwarns:"getwarn",warnhistory:"warnhistory",historywarns:"warnhistory",whistory:"warnhistory",warnlist:"warnlist",wlist:"warnlist",getban:"getban",checkban:"getban",banlist:"banlist",bans:"banlist",mutelist:"mutelist",mutes:"mutelist",getnick:"getnick",gnick:"getnick",nicklist:"nlist",nicks:"nlist",nonicks:"nonick",nonicklist:"nonick",nolist:"nonick",nnlist:"nonick",getbynick:"getbynick",acc:"getacc",snick:"setnick",addnick:"setnick",rnick:"removenick",clearnick:"removenick",cnick:"removenick",delete:"delete"};const command=map[m[1].toLowerCase()]||m[1].toLowerCase();const args=(m[2]||"").trim();
  const chatId=platform==="telegram"?message?.chat?.id:message?.peer_id;const actorId=platform==="telegram"?message?.from?.id:message?.from_id;
  if(!chatId||!actorId)return "Команды модерации доступны только внутри беседы.";
  try{if(platform==="telegram"){const actor=await apiTelegram(token,"getChatMember",{chat_id:chatId,user_id:actorId});if(!["administrator","creator"].includes(actor.status))return "Недостаточно прав: команда доступна только администраторам.";}else{const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});const actor=(members.items||[]).find(x=>String(x.member_id)===String(actorId));if(!actor?.is_admin)return "Недостаточно прав: команда доступна только администраторам беседы.";}}catch(error){return "Не удалось проверить права модератора: "+String(error?.message||"ошибка API").slice(0,180);}
  let targetId=null,reason="Нарушение правил",minutes=30;
  if(platform==="telegram"){targetId=message.reply_to_message?.from?.id||null;}else{targetId=message.reply_message?.from_id||null;}
  const parts=args.split(/\s+/).filter(Boolean);if(!targetId&&parts[0]&&/^\d{1,20}$/.test(parts[0]))targetId=parts.shift();
- if(["getwarn","warnhistory","warnlist","getban","banlist","mutelist","staff","getnick","nlist","nonick","getbynick","getacc","setnick","removenick"].includes(command)){
+ if(["getwarn","warnhistory","warnlist","getban","banlist","mutelist","staff","getnick","nlist","nonick","getbynick","getacc","setnick","removenick","delete"].includes(command)){
   const target=targetId||actorId;
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_warnings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,moderator_id TEXT NOT NULL,reason TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_sanctions (id INTEGER PRIMARY KEY AUTOINCREMENT,platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,kind TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,moderator_id TEXT NOT NULL,reason TEXT NOT NULL DEFAULT '',expires_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
@@ -35,7 +35,7 @@ export async function processModeration(env,platform,token,message){
   }
   if(command==="banlist"||command==="mutelist"){
    const kind=command==="banlist"?"ban":"mute";
-   const rows=await env.NOVA_DB.prepare("SELECT user_id,reason,moderator_id,expires_at,created_at FROM nova_chat_sanctions WHERE platform=? AND chat_id=? AND kind=? AND active=1 ORDER BY id DESC LIMIT 50").bind(platform,String(chatId),kind).all();
+   const rows=await env.NOVA_DB.prepare("SELECT user_id,reason,moderator_id,expires_at,created_at FROM nova_chat_sanctions WHERE platform=? AND chat_id=? AND kind=? AND active=1 AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP) ORDER BY id DESC LIMIT 50").bind(platform,String(chatId),kind).all();
    return (kind==="ban"?"⛔ БАН-ЛИСТ":"🔇 МУТ-ЛИСТ")+"\n"+((rows.results||[]).map(x=>"ID "+x.user_id+" · "+x.reason+" · "+x.moderator_id+(x.expires_at?" · до "+x.expires_at:"")).join("\n")||"Список пуст.");
   }
   if(["getnick","nlist","nonick","getbynick","getacc"].includes(command)){
@@ -65,6 +65,15 @@ export async function processModeration(env,platform,token,message){
    await env.NOVA_DB.prepare("UPDATE nova_users SET game_nick=? WHERE platform=? AND user_id=?").bind(command==="setnick"?nick:null,platform,String(targetId)).run();
    await auditModeration(env,command,platform,chatId,actorId,targetId,command==="setnick"?nick:"Ник удалён");
    return command==="setnick"?"✅ Ник участника "+targetId+" изменён на "+nick+".":"✅ Ник участника "+targetId+" очищен.";
+  }
+  if(command==="delete"){
+   const reply=platform==="telegram"?message.reply_to_message:message.reply_message;
+   const messageId=platform==="telegram"?reply?.message_id:reply?.conversation_message_id;
+   if(!messageId)return "Ответь на сообщение, которое нужно удалить: /delete.";
+   if(platform==="telegram")await apiTelegram(token,"deleteMessage",{chat_id:chatId,message_id:messageId});
+   else await apiVk(token,"messages.delete",{peer_id:chatId,conversation_message_ids:messageId,delete_for_all:1});
+   await auditModeration(env,"delete",platform,chatId,actorId,reply?.from?.id??reply?.from_id??"unknown","Удалено сообщение "+messageId);
+   return "🗑 Сообщение удалено.";
   }
   if(command==="staff"){
    if(platform==="telegram"){const rows=await apiTelegram(token,"getChatAdministrators",{chat_id:chatId});return "✦ АДМИНИСТРАТОРЫ БЕСЕДЫ\n"+(rows||[]).map(x=>"ID "+x.user.id+" · "+[x.user.first_name,x.user.last_name].filter(Boolean).join(" ")+" · "+x.status).join("\n");}
