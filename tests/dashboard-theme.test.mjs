@@ -543,3 +543,12 @@ test("economy commands include charity, VIP, promo and selectable help styles", 
   assert.match(features, /c==="buyvip"/);
   assert.match(features, /c==="helpstyle"/);
 });
+
+
+test("chat staff roles and configuration commands are role-gated", async () => {
+  const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+  assert.match(moderation, /CREATE TABLE IF NOT EXISTS nova_chat_roles/);
+  for (const command of ["addmoder","removerole","addsenmoder","addadmin","addsenadmin","addzsa","settings","serverinfo","filter"]) assert.match(moderation, new RegExp('command==="'+command+'"'));
+  assert.match(moderation, /actorRank<=desired\.rank/);
+  assert.match(moderation, /Нельзя изменить роль участника с равным или более высоким уровнем/);
+});
