@@ -137,13 +137,13 @@ async function appRequest(store,cfg,body){
 
 const aliases=new Map([
   ["start","start"],["меню","start"],["menu","start"],["app","start"],["начать","start"],
-  ["profile","profile"],["профиль","profile"],["стата","profile"],["stats","profile"],["getid","profile"],
+  ["profile","profile"],["профиль","profile"],["стата","profile"],["stats","profile"],["getid","profile"],["id","profile"],["myid","profile"],["мойid","profile"],
   ["balance","balance"],["баланс","balance"],["приз","daily"],["ежедневно","daily"],["daily","daily"],
-  ["help","help"],["помощь","help"],["команды","help"],["топ","top"],["top","top"],
+  ["help","help"],["помощь","help"],["команды","help"],["commands","help"],["about","help"],["топ","top"],["top","top"],
   ["games","games"],["игры","games"],["кубик","dice"],["dice","dice"],["число","games"],
   ["угадай","guess"],["guess","guess"],["перевод","pay"],["pay","pay"],["transfer","pay"],
   ["правила","rules"],["rules","rules"],["варн","warn"],["warn","warn"],["снятьварн","unwarn"],
-  ["unwarn","unwarn"],["getwarn","warnings"],["варны","warnings"]
+  ["unwarn","unwarn"],["getwarn","warnings"],["варны","warnings"],["warnings","warnings"],["chatid","chatid"],["айди чата","chatid"],["ping","ping"],["пинг","ping"]
 ]);
 const directButton=(text,action)=>({text,callback_data:"nova:"+action});
 function menu(action,privateChat,username){
@@ -168,8 +168,9 @@ function botText(action,data){
     case "games":return "🎮 Игры NOVA\nБрось кубик или угадай число от 1 до 5. Каждая кнопка запускает новый раунд.";
     case "top":return "🏆 Топ NOVA\n\n"+top.map((u,i)=>(i+1)+". "+u.name+" · "+u.coins).join("\n");
     case "pay":return "💸 В личке нажми «Открыть NOVA», выбери перевод, укажи Telegram ID получателя и сумму. Проверь данные перед подтверждением.";
-    case "help":return "✦ Команды NOVA\n/start · меню и приложение\n/profile · профиль и ID\n/balance · баланс\n/daily · приз раз в день\n/pay · перевод в приложении\n/top · рейтинг\n/games · игры\n/dice · кубик\n/guess 3 · угадай число\n\nВ группах · /rules и /getwarn. Администраторы могут ответить на сообщение командой /warn или /unwarn.";
+    case "help":return "✦ Команды NOVA\n/start · меню и приложение\n/profile · профиль и ID\n/balance · баланс\n/daily · приз раз в день\n/pay · перевод в приложении\n/top · рейтинг\n/games · игры\n/dice · кубик\n/guess 3 · угадай число\n\nВ группах · /rules · /chatid · /getwarn. Администраторы могут ответить на сообщение командой /warn или /unwarn. Владелец NOVA может использовать /warn и /unwarn независимо от админ-статуса.";
     case "rules":return "Уважай участников. Без спама и чужих личных данных. NOVA Coins — игровые монеты без денежной стоимости.";
+    case "ping":return "🏓 NOVA на связи.";
     default:return message+"\n"+wallet;
   }
 }
@@ -228,7 +229,8 @@ async function webhook(store,cfg,body,api,identity){
       return {job:old.job};
     }
     let response;
-    if(info){
+    if(action==="chatid") response="💬 ID чата Telegram · "+chat.id;
+    else if(info){
       if(info.error) response=info.error;
       else {
         const room=state.rooms[chat.id]??={};
