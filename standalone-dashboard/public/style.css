@@ -1193,3 +1193,51 @@ body{background:var(--bp-bg);color:var(--bp-text);font-family:Inter,"Segoe UI Va
 @media(max-width:760px){.console{display:block}.console>aside{position:relative;top:auto;width:100%;min-width:0;min-height:0;height:auto;padding:12px 13px 10px;border-right:0;border-bottom:1px solid #ffffff12}.console>aside .brand{min-height:43px}.console nav{display:flex;flex-direction:row;gap:5px;margin:8px 0 3px;padding:0 0 5px;overflow-x:auto;scrollbar-width:thin}.console nav .nav-title{display:none}.console nav a{flex:0 0 auto;min-height:35px;padding:8px 10px;font-size:10px;white-space:nowrap}.console nav a::before{width:5px;height:5px;flex-basis:5px}.console .side-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding-top:8px}.console>.main{padding:0 13px 28px}.console>.main>header{position:relative;top:auto;flex-wrap:wrap;min-height:0;margin:0 -13px 17px;padding:12px 13px}.console .header-tools{width:100%;justify-content:space-between;flex-wrap:wrap}.console .online{font-size:9px}.console .welcome{padding:19px}.console .metrics{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.console .metrics{grid-template-columns:1fr}.console>.main>header h1{font-size:23px}.console .header-tools{gap:6px}}
 @media(prefers-reduced-motion:reduce){.console nav a,.console .refresh-control{transition:none}}
+
+
+/* BotPanel light/dark appearance switch */
+.console .nova-visual-tools #nova-mode{min-height:34px;padding:0 11px;border:1px solid #ffffff1b;border-radius:8px;background:#ffffff0a;color:#cbd4d9;font:600 10px/1 inherit;white-space:nowrap}
+.console .nova-visual-tools #nova-mode:hover{background:#ffffff14;border-color:#ffffff35;color:#fff}
+:root[data-nova-mode="light"]{color-scheme:light;--bp-bg:#f5f7fb;--bp-card:#fff;--bp-surface:#f6f8fc;--bp-line:#e4e8f0;--bp-text:#161d31;--bp-muted:#66748d;--bp-dim:#8491a8;--bp-body:#47536d;--bp-accent:#385def;--bp-accent-bg:#ebf0ff}
+:root[data-nova-mode="light"] body{background:#f5f7fb;color:#161d31}
+:root[data-nova-mode="light"] .console>aside{background:#fff;border-color:#e4e8f0;box-shadow:3px 0 18px #1b2d5708}
+:root[data-nova-mode="light"] .console>aside .brand b{color:#161d31}
+:root[data-nova-mode="light"] .console>aside .brand span{color:#8491a8}
+:root[data-nova-mode="light"] .nova-sidebar-toggle{background:#f6f8fc;border-color:#e4e8f0;color:#66748d}
+:root[data-nova-mode="light"] .console nav .nav-title{color:#8793a6}
+:root[data-nova-mode="light"] .console nav .nav-title:not(:first-child){border-color:#e9edf3}
+:root[data-nova-mode="light"] .console nav a{color:#66748d}
+:root[data-nova-mode="light"] .console nav a:hover{background:#f6f8fc;border-color:#e7ebf2;color:#273d7b}
+:root[data-nova-mode="light"] .console nav a.selected{background:#ebf0ff;border-color:#dce5ff;color:#294cbd;box-shadow:inset 2px 0 #385def}
+:root[data-nova-mode="light"] .console .owner-chip,:root[data-nova-mode="light"] .console aside .ghost{border-color:#e4e8f0;color:#66748d}
+:root[data-nova-mode="light"] .console>.main>header{background:#f5f7fbea;border-color:#e4e8f0}
+:root[data-nova-mode="light"] .console>.main>header h1{color:#161d31}
+:root[data-nova-mode="light"] .console>.main>header .eyebrow{color:#8793a6}
+:root[data-nova-mode="light"] .console .online{color:#66748d}
+:root[data-nova-mode="light"] .console .refresh-control,:root[data-nova-mode="light"] .console .nova-visual-tools #nova-mode{background:#fff;border-color:#dce1eb;color:#47536d}
+:root[data-nova-mode="light"] .console .welcome{background:radial-gradient(circle at 90% 50%,#dbe6fa 0,transparent 30%),linear-gradient(120deg,#fff,#f1f4fa);border-color:#e1e6ef;color:#161d31;box-shadow:0 5px 22px #1b2d5708}
+:root[data-nova-mode="light"] .console .welcome h2{color:#1a2740}
+:root[data-nova-mode="light"] .console .welcome .muted{color:#66748d}
+:root[data-nova-mode="light"] .console .orb{color:#385def;border-color:#b9c9ef;box-shadow:0 0 40px #385def1b,inset 0 0 28px #385def0b}
+:root[data-nova-mode="light"] .console .bridge-console,:root[data-nova-mode="light"] .console .command-deck{background:linear-gradient(135deg,#fff,#f5f7fc);border-color:#e1e6ef;color:#1c2941;box-shadow:0 5px 22px #1b2d5708}
+:root[data-nova-mode="light"] .console .bridge-console h2,:root[data-nova-mode="light"] .console .command-deck h2{color:#1c2941}
+:root[data-nova-mode="light"] .console .bridge-console .muted,:root[data-nova-mode="light"] .console .command-deck span{color:#66748d}
+:root[data-nova-mode="light"] .console .deck-control{background:#fff;border-color:#e2e7f0;color:#35435b}
+:root[data-nova-mode="light"] .console .deck-control:hover{background:#f4f7ff;border-color:#cbd7f4}
+:root[data-nova-mode="light"] .console .metric,:root[data-nova-mode="light"] .console .security-card,:root[data-nova-mode="light"] .console .service,:root[data-nova-mode="light"] .console .compact article,:root[data-nova-mode="light"] .console .history-card,:root[data-nova-mode="light"] .console .module-event-history{background:#fff;border-color:#e4e8f0;color:#35435b;box-shadow:0 2px 8px #1b2d5708}
+:root[data-nova-mode="light"] .console .metric strong,:root[data-nova-mode="light"] .console .service h3{color:#202b42}
+:root[data-nova-mode="light"] .console .metric-label,:root[data-nova-mode="light"] .console .metric small,:root[data-nova-mode="light"] .console .service-foot{color:#8491a8}
+:root[data-nova-mode="light"] .console .dash-footer{border-color:#e4e8f0;color:#8491a8}
+:root[data-nova-mode="light"] .console .nova-scene-bar{background:linear-gradient(0deg,#fff,#fff0)}
+:root[data-nova-mode="light"] .console .nova-scene-bar button{background:#fff;border-color:#dce1eb;color:#66748d}
+:root[data-nova-mode="light"] .console .nova-scene-bar button[aria-pressed="true"]{color:#385def}
+:root[data-nova-mode="light"] .console .nova-visual-tools{background:#fff;border-color:#e4e8f0;box-shadow:0 2px 8px #1b2d5708}
+:root[data-nova-mode="light"] .console .nova-visual-tools label{color:#8491a8}
+:root[data-nova-mode="light"] .console .nova-visual-tools select,:root[data-nova-mode="light"] .console .nova-visual-tools button{background:#f6f8fc;border-color:#dce1eb;color:#47536d}
+:root[data-nova-mode="light"] .console .nova-visual-tools button:hover,:root[data-nova-mode="light"] .console .nova-visual-tools select:hover{border-color:#b9c9ef;color:#294cbd}
+:root[data-nova-mode="light"] .console .module-activity,:root[data-nova-mode="light"] .console .module-event-history{background:#fff;color:#35435b}
+:root[data-nova-mode="light"] .console .module-history-tools,:root[data-nova-mode="light"] .console .activity-chart-card,:root[data-nova-mode="light"] .console .activity-feed-card{background:#fbfcfe;border-color:#e7ebf1}
+:root[data-nova-mode="light"] .console .module-history-row{border-color:#edf0f4}
+:root[data-nova-mode="light"] .console .module-history-row b,:root[data-nova-mode="light"] .console .activity-feed-row b{color:#35435b}
+:root[data-nova-mode="light"] .console .module-history-row small,:root[data-nova-mode="light"] .console .activity-feed-row small{color:#98a3b2}
+:root[data-nova-mode="light"] .console input,:root[data-nova-mode="light"] .console select,:root[data-nova-mode="light"] .console textarea{background:#fff;color:#26344b;border-color:#dce1eb}
