@@ -155,7 +155,7 @@ function menu(action,privateChat,username){
     [[directButton("👤 Профиль","profile"),directButton("💎 Баланс","balance")],
       [directButton("🎁 Приз","daily"),directButton("🎮 Игры","games")],
       [directButton("🏆 Топ","top"),directButton("Помощь","help")]];
-  if(!privateChat) rows.push([directButton("📜 Правила","rules"),directButton("🏓 Проверка связи","ping")]);
+  if(!privateChat) rows.push([directButton("📜 Правила","rules"),directButton("⚠ Мои предупреждения","warnings")]);
   return {inline_keyboard:open?[[open],...rows]:rows};
 }
 function botText(action,data){
@@ -176,20 +176,20 @@ function botText(action,data){
   }
 }
 
-async function warningContext(message,action,api){
+async function warningContext(message,action,api,actor=message.from){
   if(message.chat.type==="private") return {error:"Предупреждения доступны только в группе."};
   const member=message.reply_to_message?.from;
   const change=action!=="warnings";
   if(change && (!validUser(member)||member.id===message.from.id||message.reply_to_message.sender_chat)){
     return {error:"Ответь командой /"+action+" на сообщение другого участника."};
   }
-  const target=member??message.from;
+  const target=member??actor;
   if(!validUser(target)) return {error:"Выбери участника группы."};
-  if(change && target.id===NOVA_TELEGRAM_OWNER_ID && message.from.id!==NOVA_TELEGRAM_OWNER_ID)
+  if(change && target.id===NOVA_TELEGRAM_OWNER_ID && actor.id!==NOVA_TELEGRAM_OWNER_ID)
     return {error:"Владелец NOVA защищён от предупреждений других участников."};
-  if(change && message.from.id!==NOVA_TELEGRAM_OWNER_ID){
+  if(change && actor.id!==NOVA_TELEGRAM_OWNER_ID){
     const role=async user=>(await api("getChatMember",{chat_id:message.chat.id,user_id:user.id})).result?.status;
-    if(!["creator","administrator"].includes(await role(message.from)))
+    if(!["creator","administrator"].includes(await role(actor)))
       return {error:"Нужны права администратора группы. Проверь также права бота."};
     if(!["member","restricted"].includes(await role(target)))
       return {error:"Нельзя изменить предупреждения этого участника. Проверь его роль и права бота."};
@@ -204,7 +204,7 @@ async function webhook(store,cfg,body,api,identity){
     !Number.isSafeInteger(chat?.id)||!["private","group","supergroup"].includes(chat.type)) return ok();
   const dm=chat.type==="private";
   if((dm && chat.id!==from.id)||(!dm && chat.id>=0)||(!cb && m.sender_chat)) return ok();
-  if(cb && (typeof cb.id!=="string"||!/^nova:(?:start|profile|balance|daily|top|help|games|dice|rules|ping|guess [1-5])$/.test(cb.data))) return ok();
+  if(cb && (typeof cb.id!=="string"||!/^nova:(?:start|profile|balance|daily|top|help|games|dice|rules|warnings|guess [1-5])$/.test(cb.data))) return ok();
   const text=cb?cb.data.slice(5):typeof m.text==="string"?m.text.trim():"";
   if(!text || text.length>200 || (!dm && !cb && !text.startsWith("/"))) return ok();
   const [head,arg,...rest]=text.toLowerCase().replace(/^\//,"").split(/\s+/);
@@ -220,7 +220,7 @@ async function webhook(store,cfg,body,api,identity){
   if(address && address!==username?.toLowerCase()) return ok();
   if(cb) await api("answerCallbackQuery",{callback_query_id:cb.id});
   const info=["warn","unwarn","warnings"].includes(action)?
-    await warningContext(m,action,api):null;
+    await warningContext(m,action,api,from):null;
   const key="tg:"+body.update_id;
   const result=await update(store,cfg.id,(state,now)=>{
     const old=state.receipts[key];
