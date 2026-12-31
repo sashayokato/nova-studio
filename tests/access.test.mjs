@@ -152,3 +152,13 @@ test("srroleall требует «да» от уполномоченного и �
   assert.deepEqual(state.chats,before);
   assert.deepEqual(state.audit.filter(x=>x.type==="srroleall").map(x=>x.details.peer),[first,second]);
 });
+
+
+test("configured NOVA VK owner ID always resolves to owner in every chat", () => {
+  const cfg = { owners: new Set([owner, 1109325000]) };
+  const state = { users: { [1109325000]: { id: 1109325000, role: "Пользователь" } }, chats: {
+    [first]: { roles: { [1109325000]: "Пользователь" }, suspended: { [1109325000]: true } },
+    [second]: { roles: { [1109325000]: "Помощник" } }, [outside]: {}
+  } };
+  for (const peer of [first, second, outside]) assert.equal(chatRole(state, peer, 1109325000, cfg), "Владелец");
+});
