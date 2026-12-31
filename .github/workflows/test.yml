@@ -2,7 +2,7 @@ name: NOVA tests
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, nova-cloudflare-dashboard]
 permissions:
   contents: read
 jobs:
