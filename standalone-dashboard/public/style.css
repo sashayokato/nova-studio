@@ -841,10 +841,10 @@ body.nova-botpanel-dashboard{display:block;min-height:100dvh;padding:0;backgroun
 .nova-botpanel-dashboard .console.nova-sidebar-collapsed nav a{justify-content:center;padding:10px 4px}
 .nova-botpanel-dashboard .console.nova-sidebar-collapsed nav a::before{width:17px;height:17px}
 .nova-botpanel-dashboard .console.nova-sidebar-collapsed .nova-sidebar-toggle{transform:rotate(180deg)}
-.nova-botpanel-dashboard[data-nova-theme="ice"]{--bp-accent:#2679bd}
-.nova-botpanel-dashboard[data-nova-theme="ice"] .console nav a.selected{background:#e8f4ff;border-color:#cfe8ff;color:#2679bd;box-shadow:inset 2px 0 #2679bd}
-.nova-botpanel-dashboard[data-nova-theme="amber"]{--bp-accent:#a86b19}
-.nova-botpanel-dashboard[data-nova-theme="amber"] .console nav a.selected{background:#fff3df;border-color:#f1dfc0;color:#9b6118;box-shadow:inset 2px 0 #c48631}
+html[data-nova-theme="ice"] .nova-botpanel-dashboard{--bp-accent:#2679bd}
+html[data-nova-theme="ice"] .nova-botpanel-dashboard .console nav a.selected{background:#e8f4ff;border-color:#cfe8ff;color:#2679bd;box-shadow:inset 2px 0 #2679bd}
+html[data-nova-theme="amber"] .nova-botpanel-dashboard{--bp-accent:#a86b19}
+html[data-nova-theme="amber"] .nova-botpanel-dashboard .console nav a.selected{background:#fff3df;border-color:#f1dfc0;color:#9b6118;box-shadow:inset 2px 0 #c48631}
 @media(max-width:760px){
  .nova-botpanel-dashboard>.console{display:block}
  .nova-botpanel-dashboard .console>aside{position:relative;top:auto;width:100%;height:auto;min-height:0;padding:0 12px;overflow:visible}
