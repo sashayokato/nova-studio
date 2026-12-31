@@ -505,3 +505,19 @@ test("NOVA wallet supports bank deposits and withdrawals without negative balanc
   assert.match(features, /balance=balance-\?,bank=bank\+\? WHERE platform=\? AND user_id=\? AND balance>=\?/);
   assert.match(features, /balance=balance\+\?,bank=bank-\? WHERE platform=\? AND user_id=\? AND bank>=\?/);
 });
+
+
+test("shared command aliases cover user and staff command names", async () => {
+  const aliases = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/command-aliases.js", import.meta.url), "utf8");
+  const chat = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
+  const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+  const telegram = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
+  const vk = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
+  for (const command of ["getid","stats","thanks","topthanks","buyvip","warnhistory","getban","warnlist","addsenmoder","addadmin","addsenadmin","addzsa","clearwarn","gssnick","srroleall"]) assert.match(aliases, new RegExp(command));
+  assert.match(chat, /normalizeBotCommand\(input\)/);
+  assert.match(moderation, /normalizeBotCommand\(message\?\.text\)/);
+  assert.match(telegram, /normalizeBotCommand\(incoming\.text\)/);
+  assert.match(vk, /normalizeBotCommand\(message\?\.text\)/);
+  assert.match(telegram, /botAlternativeHelp/);
+  assert.match(vk, /botAlternativeHelp/);
+});
