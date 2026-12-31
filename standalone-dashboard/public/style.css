@@ -1023,3 +1023,28 @@ html[data-nova-theme="ice"] .telemetry-track i{background:#72b9eb}
 html[data-nova-theme="amber"] .telemetry-track i{background:#d2a05c}
 @media(max-width:760px){.module-telemetry{padding:16px;margin:16px 0}.module-telemetry-grid{grid-template-columns:1fr}.telemetry-card{padding:14px}.telemetry-card>strong{font-size:25px}.telemetry-foot{flex-wrap:wrap}.telemetry-foot span:last-child{width:100%;margin-left:0;text-align:left}}
 @media(prefers-reduced-motion:reduce){.telemetry-live i{animation:none}.telemetry-track i{transition:none}}
+
+
+/* Three-scene BotPanel panorama, adapted to NOVA platform telemetry */
+.module-panorama{overflow:hidden;margin:18px 0 20px;border:1px solid #dfe5ee;border-radius:15px;background:#fff;box-shadow:0 3px 12px #1b2d5709}
+.module-panorama-visual{position:relative;min-height:245px;overflow:hidden;background:#0b1116;color:#edf3f5}
+.module-panorama-canvas{position:absolute;inset:0;width:100%;height:100%}
+.module-panorama-visual:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0b1116f2 0%,#0b1116d9 37%,#0b111644 75%,#0b111622),linear-gradient(0deg,#080d12b8,transparent 48%)}
+.module-panorama-copy{position:absolute;z-index:1;left:clamp(18px,3vw,34px);top:50%;transform:translateY(-50%);max-width:48%}
+.module-panorama-copy .eyebrow{margin:0 0 10px;color:#a6bbc8;font-size:9px;letter-spacing:.2em}
+.module-panorama-copy h2{margin:0;color:#f0f5f7;font-size:clamp(30px,4vw,48px);font-weight:650;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.module-panorama-copy>p:last-child{margin:7px 0 0;color:#a6b3bb;font-size:11px}
+.module-panorama-readouts{position:absolute;z-index:1;right:24px;bottom:20px;display:grid;gap:8px;min-width:145px}
+.module-panorama-readouts>div{display:flex;justify-content:space-between;gap:14px;padding:7px 9px;border:1px solid #ffffff20;border-radius:6px;background:#0c141bbd;backdrop-filter:blur(8px)}
+.module-panorama-readouts span{color:#8496a1;font-size:8px;letter-spacing:.12em}
+.module-panorama-readouts b{color:#e3edf1;font-size:9px;font-weight:650}
+.module-panorama-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#f9fbfd;border-top:1px solid #e5eaf1}
+.module-panorama-tabs{display:flex;gap:5px}
+.module-panorama-tabs button,.module-panorama-controls>[data-panorama-motion]{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:#7c899e;font:600 9px/1 inherit;letter-spacing:.08em;cursor:pointer}
+.module-panorama-tabs button[aria-pressed=true]{border-color:#dce4f2;background:#fff;color:#344b77;box-shadow:0 2px 5px #20345a0b}
+.module-panorama-tabs button span{font-weight:500;letter-spacing:0}
+.module-panorama-controls>[data-panorama-motion]{border-color:#e1e6ee;background:#fff;color:#68758a}
+.module-panorama-tabs button:focus-visible,.module-panorama-controls button:focus-visible{outline:2px solid #7d9ad2;outline-offset:2px}
+@media(max-width:640px){.module-panorama-visual{min-height:215px}.module-panorama-copy{top:30%;max-width:70%}.module-panorama-readouts{right:12px;bottom:12px;left:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.module-panorama-readouts>div{display:grid;gap:4px;padding:6px}.module-panorama-readouts span{font-size:7px}.module-panorama-readouts b{font-size:9px}.module-panorama-tabs button{padding:0 8px}.module-panorama-tabs button span{display:none}.module-panorama-controls>[data-panorama-motion]{padding:0 8px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.module-panorama-canvas{animation:none}}
+.nova-module-console .module-panorama{border-color:#e4e8f0}
