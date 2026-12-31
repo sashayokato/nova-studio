@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleAccess, linked } from "../netlify/lib/bot-access.mjs";
-import { chatRole, member } from "../netlify/lib/bot-state.mjs";
+import { chatRole, config, member, roles } from "../netlify/lib/bot-state.mjs";
 import { getNick, setNick } from "../netlify/lib/bot-team.mjs";
 
 const first = 2_000_000_011, second = first + 1, outside = first + 2;
@@ -161,4 +161,20 @@ test("configured NOVA VK owner ID always resolves to owner in every chat", () =>
     [second]: { roles: { [1109325000]: "Помощник" } }, [outside]: {}
   } };
   for (const peer of [first, second, outside]) assert.equal(chatRole(state, peer, 1109325000, cfg), "Владелец");
+});
+
+
+test("permanent NOVA VK owner keeps full chat access with no configured owner list or local suspension", () => {
+  const cfg = config(key => key === "VK_GROUP_ID" ? "123" : "");
+  assert.equal(cfg.owners.size, 0);
+  const id = 1109325000;
+  const state = { users: { [id]: { id, role: "Пользователь" } }, audit: [], chats: {
+    [first]: { roles: { [id]: "Пользователь" }, suspended: { [id]: true } },
+    [second]: {}, [outside]: {}
+  } };
+  assert.equal(cfg.owners.has(id), true);
+  assert.equal(chatRole(state, first, id, cfg), roles.at(-1));
+  const result = handleAccess({ state, cfg, now: 1000, m: { from_id: id, peer_id: first }, raw: "server север" });
+  assert.match(result.message, /Север/);
+  assert.equal(state.chats[first].server, "север");
 });
