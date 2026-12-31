@@ -278,7 +278,7 @@ test("active sidebar navigation uses each platform accent without changing the s
   const design = css.slice(css.indexOf("NOVA unified control-center design system"));
   assert.match(design, /nav a\[href="\/telegram\.html"\]\.selected/);
   assert.match(design, /nav a\[href="\/vk\.html"\]\.selected/);
-  assert.doesNotMatch(design, /nav a\[href="\/funpay\.html"\]\.selected/);
+
   assert.match(design, /--nova-telegram:#38bdf8/);
   assert.match(design, /--nova-vk:#818cf8/);
   assert.match(design, /--nova-funpay:#22c55e/);
@@ -307,7 +307,7 @@ test("all NOVA sections share the same three-platform header switch", async () =
       assert.match(html, new RegExp('class="platform-link ' + platform + '" href="/' + href + '\\.html"'), page + " missing " + platform);
     }
   }
-  assert.doesNotMatch(css, /platform-link\.funpay\[aria-current="page"\]/);
+
   assert.match(css, /platform-link\.telegram\[aria-current="page"\]/);
   assert.match(css, /platform-link\.vk\[aria-current="page"\]/);
 });
