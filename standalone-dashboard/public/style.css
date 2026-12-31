@@ -2507,3 +2507,34 @@ body:has(.auth-shell){
 .auth-recovery-link{display:block;margin:14px auto 0;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#8ddbd3;font:inherit;font-size:13px;cursor:pointer}
 .auth-recovery-link:hover,.auth-recovery-link:focus-visible{color:#e5fbf8;background:rgba(141,219,211,.08);border-color:rgba(141,219,211,.2);outline:2px solid transparent}
 .auth-recovery-link:focus-visible{outline:2px solid #8ddbd3;outline-offset:3px}
+
+/* One platform switch shared by every NOVA workspace. */
+:root[data-theme="dark"] .console .platform-link.funpay:hover{
+  color:#dcfce7;background:rgba(34,197,94,.13);
+}
+:root[data-theme="dark"] .console .platform-link.funpay[aria-current="page"]{
+  color:#dcfce7;background:rgba(34,197,94,.15);
+  box-shadow:inset 0 0 0 1px rgba(34,197,94,.2);
+}
+:root[data-theme="light"] .console .platform-switch{
+  border-color:rgba(71,85,105,.16);
+  background:rgba(255,255,255,.72);
+}
+:root[data-theme="light"] .console .platform-link{
+  color:#536171;
+}
+:root[data-theme="light"] .console .platform-link.telegram[aria-current="page"]{
+  color:#075985;background:rgba(14,165,233,.12);
+}
+:root[data-theme="light"] .console .platform-link.vk[aria-current="page"]{
+  color:#3730a3;background:rgba(99,102,241,.12);
+}
+:root[data-theme="light"] .console .platform-link.funpay[aria-current="page"]{
+  color:#166534;background:rgba(34,197,94,.12);
+}
+:root[data-theme="light"] .console .platform-link.funpay:hover{
+  color:#166534;background:rgba(34,197,94,.1);
+}
+@media(max-width:760px){
+  .console .platform-switch{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+}
