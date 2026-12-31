@@ -1949,3 +1949,21 @@ body.nova-botpanel-dashboard{
 :root[data-theme="dark"] body.nova-botpanel-dashboard .feed-platform{
   color:#a8c4c7;
 }
+
+
+/* Mobile navigation: preserve keyboard focus visibility inside the horizontal rail. */
+@media(max-width:760px){
+  .console nav{overscroll-behavior-x:contain;scroll-padding-inline:12px}
+  .console nav a{scroll-snap-align:start}
+}
+.console nav a:focus-visible{
+  position:relative;
+  z-index:2;
+  outline:2px solid var(--acc,#8ddbd3);
+  outline-offset:2px;
+}
+:root[data-theme="dark"] .console nav a:focus-visible{
+  background:#202830;
+  color:#e5f1f2;
+  box-shadow:0 0 0 2px #8ddbd322;
+}
