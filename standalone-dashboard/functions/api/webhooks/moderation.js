@@ -1,3 +1,4 @@
+import { normalizeBotCommand } from "./command-aliases.js";
 async function apiTelegram(token,method,data){const r=await fetch("https://api.telegram.org/bot"+token+"/"+method,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.description||"Telegram API error");return d.result;}
 async function apiVk(token,method,data){const body=new URLSearchParams({access_token:token,v:"5.199",...Object.fromEntries(Object.entries(data).map(([k,v])=>[k,String(v)]))});const r=await fetch("https://api.vk.com/method/"+method,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const d=await r.json();if(!r.ok||d.error)throw Error(d.error?.error_msg||"VK API error");return d.response;}
 async function auditModeration(env,action,platform,chatId,actorId,targetId,reason){
@@ -6,7 +7,7 @@ async function auditModeration(env,action,platform,chatId,actorId,targetId,reaso
  await env.NOVA_DB.prepare("INSERT INTO nova_audit_logs(action,platform,details) VALUES(?,?,?)").bind("moderation."+action,platform,details).run();
 }
 export async function processModeration(env,platform,token,message){
- const raw=String(message?.text||"").trim();const m=raw.match(/^\/(бан|разбан|кик|мут|размут|варн|варны|unban|unwarn|kick|ban|mute|unmute|warn|warns)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]+))?$/iu);if(!m)return null;
+ const raw=normalizeBotCommand(message?.text);const m=raw.match(/^\/(бан|разбан|кик|мут|размут|варн|варны|unban|unwarn|kick|ban|mute|unmute|warn|warns)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]+))?$/iu);if(!m)return null;
  const map={unban:"разбан",kick:"кик",ban:"бан",mute:"мут",unmute:"размут",warn:"варн",warns:"варны"};const command=map[m[1].toLowerCase()]||m[1].toLowerCase();const args=(m[2]||"").trim();
  const chatId=platform==="telegram"?message?.chat?.id:message?.peer_id;const actorId=platform==="telegram"?message?.from?.id:message?.from_id;
  if(!chatId||!actorId)return "Команды модерации доступны только внутри беседы.";
