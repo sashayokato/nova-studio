@@ -114,8 +114,9 @@ export async function onRequest({request,env}){
   }
   return text("ok");
  }catch(error){
-  console.error("NOVA VK webhook error",error?.message);
-  try{await env.NOVA_DB.prepare("INSERT INTO bot_events(platform,event_key,event_type) VALUES(?,?,?)").bind("vk","err-"+crypto.randomUUID(),"error:webhook").run();}catch{}
+  const errorMessage=String(error?.message||"Unknown webhook error").replace(/[\\r\\n\\t]+/g," ").slice(0,180);
+  console.error("NOVA VK webhook error",errorMessage);
+  try{await env.NOVA_DB.prepare("INSERT INTO bot_events(platform,event_key,event_type) VALUES(?,?,?)").bind("vk","err-"+crypto.randomUUID(),"error:webhook: "+errorMessage).run();}catch{}
   return text("retry",500);
  }
 }
