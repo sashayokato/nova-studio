@@ -9,8 +9,10 @@ async function auditModeration(env,action,platform,chatId,actorId,targetId,reaso
 async function resolveModerationTarget(env,platform,token,chatId,value){
  const raw=String(value||"").trim();
  if(/^\d{1,20}$/.test(raw))return raw;
- const username=raw.replace(/^@/,"").replace(/^https?:\/\/(?:t\.me|vk\.com)\//i,"").replace(/^\[id\d+\|/i,"").replace(/\]$/,"").trim();
- if(!/^[a-zA-Z0-9_]{3,64}$/.test(username))return null;
+ let username=raw.replace(/^@/,"").replace(/^https?:\/\/(?:t\.me|vk\.com)\//i,"").split(/[?#/]/,1)[0].replace(/^\[id\d+\|/i,"").replace(/\]$/,"").trim();
+ const numericLink=username.match(/^id(\d{1,20})$/i);
+ if(numericLink)return numericLink[1];
+ if(!/^[a-zA-Z0-9_.]{3,64}$/.test(username))return null;
  const cached=await env.NOVA_DB.prepare("SELECT user_id FROM nova_users WHERE platform=? AND lower(username)=lower(?) LIMIT 1").bind(platform,username).first().catch(()=>null);
  if(cached?.user_id)return String(cached.user_id);
  if(platform==="vk"){try{const users=await apiVk(token,"users.get",{screen_name:username});const id=users?.[0]?.id;if(id)return String(id);}catch{}}
