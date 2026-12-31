@@ -850,10 +850,6 @@ body.nova-botpanel-dashboard{display:block;min-height:100dvh;padding:0;backgroun
 .nova-botpanel-dashboard .console.nova-sidebar-collapsed nav a{justify-content:center;padding:10px 4px}
 .nova-botpanel-dashboard .console.nova-sidebar-collapsed nav a::before{width:17px;height:17px}
 .nova-botpanel-dashboard .console.nova-sidebar-collapsed .nova-sidebar-toggle{transform:rotate(180deg)}
-html[data-nova-theme="ice"] .nova-botpanel-dashboard{--bp-accent:#2679bd}
-html[data-nova-theme="ice"] .nova-botpanel-dashboard .console nav a.selected{background:#e8f4ff;border-color:#cfe8ff;color:#2679bd;box-shadow:inset 2px 0 #2679bd}
-html[data-nova-theme="amber"] .nova-botpanel-dashboard{--bp-accent:#a86b19}
-html[data-nova-theme="amber"] .nova-botpanel-dashboard .console nav a.selected{background:#fff3df;border-color:#f1dfc0;color:#9b6118;box-shadow:inset 2px 0 #c48631}
 @media(max-width:760px){
  .nova-botpanel-dashboard>.console{display:block}
  .nova-botpanel-dashboard .console>aside{position:relative;top:auto;width:100%;height:auto;min-height:0;padding:0 12px;overflow:visible}
@@ -1867,4 +1863,34 @@ body.nova-botpanel-dashboard{
 :root[data-theme="dark"] .nova-module-console button:disabled{
   opacity:.48;
   cursor:not-allowed;
+}
+
+
+/* Dark theme coverage for nested analytics cards and event-feed content. */
+:root[data-theme="dark"] .nova-module-console .activity-chart-card,
+:root[data-theme="dark"] .nova-module-console .activity-feed-card,
+:root[data-theme="dark"] .nova-module-console .activity-type-chip{
+  background:#151e25;
+  border-color:#2c3a43;
+  color:#c3d0d3;
+}
+:root[data-theme="dark"] .nova-module-console .activity-feed-row{
+  border-color:#29363e;
+}
+:root[data-theme="dark"] .nova-module-console .activity-feed-row b,
+:root[data-theme="dark"] .nova-module-console .activity-type-chip b{
+  color:#dce7e9;
+}
+:root[data-theme="dark"] .nova-module-console .activity-feed-row small,
+:root[data-theme="dark"] .nova-module-console .activity-empty,
+:root[data-theme="dark"] .nova-module-console .activity-chart-scale,
+:root[data-theme="dark"] .nova-module-console .activity-type-chip small,
+:root[data-theme="dark"] .nova-module-console .activity-card-head,
+:root[data-theme="dark"] .nova-module-console .activity-card-head span{
+  color:#91a2a8;
+}
+:root[data-theme="dark"] .nova-module-console .activity-window{
+  background:#10181e;
+  border-color:#34444d;
+  color:#aab9be;
 }
