@@ -247,3 +247,27 @@ test("dashboard header provides direct Telegram and VK platform navigation", asy
   assert.match(css, /\.platform-link\.telegram:hover/);
   assert.match(css, /\.platform-link\.vk:hover/);
 });
+
+
+test("NOVA login screen shares the dark glass design and accessible focus states", async () => {
+  const html = await readFile(new URL("../standalone-dashboard/public/index.html", import.meta.url), "utf8");
+  assert.match(html, /class="auth-shell"/);
+  assert.match(css, /body:has\(\.auth-shell\)/);
+  assert.match(css, /\.auth-shell \.panel/);
+  assert.match(css, /\.auth-shell input:focus-visible/);
+  assert.match(css, /\.auth-shell \.primary:focus-visible/);
+});
+
+test("Telegram, VK, settings and FunPay share the same header platform switch", async () => {
+  for (const page of ["telegram", "vk", "settings", "funpay"]) {
+    const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
+    assert.match(html, /class="platform-switch" aria-label="Переключение платформ"/, page + " header is missing platform switch");
+    assert.match(html, /class="platform-link telegram" href="\/telegram\.html"/, page + " missing Telegram shortcut");
+    assert.match(html, /class="platform-link vk" href="\/vk\.html"/, page + " missing VK shortcut");
+  }
+  const telegram = await readFile(new URL("../standalone-dashboard/public/telegram.html", import.meta.url), "utf8");
+  const vk = await readFile(new URL("../standalone-dashboard/public/vk.html", import.meta.url), "utf8");
+  assert.match(telegram, /platform-link telegram[^>]*aria-current="page"/);
+  assert.match(vk, /platform-link vk[^>]*aria-current="page"/);
+  assert.match(css, /\.platform-link\[aria-current="page"\]/);
+});
