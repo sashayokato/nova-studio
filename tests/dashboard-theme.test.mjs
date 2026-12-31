@@ -415,3 +415,12 @@ test("audit journal supports date range filtering in the UI, API and CSV export"
   assert.match(api, /date\(created_at\)<=date\(\?\)/);
   assert.match(js, /query\.set\("auditExport","1"\)/);
 });
+
+
+test("audit date range rejects impossible dates and reversed ranges before querying D1", async () => {
+  const api = await readFile(new URL("../standalone-dashboard/functions/api/integrations.js", import.meta.url), "utf8");
+  assert.match(api, /validAuditDate=value=>\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\/\.test\(value\)/);
+  assert.match(api, /Укажи корректные даты фильтра/);
+  assert.match(api, /Начальная дата не может быть позже конечной/);
+  assert.match(api, /auditFrom&&auditTo&&auditFrom>auditTo/);
+});
