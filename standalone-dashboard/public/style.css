@@ -1923,3 +1923,29 @@ body.nova-botpanel-dashboard{
 :root[data-theme="dark"] .nova-module-console .module-history-tools label>span{
   color:#aab9be;
 }
+
+
+/* Dark theme for compact activity history and legacy event-feed rows. */
+:root[data-theme="dark"] .nova-module-console .type-row,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .type-row,
+:root[data-theme="dark"] .nova-module-console .feed-row,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .feed-row{
+  border-color:#29363e;
+  color:#c3d0d3;
+}
+:root[data-theme="dark"] .nova-module-console .type-row b,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .type-row b,
+:root[data-theme="dark"] .nova-module-console .feed-type,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .feed-type{
+  color:#dce7e9;
+}
+:root[data-theme="dark"] .nova-module-console .chart-axis,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .chart-axis,
+:root[data-theme="dark"] .nova-module-console .feed-row time,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .feed-row time{
+  color:#91a2a8;
+}
+:root[data-theme="dark"] .nova-module-console .feed-platform,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .feed-platform{
+  color:#a8c4c7;
+}
