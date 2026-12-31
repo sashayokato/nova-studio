@@ -4,6 +4,9 @@ import {getBotStore,readEnv,sameSecret} from "../lib/bot-state.mjs";
 export const origin="https://novastudion.netlify.app";
 export const appUrl=origin+"/telegram.html";
 export const endpoint=origin+"/.netlify/functions/telegram";
+
+// Permanent owner identity: rank and Telegram group membership roles never override it.
+export const NOVA_TELEGRAM_OWNER_ID = 5853805443;
 const json=(data,status=200)=>Response.json(data,{status,headers:{
   "Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"
 }});
@@ -180,11 +183,11 @@ async function warningContext(message,action,api){
   }
   const target=member??message.from;
   if(!validUser(target)) return {error:"Выбери участника группы."};
-  if(change || target.id!==message.from.id){
+  if(change && message.from.id!==NOVA_TELEGRAM_OWNER_ID){
     const role=async user=>(await api("getChatMember",{chat_id:message.chat.id,user_id:user.id})).result?.status;
     if(!["creator","administrator"].includes(await role(message.from)))
       return {error:"Нужны права администратора группы. Проверь также права бота."};
-    if(change && !["member","restricted"].includes(await role(target)))
+    if(!["member","restricted"].includes(await role(target)))
       return {error:"Нельзя изменить предупреждения этого участника. Проверь его роль и права бота."};
   }
   return {target:target.id,name:displayName(target)};
