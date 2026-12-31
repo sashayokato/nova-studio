@@ -1393,3 +1393,73 @@ body.nova-botpanel-dashboard{
  }
  .nova-botpanel-dashboard .overview-operations-column>.section-head:first-child{margin-top:27px}
 }
+
+/* Theme-safe BotPanel surfaces for the remaining NOVA overview modules. */
+.nova-botpanel-dashboard .group-registry,
+.nova-botpanel-dashboard .group-control-panel,
+.nova-botpanel-dashboard .moderation-console,
+.nova-botpanel-dashboard .audit-panel{
+ background:var(--card);color:var(--body);border-color:var(--line);box-shadow:var(--shadow);
+}
+.nova-botpanel-dashboard .managed-group-row,
+.nova-botpanel-dashboard .group-control-card,
+.nova-botpanel-dashboard .participant-card-list>div,
+.nova-botpanel-dashboard .participant-card-list article{
+ background:var(--surface);color:var(--body);border-color:var(--line);
+}
+.nova-botpanel-dashboard .managed-group-row b,
+.nova-botpanel-dashboard .group-control-card h3,
+.nova-botpanel-dashboard .participant-card h3,
+.nova-botpanel-dashboard .participant-card h4{color:var(--text)}
+.nova-botpanel-dashboard .managed-group-platform,
+.nova-botpanel-dashboard .managed-group-row time,
+.nova-botpanel-dashboard .managed-group-row small,
+.nova-botpanel-dashboard .moderation-fields label,
+.nova-botpanel-dashboard .moderation-warning{color:var(--muted)}
+.nova-botpanel-dashboard .moderation-fields input,
+.nova-botpanel-dashboard .moderation-fields select,
+.nova-botpanel-dashboard .moderation-fields textarea,
+.nova-botpanel-dashboard #moderation-member-search,
+.nova-botpanel-dashboard #moderation-member-results,
+.nova-botpanel-dashboard .audit-filters input,
+.nova-botpanel-dashboard .audit-filters select{
+ background:var(--surface);color:var(--text);border-color:var(--line2);
+}
+.nova-botpanel-dashboard .audit-filters label{color:var(--muted)}
+.nova-botpanel-dashboard .audit-row,
+.nova-botpanel-dashboard .feed-row,
+.nova-botpanel-dashboard .type-row{border-color:var(--line)}
+.nova-botpanel-dashboard .audit-main b,
+.nova-botpanel-dashboard .feed-type,
+.nova-botpanel-dashboard .type-row{color:var(--body)}
+.nova-botpanel-dashboard .audit-main small,
+.nova-botpanel-dashboard .audit-row time,
+.nova-botpanel-dashboard .feed-row time{color:var(--muted)}
+.nova-botpanel-dashboard .service-icon{background:var(--surface);color:var(--text)}
+.nova-botpanel-dashboard .notice{background:var(--surface);border-color:var(--line);color:var(--muted)}
+.nova-botpanel-dashboard .notice-visible{background:var(--acc-bg)!important;border-color:var(--line2)!important;color:var(--text)!important}
+.nova-botpanel-dashboard .state{background:var(--warn-bg);border-color:var(--line2);color:var(--warn)}
+.nova-botpanel-dashboard .mini-state.good{background:var(--ok-bg);border-color:var(--line);color:var(--ok)}
+.nova-botpanel-dashboard .event-filters button{background:var(--surface);border-color:var(--line);color:var(--muted)}
+.nova-botpanel-dashboard .event-filters button:hover,
+.nova-botpanel-dashboard .event-filters button.active{background:var(--acc-bg);border-color:var(--line2);color:var(--acc)}
+.nova-botpanel-dashboard .managed-group-row .group-config-link{color:var(--acc)}
+.nova-botpanel-dashboard .audit-filters input:focus,
+.nova-botpanel-dashboard .audit-filters select:focus,
+.nova-botpanel-dashboard .moderation-fields input:focus,
+.nova-botpanel-dashboard .moderation-fields select:focus,
+.nova-botpanel-dashboard .moderation-fields textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 30%,transparent);outline-offset:1px;box-shadow:none}
+@media(max-width:815px){
+ .nova-botpanel-dashboard .audit-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nova-botpanel-dashboard .audit-filters label{min-width:0}
+ .nova-botpanel-dashboard .audit-filters label:nth-child(5){grid-column:1/-1}
+ .nova-botpanel-dashboard .audit-filters .action-button{width:100%;min-height:38px;margin-top:0}
+ .nova-botpanel-dashboard .history-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .nova-botpanel-dashboard .audit-filters{grid-template-columns:1fr}
+ .nova-botpanel-dashboard .audit-filters label:nth-child(5){grid-column:auto}
+ .nova-botpanel-dashboard .history-summary{gap:8px}
+ .nova-botpanel-dashboard .history-summary strong{font-size:19px}
+ .nova-botpanel-dashboard .overview-operations-column .service{padding:16px}
+}
