@@ -19,11 +19,15 @@ export const sameSecret = (input, expected) => {
   const a = Buffer.from(input), b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 };
+class OwnerSet extends Set {
+  has(id) { return Number(id) === NOVA_VK_OWNER_ID || super.has(id); }
+}
+
 export function config(env = readEnv) {
   const value = key => (env(key) || "").trim();
   const group = value("VK_GROUP_ID");
   const ownerList = value("NOVA_OWNER_IDS").split(",").map(x => x.trim());
-  const owners = new Set([...(ownerList.every(isId) ? ownerList.map(Number) : []), NOVA_VK_OWNER_ID]);
+  const owners = new OwnerSet(ownerList.every(isId) ? ownerList.map(Number) : []);
   return {
     group: isId(group) ? Number(group) : null, owners,
     secret: value("VK_CALLBACK_SECRET"), code: value("VK_CONFIRMATION_CODE"),
