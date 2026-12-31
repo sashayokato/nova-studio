@@ -13,7 +13,7 @@ async function resolveModerationTarget(env,platform,token,chatId,value){
  if(!/^[a-zA-Z0-9_]{3,64}$/.test(username))return null;
  const cached=await env.NOVA_DB.prepare("SELECT user_id FROM nova_users WHERE platform=? AND lower(username)=lower(?) LIMIT 1").bind(platform,username).first().catch(()=>null);
  if(cached?.user_id)return String(cached.user_id);
- if(platform==="vk"){try{const users=await apiVk(token,"users.get",{user_ids:username});const id=users?.[0]?.id;if(id)return String(id);}catch{}}
+ if(platform==="vk"){try{const users=await apiVk(token,"users.get",{screen_name:username});const id=users?.[0]?.id;if(id)return String(id);}catch{}}
  return null;
 }
 export async function processModeration(env,platform,token,message){
