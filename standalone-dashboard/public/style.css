@@ -648,3 +648,38 @@ body.nova-botpanel-dashboard::before{display:none!important}
  .nova-botpanel-dashboard header h1{font-size:24px}
  .nova-botpanel-dashboard .group-control-toolbar{align-items:stretch;flex-direction:column}
 }
+
+
+/* BotPanel theme controls applied to the NOVA overview */
+.nova-botpanel-dashboard .header-tools{gap:10px}
+.nova-botpanel-dashboard .header-tools .nova-visual-tools{margin:0;padding:5px 7px;gap:6px;min-height:42px;backdrop-filter:blur(12px)}
+.nova-botpanel-dashboard .header-tools .nova-visual-tools label{width:auto;font-size:8px;margin:0 3px}
+.nova-botpanel-dashboard .header-tools .nova-visual-tools select,
+.nova-botpanel-dashboard .header-tools .nova-visual-tools button{min-height:30px;padding:0 9px;font-size:10px}
+:root[data-nova-theme="ice"] body.nova-botpanel-dashboard{
+ --bg:#edf5fa;--card:#fbfdff;--surface:#f0f6fa;--line:#d8e6ef;--line2:#c6dce9;
+ --text:#15283a;--body:#405b70;--muted:#637f93;--dim:#7893a5;
+ --acc:#2674a5;--plot:#4595c2;--mint:#299f9a;--ok:#16836d;--acc-bg:#e2f1fa;
+ --shadow:0 2px 5px #214b6610,0 1px 2px #214b6608
+}
+:root[data-nova-theme="ice"] body.nova-botpanel-dashboard .welcome{background:radial-gradient(circle at 91% 40%,#c9e8f8 0,transparent 24%),linear-gradient(120deg,#fbfdff,#edf7fc)}
+:root[data-nova-theme="ice"] body.nova-botpanel-dashboard .bridge-console{background:linear-gradient(125deg,#fbfdff,#edf7fc 70%,#e3f2fa)}
+:root[data-nova-theme="amber"] body.nova-botpanel-dashboard{
+ --bg:#f8f4ed;--card:#fffdf9;--surface:#f8f3eb;--line:#e9dfd0;--line2:#ded0bc;
+ --text:#302519;--body:#62513d;--muted:#87745d;--dim:#a18d74;
+ --acc:#a36a22;--plot:#c58a3b;--mint:#588d78;--ok:#39795e;--warn:#a65b1e;--acc-bg:#f7ecda;
+ --shadow:0 2px 5px #5e42100d,0 1px 2px #5e421008
+}
+:root[data-nova-theme="amber"] body.nova-botpanel-dashboard .welcome{background:radial-gradient(circle at 91% 40%,#f2dfc1 0,transparent 24%),linear-gradient(120deg,#fffdf9,#faf2e6)}
+:root[data-nova-theme="amber"] body.nova-botpanel-dashboard .bridge-console{background:linear-gradient(125deg,#fffdf9,#faf4e9 70%,#f5ead8)}
+.nova-botpanel-dashboard .nova-visual-tools select,.nova-botpanel-dashboard .nova-visual-tools button{font-weight:650}
+@media(max-width:760px){
+ .nova-botpanel-dashboard .header-tools .nova-visual-tools{padding:4px;gap:4px}
+ .nova-botpanel-dashboard .header-tools .nova-visual-tools label{display:none}
+ .nova-botpanel-dashboard .header-tools .nova-visual-tools select,.nova-botpanel-dashboard .header-tools .nova-visual-tools button{min-height:31px;padding:0 7px;font-size:9px}
+}
+@media(max-width:520px){
+ .nova-botpanel-dashboard .header-tools{gap:5px}
+ .nova-botpanel-dashboard .header-tools .nova-visual-tools button{max-width:38px;overflow:hidden;white-space:nowrap;font-size:0}
+ .nova-botpanel-dashboard .header-tools .nova-visual-tools button::first-letter{font-size:12px}
+}
