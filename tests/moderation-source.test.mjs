@@ -25,3 +25,7 @@ test("moderation — username target lookup is platform-scoped and case-insensit
   assert.match(source, /WHERE platform=\? AND lower\(username\)=lower\(\?\) LIMIT 1/);
   assert.match(source, /if\(platform===\"vk\"\).*?users\.get/s);
 });
+
+test("moderation — getban does not report expired local bans as active", () => {
+  assert.match(source, /kind='ban' AND active=1 AND \\(expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP\\)/);
+});
