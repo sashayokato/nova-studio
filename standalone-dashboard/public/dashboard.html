@@ -11,16 +11,19 @@
 <div class="bridge-actions"><a class="bridge-action" href="/vk.html">Настроить VK <i>↗</i></a><a class="bridge-action" href="/telegram.html">Настроить Telegram <i>↗</i></a><a class="bridge-action" href="/vk.html#chat-protection">Защита чатов <i>↗</i></a><a class="bridge-action" href="/users.html">Пользователи <i>↗</i></a></div>
 <div class="bridge-toggles"><button class="action-button quick-toggle" type="button" data-quick-toggle="vk" hidden>Приостановить VK</button><button class="action-button quick-toggle" type="button" data-quick-toggle="telegram" hidden>Приостановить Telegram</button></div>
 </div></section>
-<section class="panorama-panel" aria-label="Панорамный статус NOVA">
-  <div class="panorama-heading"><div><p class="eyebrow">BOTPANEL INSPIRED / LIVE PANORAMA</p><h2>Панорама системы</h2><p class="muted">Три обзорных индикатора по фактическим данным NOVA.</p></div><span class="panorama-live"><i></i> LIVE TELEMETRY</span></div>
-  <div class="panorama-grid">
-    <article class="panorama-view panorama-star"><div class="panorama-visual"><span class="panorama-orbit"></span><span class="panorama-core">✦</span><span class="panorama-value" id="panorama-bots-value">— / 2</span></div><div class="panorama-copy"><span class="panorama-index">01 / PLATFORM STATUS</span><h3>Боты онлайн</h3><p id="panorama-bots-detail">Ожидание статуса интеграций</p></div></article>
-    <article class="panorama-view panorama-rings"><div class="panorama-visual"><span class="panorama-orbit"></span><span class="panorama-core">◎</span><span class="panorama-value" id="panorama-events-value">—</span></div><div class="panorama-copy"><span class="panorama-index">02 / EVENT STREAM</span><h3>Поток событий</h3><p id="panorama-events-detail">События за последние 5 минут</p></div></article>
-    <article class="panorama-view panorama-poly"><div class="panorama-visual"><span class="panorama-orbit"></span><span class="panorama-core">⬡</span><span class="panorama-value" id="panorama-shield-value">—</span></div><div class="panorama-copy"><span class="panorama-index">03 / CHAT SECURITY</span><h3>Защищённые чаты</h3><p id="panorama-shield-detail">Активные правила защиты</p></div></article>
+<div id="nova-scene-slot">
+<section id="nova-monitor-scene" aria-label="Панорама мониторинга NOVA" aria-roledescription="Карусель">
+  <div class="nova-scene-sky" id="nova-scene-sky">
+    <canvas id="nova-terrain" aria-hidden="true"></canvas>
+    <div class="nova-scene-readout"><div class="nova-scene-title" id="nova-scene-title">PLATFORM STATUS</div><div class="nova-scene-value" id="nova-scene-value">— / 2</div><div id="nova-scene-note">Состояние ботов NOVA</div></div>
+    <dl id="nova-scene-facts"><div><dt>VK BOT</dt><dd id="nova-scene-vk">—</dd></div><div><dt>TELEGRAM BOT</dt><dd id="nova-scene-tg">—</dd></div><div><dt>СОБЫТИЯ / 5 МИН</dt><dd id="nova-scene-events">—</dd></div></dl>
   </div>
-  <div class="panorama-foot"><span>DATA SOURCE · NOVA API</span><span id="panorama-updated">Ожидание первого обновления</span><span>NO SIMULATED METRICS</span></div>
-</section>
-<section class="command-deck" aria-label="Палуба быстрого управления">
+  <div class="nova-scene-bar">
+    <button type="button" id="nova-scene-prev" aria-label="Предыдущий экран">‹</button><button type="button" id="nova-scene-next" aria-label="Следующий экран">›</button><div class="nova-scene-ruler"></div>
+    <div id="nova-scene-tabs" role="group" aria-label="Показатели"><button type="button" data-nova-scene="0" aria-pressed="true"><b>01</b><span>Боты</span></button><button type="button" data-nova-scene="1" aria-pressed="false"><b>02</b><span>События</span></button><button type="button" data-nova-scene="2" aria-pressed="false"><b>03</b><span>Защита</span></button></div>
+    <div class="nova-scene-ruler"></div><button type="button" id="nova-scene-motion" aria-label="Анимация панорамы" aria-pressed="true">Ⅱ</button><button type="button" id="nova-scene-expand" aria-label="Развернуть панораму">⛶</button>
+  </div>
+</section></div><dialog id="nova-scene-theatre" aria-label="Панорама NOVA"></dialog><section class="command-deck" aria-label="Палуба быстрого управления">
 <div class="deck-heading"><div><p class="eyebrow">FLIGHT DECK / COMMAND INTERFACE</p><h2>Палуба управления</h2><span>Быстрый доступ к системам корабля NOVA</span></div><div class="deck-radar"><i></i><b>N</b><em></em></div></div>
 <div class="deck-grid">
 <a class="deck-control primary-control" href="/vk.html"><span class="deck-icon">VK</span><span><b>VK CONTROL</b><small>Управление платформой</small></span><i>↗</i></a>
