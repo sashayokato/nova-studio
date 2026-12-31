@@ -1,8 +1,25 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0e"><title>NOVA — Настройки и безопасность</title><link rel="stylesheet" href="/style.css"></head>
-<body><main class="console"><aside><div class="brand"><div class="mark">N</div><div><b>NOVA</b><span>CONTROL CENTER</span></div></div><nav aria-label="Основная навигация"><a  href="/dashboard.html">Обзор</a><a  href="/vk.html">VK BOT</a><a  href="/telegram.html">TELEGRAM BOT</a><a  href="/users.html">Пользователи</a><a  href="/admins.html">Администраторы</a><a class="selected" href="/settings.html">Настройки</a></nav><div class="side-bottom"><span class="owner-chip"><i></i> Nova · Владелец</span><button id="logout" class="ghost">Выйти ↗</button></div></aside>
+<body><main class="console"><aside><div class="brand"><div class="mark">N</div><div><b>NOVA</b><span>CONTROL CENTER</span></div></div><nav aria-label="Основная навигация"><a  href="/dashboard.html">Обзор</a><a  href="/vk.html">VK BOT</a><a  href="/telegram.html">TELEGRAM BOT</a><a  href="/users.html">Пользователи</a><a href="/server.html">Сервер</a><a  href="/admins.html">Администраторы</a><a class="selected" href="/settings.html">Настройки</a></nav><div class="side-bottom"><span class="owner-chip"><i></i> Nova · Владелец</span><button id="logout" class="ghost">Выйти ↗</button></div></aside>
 <section class="main"><header><div><p class="eyebrow">OWNER WORKSPACE / НАСТРОЙКИ</p><h1>Настройки и безопасность</h1></div><div class="online"><i></i><span id="session-state">Проверка сессии…</span></div></header>
 <div class="welcome"><div><p class="eyebrow">NOVA INFRASTRUCTURE / 03</p><h2>Настройки и безопасность</h2><p class="muted">Для шифрования токенов добавь в Cloudflare Pages → Settings → Variables and Secrets секрет NOVA_ENCRYPTION_KEY. Значение — случайная длинная строка не менее 32 символов. Не публикуй её и не отправляй в чат. Токены Telegram/VK вводятся только в соответствующих разделах панели.</p></div><div class="orb">03</div></div>
+<section class="command-deck server-command-deck" aria-label="Навигация по NOVA">
+<div class="deck-heading"><div><p class="eyebrow">NOVA CONTROL / MODULE NAVIGATION</p><h2>Центр управления</h2><span>Быстрый переход к основным инструментам</span></div><div class="deck-radar"><i></i><b>N</b><em></em></div></div>
+<div class="deck-grid server-deck">
+<a class="deck-control" href="/dashboard.html"><span class="deck-icon">⌂</span><span><b>ОБЗОР</b><small>Главная панель и состояние систем</small></span><i>↗</i></a>
+<a class="deck-control" href="/server.html"><span class="deck-icon">◈</span><span><b>СЕРВЕР</b><small>Чаты, защита и модерация серверов</small></span><i>↗</i></a>
+<a class="deck-control" href="/game.html"><span class="deck-icon">✧</span><span><b>ИГРОВОЙ СЕРВЕР</b><small>Игровая инфраструктура</small></span><i>↗</i></a>
+<a class="deck-control" href="/users.html"><span class="deck-icon">◎</span><span><b>ПОЛЬЗОВАТЕЛИ</b><small>Реестр и доступ участников</small></span><i>↗</i></a>
+<a class="deck-control" href="/tickets.html"><span class="deck-icon">▤</span><span><b>ОБРАЩЕНИЯ</b><small>Поддержка и заявки игроков</small></span><i>↗</i></a>
+<a class="deck-control" href="/factions.html"><span class="deck-icon">⚑</span><span><b>ФРАКЦИИ И ЗАЯВКИ</b><small>Набор и решения по заявкам</small></span><i>↗</i></a>
+<a class="deck-control" href="/admins.html"><span class="deck-icon">♙</span><span><b>АДМИНИСТРАТОРЫ</b><small>Роли и права доступа</small></span><i>↗</i></a>
+<a class="deck-control" href="/audit.html"><span class="deck-icon">≋</span><span><b>ЖУРНАЛ АУДИТА</b><small>История действий и безопасности</small></span><i>↗</i></a>
+<a class="deck-control" href="/settings.html"><span class="deck-icon">⚙</span><span><b>НАСТРОЙКИ</b><small>Безопасность и параметры NOVA</small></span><i>↗</i></a>
+<a class="deck-control" href="/telegram.html"><span class="deck-icon">TG</span><span><b>TELEGRAM BOT</b><small>Управление Telegram-интеграцией</small></span><i>↗</i></a>
+<a class="deck-control" href="/vk.html"><span class="deck-icon">VK</span><span><b>VK BOT</b><small>Управление сообществом VK</small></span><i>↗</i></a>
+</div><div class="deck-status"><span><i></i> NOVA CONTROL READY</span><span>MODULES · 11</span><span>SECURE OWNER CHANNEL</span></div>
+</section>
+
 <div class="section-head"><h2>Состояние раздела</h2><span class="muted" id="checked-at">Проверка…</span></div>
 <div class="metrics"><article class="metric"><span class="metric-label">ПОДКЛЮЧЕНИЕ</span><strong class="dim">Не настроено</strong><small>Нет активного API-соединения</small></article><article class="metric"><span class="metric-label">ДЕЙСТВИЯ</span><strong class="dim">Недоступны</strong><small>Ожидается серверная интеграция</small></article><article class="metric"><span class="metric-label">ДОСТУП</span><strong id="panel-status">Проверка</strong><small id="panel-detail">Проверяем авторизацию</small></article></div>
 <article class="security-card section-card"><div><b>Следующий этап</b><p class="muted">Подключить платформенный API, проверить соединение и только затем включить реальные операции. Пока никакие команды, блокировки или изменения на стороне платформ не отправляются.</p></div><span class="mini-state" id="security-state">Проверка…</span></article>
