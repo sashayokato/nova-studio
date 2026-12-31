@@ -297,4 +297,7 @@ test("owner password recovery is token-gated, rate-limited and revokes all sessi
   assert.match(auth, /must_change=0/);
   assert.match(auth, /body\.newPassword\.length<12/);
   assert.match(auth, /diff!==0/);
+  assert.match(auth, /owner_recovery_used/);
+  assert.match(auth, /INSERT OR IGNORE INTO owner_recovery_used/);
+  assert.match(auth, /уже использован/);
 });
