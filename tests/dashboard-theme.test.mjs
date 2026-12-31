@@ -564,6 +564,15 @@ test("alternate moderation commands reset warnings and expose scoped audit logs"
   assert.match(aliases, /clearwarn/);
 });
 
+test("moderation activity and nickname history commands use recorded chat data", async () => {
+  const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+  assert.match(moderation, /command==="onlinelist"\|\|command==="inactivelist"/);
+  assert.match(moderation, /last_seen>=datetime\('now','-15 minutes'\)/);
+  assert.match(moderation, /last_seen<datetime\('now','-30 days'\)/);
+  assert.match(moderation, /CREATE TABLE IF NOT EXISTS nova_nick_history/);
+  assert.match(moderation, /command==="nickhistory"/);
+});
+
 test("quiet mode is gated and enforced by both bot webhooks", async () => {
   const moderation = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
   const protection = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-protection.js", import.meta.url), "utf8");
