@@ -1241,3 +1241,30 @@ body{background:var(--bp-bg);color:var(--bp-text);font-family:Inter,"Segoe UI Va
 :root[data-nova-mode="light"] .console .module-history-row b,:root[data-nova-mode="light"] .console .activity-feed-row b{color:#35435b}
 :root[data-nova-mode="light"] .console .module-history-row small,:root[data-nova-mode="light"] .console .activity-feed-row small{color:#98a3b2}
 :root[data-nova-mode="light"] .console input,:root[data-nova-mode="light"] .console select,:root[data-nova-mode="light"] .console textarea{background:#fff;color:#26344b;border-color:#dce1eb}
+
+
+/* Compact BotPanel-style appearance dock in every module header */
+.console .main>.header-tools .nova-visual-tools{
+  margin:0;padding:7px 9px;gap:7px;flex-wrap:nowrap;border-radius:10px;
+  background:color-mix(in srgb,var(--panel,#12161b) 88%,transparent);
+}
+.console .main>.header-tools .nova-visual-tools label{font-size:8px;white-space:nowrap}
+.console .main>.header-tools .nova-visual-tools select,
+.console .main>.header-tools .nova-visual-tools button{min-height:32px;padding:0 9px;font-size:10px}
+.console .main>.header-tools .nova-visual-tools .nova-brightness{width:76px;height:4px;margin:0;accent-color:var(--bp-accent,#9baebb);cursor:pointer}
+.console .main>.header-tools .nova-visual-tools .nova-brightness-label{margin-left:3px}
+.console .main>.header-tools .nova-visual-tools #nova-mode{min-height:32px}
+@media(max-width:1100px){
+  .console>.main>header{align-items:flex-start;flex-wrap:wrap}
+  .console .header-tools{width:100%;justify-content:flex-start;flex-wrap:wrap}
+  .console .main>.header-tools .nova-visual-tools{order:0;max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:760px){
+  .console .main>.header-tools .nova-visual-tools{width:100%;gap:7px;padding:8px;justify-content:flex-start}
+  .console .main>.header-tools .nova-visual-tools label{width:auto}
+  .console .main>.header-tools .nova-visual-tools .nova-brightness{width:68px;flex:0 1 68px}
+  .console .main>.header-tools .nova-visual-tools select,
+  .console .main>.header-tools .nova-visual-tools button{flex:0 1 auto}
+}
+:root[data-nova-mode="light"] .console .main>.header-tools .nova-visual-tools{background:#fff;border-color:#e4e8f0}
+:root[data-nova-mode="light"] .console .main>.header-tools .nova-visual-tools label{color:#8491a8}
