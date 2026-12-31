@@ -19,7 +19,6 @@ const bank = ["🏦 Банк","банк"];
 const transfer = ["💸 Перевод","как перевести"];
 const amountButton = n=>["💰 "+n,"сумма "+n,"primary"];
 const menus = {
-  owner: [[["🌐 Вход на сайт","вход","primary"]],[["💬 Чаты VK","чаты","primary"],["📚 Известные","известные"]],[["⛔ Блокировки","блокировки"],["🔐 Как блокировать","владелец"]],[["📝 Ошибки","ошибки"],home]],
   main: [[profile,money],[prize,games],[family,transfer],[["🏆 Топ","топ"],["📊 Статистика","стата"]],[helpButton]],
   room: [[group,control],[team,family],[profile,money],[prize,games],[helpButton]],
   profile: [[["🪪 Мой ID","getid"],["🏆 Топ","топ"]],[money,prize],[["📊 Статистика","стата"],family],helpNav],
@@ -41,7 +40,6 @@ const menus = {
   guide: [[["💬 Чат и ники","ники"],["🛡 Модерация","санкции"]],[["🔑 Права","права"],["⚙ Привязка","серверы"]],[["💰 Экономика","экономика"],["🏠 Семьи","семья помощь"]],[["📖 Формат справки","хелпрежим"],["🌐 Ссылки","info"]],back],
   logs: [[["🔇 История мутов","mutelogs"],["⛔ История банов","логбан"]],[["👟 Кики","логкик"],["👑 Роли","логадм"]],[["📩 Входы","invlogs"],["🕒 Неактивные","inactivelist"]],[control,home]]
 };
-menus.ownerMain=[...menus.main.slice(0,-1),[helpButton,["🔐 Владелец","владелец","primary"]]];
 // Older VK clients sometimes deliver a text button without its payload.
 // Match the entire label, not a prefix of a normal message.
 const normalized = s=>s.replace(/\uFE0F/g,"").trim().replace(/\s+/g," ").toLowerCase().replace(/ё/g,"е");
