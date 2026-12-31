@@ -2576,3 +2576,59 @@ body:has(.auth-shell){
   .console>aside>nav[aria-label="Основная навигация"]>a{gap:9px}
   .console>aside>nav[aria-label="Основная навигация"]>a::before{flex-basis:18px;width:18px}
 }
+
+
+/* BotPanel-inspired motion layer: restrained entrance, status pulse and tactile controls. */
+@keyframes nova-panel-appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes nova-panel-spin{to{transform:rotate(360deg)}}
+@keyframes nova-panel-pulse{0%,100%{box-shadow:0 0 0 0 rgba(115,220,193,0)}50%{box-shadow:0 0 0 6px rgba(115,220,193,.10)}}
+@keyframes nova-panel-glint{0%{background-position:140% 0}100%{background-position:-40% 0}}
+.nova-botpanel-dashboard .metric,
+.nova-botpanel-dashboard .bot-widget,
+.nova-botpanel-dashboard .overview-dashboard>section,
+.nova-botpanel-dashboard .overview-dashboard>article{
+  animation:nova-panel-appear .48s cubic-bezier(.2,.7,.2,1) both;
+}
+.nova-botpanel-dashboard .bot-metrics>.metric:nth-child(2){animation-delay:45ms}
+.nova-botpanel-dashboard .bot-metrics>.metric:nth-child(3){animation-delay:90ms}
+.nova-botpanel-dashboard .bot-metrics>.metric:nth-child(4){animation-delay:135ms}
+.nova-botpanel-dashboard .bot-widget:nth-child(2){animation-delay:75ms}
+.nova-botpanel-dashboard .metric,
+.nova-botpanel-dashboard .bot-widget{
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background-color .22s ease;
+}
+.nova-botpanel-dashboard .metric:hover,
+.nova-botpanel-dashboard .bot-widget:hover{
+  transform:translateY(-3px);
+  border-color:color-mix(in srgb,var(--nova-telegram) 28%,var(--nova-border));
+  box-shadow:0 16px 38px rgba(0,0,0,.19);
+}
+.nova-botpanel-dashboard .widget-dot.active{animation:nova-panel-pulse 2.4s ease-in-out infinite}
+.nova-botpanel-dashboard .refresh-control.is-loading>span{display:inline-block;animation:nova-panel-spin .8s linear infinite}
+.nova-botpanel-dashboard #nova-scene-motion,
+.nova-botpanel-dashboard #nova-scene-prev,
+.nova-botpanel-dashboard #nova-scene-next,
+.nova-botpanel-dashboard #nova-scene-expand{
+  transition:transform .18s ease,background .18s ease,border-color .18s ease;
+}
+.nova-botpanel-dashboard #nova-scene-motion:hover,
+.nova-botpanel-dashboard #nova-scene-prev:hover,
+.nova-botpanel-dashboard #nova-scene-next:hover,
+.nova-botpanel-dashboard #nova-scene-expand:hover{transform:translateY(-1px)}
+.nova-botpanel-dashboard .platform-link{transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.nova-botpanel-dashboard .platform-link:hover{transform:translateY(-1px)}
+@media(prefers-reduced-motion:reduce){
+  .nova-botpanel-dashboard .metric,
+  .nova-botpanel-dashboard .bot-widget,
+  .nova-botpanel-dashboard .overview-dashboard>section,
+  .nova-botpanel-dashboard .overview-dashboard>article,
+  .nova-botpanel-dashboard .widget-dot.active,
+  .nova-botpanel-dashboard .refresh-control.is-loading>span{animation:none!important}
+  .nova-botpanel-dashboard .metric,
+  .nova-botpanel-dashboard .bot-widget,
+  .nova-botpanel-dashboard #nova-scene-motion,
+  .nova-botpanel-dashboard #nova-scene-prev,
+  .nova-botpanel-dashboard #nova-scene-next,
+  .nova-botpanel-dashboard #nova-scene-expand,
+  .nova-botpanel-dashboard .platform-link{transition:none!important}
+}
