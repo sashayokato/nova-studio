@@ -1489,3 +1489,74 @@ body.nova-botpanel-dashboard{
 }
 .nova-botpanel-dashboard .participant-card-list .muted,
 .nova-botpanel-dashboard .participant-card-feedback{color:var(--muted)}
+
+
+/* BotPanel light/dark tokens for NOVA telemetry, activity and event archive. */
+.console .module-telemetry,
+.console .module-activity,
+.console .module-event-history{
+  background:var(--card);color:var(--body);border-color:var(--line);box-shadow:var(--shadow);
+}
+.console .module-telemetry-head h2,
+.console .module-activity-head h2,
+.console .module-history-head h2{color:var(--text)}
+.console .module-telemetry-head .eyebrow,
+.console .module-activity-head .eyebrow,
+.console .module-history-head .eyebrow,
+.console .module-telemetry-head>div>span,
+.console .module-activity-head>div>span,
+.console .module-history-head>div>span{color:var(--muted)}
+.console .telemetry-card,
+.console .activity-chart-card,
+.console .activity-feed-card,
+.console .module-history-tools{
+  background:var(--surface);color:var(--body);border-color:var(--line);
+}
+.console .telemetry-card-top,
+.console .telemetry-card-top b,
+.console .telemetry-card>small,
+.console .telemetry-foot,
+.console .telemetry-foot b,
+.console .activity-card-head,
+.console .activity-card-head span,
+.console .activity-chart-scale,
+.console .activity-feed-row small,
+.console .activity-empty,
+.console .activity-type-chip b,
+.console .activity-type-chip small,
+.console .module-history-tools label>span,
+.console .module-history-row small,
+.console .history-count,
+.console .module-history-pager>span{color:var(--muted)}
+.console .telemetry-card>strong,
+.console .module-history-row b,
+.console .activity-feed-row b{color:var(--text)}
+.console .telemetry-track{background:var(--track)}
+.console .telemetry-foot,
+.console .activity-feed-row,
+.console .module-history-row,
+.console .module-history-pager,
+.console .module-event-dialog dt,
+.console .module-event-dialog dd{border-color:var(--line)}
+.console .activity-type-chip,
+.console .history-count{background:var(--surface);border-color:var(--line)}
+.console .module-history-tools input,
+.console .module-history-tools select{background:var(--card);color:var(--text);border-color:var(--line2)}
+.console .module-event-dialog{background:var(--card);color:var(--text);border-color:var(--line);box-shadow:var(--shadow)}
+.console .module-event-dialog dt{color:var(--muted)}
+.console .module-event-dialog dd{color:var(--body)}
+.console .module-event-dialog-head .eyebrow{color:var(--muted)}
+.console .module-panorama{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.console .module-panorama-controls{background:var(--surface);border-color:var(--line)}
+.console .module-panorama-tabs button,
+.console .module-panorama-controls>[data-panorama-motion]{color:var(--muted)}
+.console .module-panorama-tabs button[aria-pressed=true],
+.console .module-panorama-controls>[data-panorama-motion]{background:var(--card);border-color:var(--line);color:var(--body);box-shadow:none}
+.console .module-panorama-tabs button:focus-visible,
+.console .module-panorama-controls button:focus-visible{outline-color:var(--acc)}
+@media(max-width:760px){
+  .console .module-telemetry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .console .module-telemetry-grid{grid-template-columns:1fr}
+}
