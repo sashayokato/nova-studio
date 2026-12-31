@@ -424,3 +424,15 @@ test("audit date range rejects impossible dates and reversed ranges before query
   assert.match(api, /Начальная дата не может быть позже конечной/);
   assert.match(api, /auditFrom&&auditTo&&auditFrom>auditTo/);
 });
+
+
+test("audit date controls prevent reversed ranges before requests and exports", async () => {
+  const js = await readFile(new URL("../standalone-dashboard/public/audit.js", import.meta.url), "utf8");
+  assert.match(js, /function syncDateBounds\(\)/);
+  assert.match(js, /to\.min=from\.value/);
+  assert.match(js, /from\.max=to\.value/);
+  assert.match(js, /function validDateRange\(\)/);
+  assert.match(js, /Начальная дата позже конечной/);
+  assert.match(js, /async function load\(\)\{if\(state\.busy\|\|!validDateRange\(\)\)return;/);
+  assert.match(js, /async function exportAudit\(\)\{if\(!validDateRange\(\)\)return;/);
+});
