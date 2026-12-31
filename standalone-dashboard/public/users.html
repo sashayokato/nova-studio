@@ -20,6 +20,7 @@
 <div class="directory-controls"><div class="platform-switch" role="group" aria-label="Платформа пользователей"><button type="button" class="platform-chip selected" data-user-platform="all">Все платформы</button><button type="button" class="platform-chip" data-user-platform="vk">VK</button><button type="button" class="platform-chip" data-user-platform="telegram">Telegram</button></div><label class="directory-search">Поиск пользователя<input id="user-search" type="search" placeholder="Имя, ник или username"></label><label class="directory-search">Сортировка<select id="user-sort"><option value="activity">Сначала активные</option><option value="warnings">Больше предупреждений</option><option value="name">По имени А—Я</option></select></label><select id="user-platform" hidden aria-hidden="true"><option value="">Все платформы</option><option value="vk">vk</option><option value="telegram">telegram</option></select></div>
 <p class="directory-feedback" id="users-message" role="status">Загрузка данных…</p>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>ПЛАТФОРМА</th><th>ПОЛЬЗОВАТЕЛЬ</th><th>СООБЩЕНИЙ</th><th>ПОСЛЕДНЯЯ АКТИВНОСТЬ</th><th>СТАТУС</th><th>ПРЕДУПРЕЖДЕНИЯ</th><th>СООБЩЕНИЯ VK</th><th>ДЕЙСТВИЯ</th></tr></thead><tbody id="users-body"><tr><td colspan="8">Загрузка…</td></tr></tbody></table></div>
+<div id="users-pagination" class="directory-pagination" aria-label="Страницы пользователей"></div>
 </article>
 </div>
 <div id="directory-groups" class="directory-panel" hidden>
