@@ -473,7 +473,16 @@ body::after{opacity:.24;background-image:radial-gradient(1px 1px at 8% 18%,#d9ff
 @media(prefers-reduced-motion:reduce){.nova-visual-tools{backdrop-filter:none}}
 
 
-/* NOVA overview — BotPanel-inspired workspace */
+/* Unified NOVA appearance tokens and motion behaviour across every module */
+:root[data-nova-theme="silver"]{--teal:#b9c7d2;--glow:#9baebb;--nova-theme-accent:#8997a5}
+:root[data-nova-theme="ice"]{--nova-theme-accent:#4a91c8}
+:root[data-nova-theme="amber"]{--nova-theme-accent:#b77b31}
+:root[data-nova-theme="ice"] .console nav a.selected{border-color:#477d9a;color:#a9d9f0;background:#477d9a20;box-shadow:inset 2px 0 #72b9eb}
+:root[data-nova-theme="amber"] .console nav a.selected{border-color:#8a613d;color:#e3bd83;background:#8a613d20;box-shadow:inset 2px 0 #d8a65f}
+:root[data-nova-theme="silver"] .console nav a.selected{border-color:#53616b;color:#e2e8ed;background:#8997a51c;box-shadow:inset 2px 0 #9baebb}
+:root.nova-motion-paused *,:root.nova-motion-paused *::before,:root.nova-motion-paused *::after{animation-play-state:paused!important}
+#nova-panel-sky{opacity:var(--nova-glow-opacity,.75)}
+\n/* NOVA overview — BotPanel-inspired workspace */
 body.nova-botpanel-dashboard{
   color-scheme:light;
   --bg:#f5f7fb;--card:#fff;--card2:#fff;--surface:#f6f8fc;--line:#e4e8f0;--line2:#dce1eb;
