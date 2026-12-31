@@ -445,3 +445,11 @@ test("audit CSV neutralizes spreadsheet formula injection in exported fields", a
   assert.match(js, /text="'"\+text/);
   assert.match(js, /replace\(\/"\/g,'""'\)/);
 });
+
+
+test("dashboard audit CSV neutralizes spreadsheet formula injection", () => {
+  assert.match(dashboard, /const quote=value=>\{let text=String\(value\?\?\"\"\);/);
+  assert.match(dashboard, /\[=\+@-\]/);
+  assert.match(dashboard, /text=\"'\"\+text/);
+  assert.match(dashboard, /replace\(\/\"\/g,'\"\"'\)/);
+});
