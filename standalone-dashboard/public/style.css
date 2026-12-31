@@ -1967,3 +1967,22 @@ body.nova-botpanel-dashboard{
   color:#e5f1f2;
   box-shadow:0 0 0 2px #8ddbd322;
 }
+
+
+/* Native dialog controls must follow NOVA's dark palette, including browser widgets. */
+:root[data-theme="dark"] .warning-history-dialog,
+:root[data-theme="dark"] .module-event-dialog{
+  color-scheme:dark;
+  overscroll-behavior:contain;
+}
+:root[data-theme="dark"] .warning-history-dialog input,
+:root[data-theme="dark"] .warning-history-dialog select,
+:root[data-theme="dark"] .warning-history-dialog textarea,
+:root[data-theme="dark"] .module-event-dialog input,
+:root[data-theme="dark"] .module-event-dialog select,
+:root[data-theme="dark"] .module-event-dialog textarea{
+  color-scheme:dark;
+  background-color:#0d151b;
+  border-color:#34444d;
+  color:#e5eff0;
+}
