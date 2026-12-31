@@ -140,7 +140,6 @@ export function handle(state, m, cfg, now) {
   const result=route(state,m,cfg,now);
   if(result?.menu==="main") {
     if(Number(m.peer_id)>2e9) result.menu="room";
-    else if(cfg.owners.has(Number(m.from_id))) result.menu="ownerMain";
   }
   return result;
 }
@@ -198,7 +197,7 @@ function route(state, m, cfg, now) {
       "\n"+role+" · уровень "+(Math.floor(user.xp/100)+1)+"\n"+"▰".repeat(Math.floor(xp/10))+"▱".repeat(10-Math.floor(xp/10))+"  "+xp+" / 100 XP"+
       "\n\n💎 "+user.coins+" NOVA Coins · "+(user.lastDaily===today?"приз получен":"приз +100 доступен")+
       (chat?"\n\n/start · /правила · /состав · /управление":"\n\n/профиль · /игры · /семья · /баланс")+
-      "\nВсе разделы — /помощь."+(owner&&!chat?"\n🔐 /чаты · /блокировки":""),chat?"room":owner?"ownerMain":"main");
+      "\nВсе разделы — /помощь.",chat?"room":"main");
   }
   const page=guide(raw,user);
   if(page) {
