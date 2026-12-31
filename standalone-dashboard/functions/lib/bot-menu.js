@@ -48,6 +48,7 @@ for(const rows of Object.values(menus)) for(const [label,cmd] of rows.flat()) {
 }
 export const labelCommand = label=>typeof label==="string"?byLabel.get(normalized(label)):undefined;
 
+const commandAliases = {"ежедневно":"/дейлик","как перевести":"/перевод"};
 export function keyboard(name,inline=true) {
   const match = /^confirm:(\d{6})$/.exec(name);
   const approval = /^approve:(\d{6})$/.exec(name);
@@ -57,7 +58,7 @@ export function keyboard(name,inline=true) {
   return JSON.stringify({
     inline:true,
     buttons:rows.map(row=>row.map(([label,cmd,color])=>({
-      action:{type:"callback",label,payload:JSON.stringify({cmd:cmd.startsWith("/")?cmd:"/"+cmd})},...(color?{color}:{})
+      action:{type:"callback",label,payload:JSON.stringify({cmd:commandAliases[cmd]||(cmd.startsWith("/")?cmd:"/"+cmd)})},...(color?{color}:{})
     })))
   });
 }
@@ -76,6 +77,7 @@ const submenuHelp = {
   "война": ["⚔ Войны семей\nРаздел семейных войн и их правил.","family"],
   "семья топ": ["🏆 Топ семей\nРейтинг семей NOVA.","family"],
   "семья помощь": ["🔑 Управление семьёй\nКоманды и права руководства семьи.","family"],
+  "как перевести": ["💸 Перевод\nВ личном сообщении укажи ID получателя и сумму: /перевод ID сумма.","money"],
   "банк": ["🏦 Банк NOVA Coins\nВ меню доступны действия пополнения, снятия и перевода.","bank"],
   "бизнес": ["🏪 Бизнес NOVA\nУправление бизнесом, аукционом и магазином.","business"],
   "магазин": ["💠 Магазин NOVA\nРаздел покупок и игровых предметов.","business"],
