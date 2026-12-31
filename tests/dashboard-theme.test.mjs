@@ -137,3 +137,15 @@ test("native user and event dialogs keep browser controls in dark mode", () => {
   assert.ok(dark.includes("background:#111b22"));
   assert.ok(dark.includes("@media(max-width:520px)"));
 });
+
+
+test("dark native controls, file pickers, placeholders and scrollbars stay on palette", () => {
+  const dark = css.slice(css.indexOf("/* Final dark control pass"));
+  for (const selector of ["input,select,textarea", "select option", "input[type=file]", "::file-selector-button", ":focus-visible", ":disabled", "::-webkit-scrollbar-thumb"]) {
+    assert.ok(dark.includes(selector), "dark control styling missing " + selector);
+  }
+  assert.match(dark, /color-scheme:dark/);
+  assert.match(dark, /background:#111b22/);
+  assert.match(dark, /background:#34444d/);
+  assert.match(dark, /accent-color:#8ddbd3/);
+});
