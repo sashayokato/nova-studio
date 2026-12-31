@@ -272,6 +272,7 @@ test("Telegram — постоянный владелец имеет доступ
   const f=fixture();
   const owner={id:5853805443,first_name:"NOVA",is_bot:false};
   const otherAdmin={...group,id:group.id-20};
+  f.admins.add(bob.id);
   const data=update(60,"/warn",otherAdmin);
   data.message.from=owner;
   data.message.reply_to_message={message_id:59,chat:otherAdmin,from:bob};
