@@ -284,6 +284,20 @@ test("active sidebar navigation uses each platform accent without changing the s
 });
 
 
+test("every NOVA module uses the same complete sidebar and active-page state", async () => {
+  const pages = ["dashboard", "telegram", "vk", "funpay", "users", "tickets", "server", "admins", "audit", "settings"];
+  for (const page of pages) {
+    const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
+    for (const href of ["/dashboard.html", "/vk.html", "/telegram.html", "/funpay.html", "/users.html", "/tickets.html", "/server.html", "/admins.html", "/audit.html", "/settings.html"]) {
+      assert.ok(html.includes('href="' + href + '"'), page + " sidebar is missing " + href);
+    }
+    assert.match(html, /class="nova-sidebar-toggle" id="nova-sidebar-toggle"/, page + " has a different sidebar toggle");
+    assert.match(html, /class="selected" aria-current="page"/, page + " does not mark its active section");
+    assert.match(html, /class="side-bottom"/, page + " is missing the shared sidebar footer");
+    assert.match(html, /id="logout"/, page + " is missing the shared logout control");
+  }
+});
+ 
 test("owner password recovery is token-gated, rate-limited and revokes all sessions", async () => {
   const html = await readFile(new URL("../standalone-dashboard/public/index.html", import.meta.url), "utf8");
   const app = await readFile(new URL("../standalone-dashboard/public/app.js", import.meta.url), "utf8");
