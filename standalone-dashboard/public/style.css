@@ -1183,12 +1183,12 @@ body{background:var(--bp-bg);color:var(--bp-text);font-family:Inter,"Segoe UI Va
 :root[data-nova-theme="ice"] .console nav a.selected{border-color:#477d9a55;color:#a9d9f0;background:#477d9a20}
 :root[data-nova-theme="amber"] .console nav a.selected{border-color:#8a613d66;color:#e3bd83;background:#8a613d20}
 :root[data-nova-theme="silver"] .console nav a.selected{border-color:#8997a544;color:#e2e8ed;background:#8997a51c}
-:root.nova-sidebar-collapsed .console>aside{width:76px;min-width:76px;flex-basis:76px;padding-inline:10px}
-:root.nova-sidebar-collapsed .console>aside .brand-lockup>div:last-child,:root.nova-sidebar-collapsed .console nav .nav-title,:root.nova-sidebar-collapsed .console nav a{font-size:0}
-:root.nova-sidebar-collapsed .console nav a{justify-content:center;padding:10px 0}
-:root.nova-sidebar-collapsed .console nav a::before{width:8px;height:8px;flex-basis:8px;margin:0}
-:root.nova-sidebar-collapsed .console .owner-chip{justify-content:center;font-size:0}
-:root.nova-sidebar-collapsed .console .owner-chip i{margin:0}
+.console.nova-sidebar-collapsed>aside{width:76px;min-width:76px;flex-basis:76px;padding-inline:10px}
+.console.nova-sidebar-collapsed>aside .brand-lockup>div:last-child,.console.nova-sidebar-collapsed nav .nav-title,.console.nova-sidebar-collapsed nav a{font-size:0}
+.console.nova-sidebar-collapsed nav a{justify-content:center;padding:10px 0}
+.console.nova-sidebar-collapsed nav a::before{width:8px;height:8px;flex-basis:8px;margin:0}
+.console.nova-sidebar-collapsed .owner-chip{justify-content:center;font-size:0}
+.console.nova-sidebar-collapsed .owner-chip i{margin:0}
 @media(max-width:900px){.console>aside{width:210px;min-width:210px;flex-basis:210px}.console>.main{padding-inline:20px}.console>.main>header{margin-inline:-20px;padding-inline:20px}}
 @media(max-width:760px){.console{display:block}.console>aside{position:relative;top:auto;width:100%;min-width:0;min-height:0;height:auto;padding:12px 13px 10px;border-right:0;border-bottom:1px solid #ffffff12}.console>aside .brand{min-height:43px}.console nav{display:flex;flex-direction:row;gap:5px;margin:8px 0 3px;padding:0 0 5px;overflow-x:auto;scrollbar-width:thin}.console nav .nav-title{display:none}.console nav a{flex:0 0 auto;min-height:35px;padding:8px 10px;font-size:10px;white-space:nowrap}.console nav a::before{width:5px;height:5px;flex-basis:5px}.console .side-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding-top:8px}.console>.main{padding:0 13px 28px}.console>.main>header{position:relative;top:auto;flex-wrap:wrap;min-height:0;margin:0 -13px 17px;padding:12px 13px}.console .header-tools{width:100%;justify-content:space-between;flex-wrap:wrap}.console .online{font-size:9px}.console .welcome{padding:19px}.console .metrics{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.console .metrics{grid-template-columns:1fr}.console>.main>header h1{font-size:23px}.console .header-tools{gap:6px}}
