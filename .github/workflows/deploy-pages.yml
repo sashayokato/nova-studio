@@ -1,0 +1,21 @@
+name: Deploy NOVA dashboard to Cloudflare Pages
+on:
+  push:
+    branches: [nova-cloudflare-dashboard]
+    paths:
+      - "standalone-dashboard/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy standalone dashboard
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy standalone-dashboard/public --project-name=nova-dashboard --branch=nova-cloudflare-dashboard
