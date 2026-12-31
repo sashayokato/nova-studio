@@ -39,3 +39,9 @@ test("moderation — Russian aliases expose ban, mute, warning and combined list
   assert.match(source, /СВОДКА МОДЕРАЦИИ/);
   assert.match(source, /ПРЕДУПРЕЖДЕНИЯ ЗА 30 ДНЕЙ/);
 });
+
+test("moderation — getmute checks active and unexpired local mutes", () => {
+  assert.match(source, /getmute:"getmute"/);
+  assert.ok(source.includes("kind='mute' AND active=1 AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP)"));
+  assert.match(source, /Активный мут/);
+});
