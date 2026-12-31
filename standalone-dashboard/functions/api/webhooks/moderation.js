@@ -3,7 +3,11 @@ async function apiTelegram(token,method,data){const r=await fetch("https://api.t
 async function apiVk(token,method,data){const body=new URLSearchParams({access_token:token,v:"5.199",...Object.fromEntries(Object.entries(data).map(([k,v])=>[k,String(v)]))});const r=await fetch("https://api.vk.com/method/"+method,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const d=await r.json();if(!r.ok||d.error)throw Error(d.error?.error_msg||"VK API error");return d.response;}
 async function auditModeration(env,action,platform,chatId,actorId,targetId,reason){
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, platform TEXT NOT NULL, details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
- const details="Чат "+chatId+" · модератор "+actorId+" · участник "+targetId+(reason?" · причина: "+String(reason).slice(0,240):"");
+ await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_users (platform TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,status TEXT NOT NULL DEFAULT 'active',first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,message_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();
+ const users=await env.NOVA_DB.prepare("SELECT user_id,username,display_name FROM nova_users WHERE platform=? AND user_id IN (?,?)").bind(platform,String(actorId),String(targetId)).all();
+ const byId=new Map((users.results||[]).map(x=>[String(x.user_id),x]));
+ const label=id=>{const user=byId.get(String(id));return (user?.display_name||"Участник")+(user?.username?" (@"+user.username+")":"")+" [ID "+id+"]";};
+ const details="Чат "+chatId+" · модератор "+label(actorId)+" · участник "+label(targetId)+(reason?" · причина: "+String(reason).slice(0,240):"");
  await env.NOVA_DB.prepare("INSERT INTO nova_audit_logs(action,platform,details) VALUES(?,?,?)").bind("moderation."+action,platform,details).run();
 }
 async function resolveModerationTarget(env,platform,token,chatId,value){
