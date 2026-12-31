@@ -32,3 +32,8 @@ test("dark theme declares a dark color scheme and themed surface tokens", () => 
   assert.match(dark, /--surface\s*:/);
   assert.match(dark, /--line\s*:/);
 });
+
+test("light theme selectors use the same data-theme attribute as the UI", () => {
+  assert.ok(css.includes(':root[data-theme="light"]'));
+  assert.ok(!css.includes("data-nova-mode"), "legacy theme selector must not return");
+});
