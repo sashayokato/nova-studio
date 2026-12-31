@@ -299,6 +299,19 @@ test("every NOVA module uses the same complete sidebar and active-page state", a
   }
 });
  
+test("all NOVA sections share the same three-platform header switch", async () => {
+  for (const page of ["dashboard", "telegram", "vk", "funpay", "users", "tickets", "server", "admins", "audit", "settings"]) {
+    const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
+    assert.match(html, /class="platform-switch"/, page + " missing platform switch");
+    for (const [platform, href] of [["telegram", "telegram"], ["vk", "vk"], ["funpay", "funpay"]]) {
+      assert.match(html, new RegExp('class="platform-link ' + platform + '" href="/' + href + '\\.html"'), page + " missing " + platform);
+    }
+  }
+  assert.match(css, /platform-link\.funpay\[aria-current="page"\]/);
+  assert.match(css, /platform-link\.telegram\[aria-current="page"\]/);
+  assert.match(css, /platform-link\.vk\[aria-current="page"\]/);
+});
+ 
 test("owner password recovery is token-gated, rate-limited and revokes all sessions", async () => {
   const html = await readFile(new URL("../standalone-dashboard/public/index.html", import.meta.url), "utf8");
   const app = await readFile(new URL("../standalone-dashboard/public/app.js", import.meta.url), "utf8");
