@@ -329,3 +329,16 @@ test("owner password recovery is token-gated, rate-limited and revokes all sessi
   assert.match(auth, /INSERT OR IGNORE INTO owner_recovery_used/);
   assert.match(auth, /уже использован/);
 });
+
+test("every NOVA section uses the same icon-led BotPanel navigation", async()=>{
+  const pages=["dashboard","telegram","vk","funpay","users","tickets","server","admins","audit","settings"];
+  const css=await readFile(new URL("../standalone-dashboard/public/style.css",import.meta.url),"utf8");
+  for(const page of pages){
+    const html=await readFile(new URL("../standalone-dashboard/public/"+page+".html",import.meta.url),"utf8");
+    assert.match(html,/<nav aria-label="Основная навигация">/,page+" missing shared sidebar");
+    for(const href of ["/dashboard.html","/vk.html","/telegram.html","/funpay.html","/users.html","/tickets.html","/server.html","/admins.html","/audit.html","/settings.html"])
+      assert.ok(html.includes('href="'+href+'"'),page+" missing "+href);
+  }
+  for(const href of ["/dashboard.html","/vk.html","/telegram.html","/funpay.html","/users.html","/tickets.html","/server.html","/admins.html","/audit.html","/settings.html"])
+    assert.ok(css.includes('a[href="'+href+'"]::before'),"missing sidebar icon for "+href);
+});
