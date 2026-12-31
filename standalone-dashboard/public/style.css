@@ -1109,3 +1109,10 @@ html[data-nova-theme="amber"] .telemetry-track i{background:#d2a05c}
 .module-event-dialog dt{color:#8995a6}
 .module-event-dialog dd{color:#35435b;overflow-wrap:anywhere}
 @media(max-width:640px){.module-event-history{padding:15px;margin:16px 0}.module-history-tools{grid-template-columns:1fr}.module-history-head{align-items:flex-start}.module-history-row{align-items:flex-start}.module-event-dialog dl{grid-template-columns:1fr;gap:0}.module-event-dialog dt{padding-bottom:2px;border-bottom:0}.module-event-dialog dd{padding-top:2px}}
+
+
+.module-history-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:13px;margin-top:8px;border-top:1px solid #edf0f4}
+.module-history-pager>span{margin-right:auto;color:#8c98a8;font-size:9px}
+.module-history-pager .action-button{min-height:31px;padding:6px 11px;font-size:9px}
+.module-history-pager .action-button:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:480px){.module-history-pager{justify-content:space-between}.module-history-pager>span{font-size:8px}}
