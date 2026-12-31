@@ -175,6 +175,6 @@ test("permanent NOVA VK owner keeps full chat access with no configured owner li
   assert.equal(cfg.owners.has(id), true);
   assert.equal(chatRole(state, first, id, cfg), roles.at(-1));
   const result = handleAccess({ state, cfg, now: 1000, m: { from_id: id, peer_id: first }, raw: "server север" });
-  assert.match(result.message, /Север/);
+  assert.match(result.message, /сервер/i);
   assert.equal(state.chats[first].server, "север");
 });
