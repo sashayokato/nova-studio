@@ -2,45 +2,38 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b0e"><title>NOVA — Пользователи и доступ</title><link rel="stylesheet" href="/style.css"></head>
 <body><main class="console"><aside><div class="brand"><div class="mark">N</div><div><b>NOVA</b><span>CONTROL CENTER</span></div></div><nav aria-label="Основная навигация"><a href="/dashboard.html">Обзор</a><a href="/vk.html">VK BOT</a><a href="/telegram.html">TELEGRAM BOT</a><a class="selected" href="/users.html">Пользователи</a><a href="/tickets.html">Обращения</a><a href="/factions.html">Фракции и заявки</a><a href="/admins.html">Администраторы</a><a href="/settings.html">Настройки</a><a href="/server.html">Сервер</a></nav><div class="side-bottom"><span class="owner-chip"><i></i> Nova · Владелец</span><button id="logout" class="ghost">Выйти ↗</button></div></aside>
 <section class="main"><header><div><p class="eyebrow">OWNER WORKSPACE / ПОЛЬЗОВАТЕЛИ</p><h1>Пользователи и доступ</h1></div><div class="online"><i></i><span id="session-state">Проверка сессии…</span></div></header>
-<div class="welcome"><div><p class="eyebrow">NOVA INFRASTRUCTURE / 01</p><h2>Реестр пользователей</h2><p class="muted">Сюда автоматически попадают игроки из VK и Telegram. Игровой ник можно привязать командой /ник в чате с ботом.</p></div><div class="orb">01</div></div>
-<section class="command-deck server-command-deck" aria-label="Навигация по NOVA">
-<div class="deck-heading"><div><p class="eyebrow">NOVA CONTROL / MODULE NAVIGATION</p><h2>Центр управления</h2><span>Быстрый переход к основным инструментам</span></div><div class="deck-radar"><i></i><b>N</b><em></em></div></div>
-<div class="deck-grid server-deck">
-<a class="deck-control" href="/dashboard.html"><span class="deck-icon">⌂</span><span><b>ОБЗОР</b><small>Главная панель и состояние систем</small></span><i>↗</i></a>
-<a class="deck-control" href="/server.html"><span class="deck-icon">◈</span><span><b>СЕРВЕР</b><small>Чаты, защита и модерация серверов</small></span><i>↗</i></a>
-<a class="deck-control" href="/game.html"><span class="deck-icon">✧</span><span><b>ИГРОВОЙ СЕРВЕР</b><small>Игровая инфраструктура</small></span><i>↗</i></a>
-<a class="deck-control" href="/users.html"><span class="deck-icon">◎</span><span><b>ПОЛЬЗОВАТЕЛИ</b><small>Реестр и доступ участников</small></span><i>↗</i></a>
-<a class="deck-control" href="/tickets.html"><span class="deck-icon">▤</span><span><b>ОБРАЩЕНИЯ</b><small>Поддержка и заявки игроков</small></span><i>↗</i></a>
-<a class="deck-control" href="/factions.html"><span class="deck-icon">⚑</span><span><b>ФРАКЦИИ И ЗАЯВКИ</b><small>Набор и решения по заявкам</small></span><i>↗</i></a>
-<a class="deck-control" href="/admins.html"><span class="deck-icon">♙</span><span><b>АДМИНИСТРАТОРЫ</b><small>Роли и права доступа</small></span><i>↗</i></a>
-<a class="deck-control" href="/audit.html"><span class="deck-icon">≋</span><span><b>ЖУРНАЛ АУДИТА</b><small>История действий и безопасности</small></span><i>↗</i></a>
-<a class="deck-control" href="/settings.html"><span class="deck-icon">⚙</span><span><b>НАСТРОЙКИ</b><small>Безопасность и параметры NOVA</small></span><i>↗</i></a>
-<a class="deck-control" href="/telegram.html"><span class="deck-icon">TG</span><span><b>TELEGRAM BOT</b><small>Управление Telegram-интеграцией</small></span><i>↗</i></a>
-<a class="deck-control" href="/vk.html"><span class="deck-icon">VK</span><span><b>VK BOT</b><small>Управление сообществом VK</small></span><i>↗</i></a>
-</div><div class="deck-status"><span><i></i> NOVA CONTROL READY</span><span>MODULES · 11</span><span>SECURE OWNER CHANNEL</span></div>
+<section class="users-hero">
+<div><p class="eyebrow">NOVA DIRECTORY / CONTROL</p><h2>Единый реестр</h2><p>Управляй аккаунтами участников отдельно от подключённых чатов. Выбери нужную платформу, найди запись и выполни действие.</p></div>
+<div class="users-hero-mark"><span>◎</span><small>DIRECTORY</small></div>
 </section>
-
-<div class="section-head"><h2>Каталог пользователей и сообществ</h2><span class="muted">Данные разделены по типу и платформе</span></div>
-<div class="user-directory-tabs" role="tablist" aria-label="Тип данных">
-<button type="button" class="directory-tab selected" data-directory-tab="users" role="tab" aria-selected="true">Пользователи</button>
-<button type="button" class="directory-tab" data-directory-tab="groups" role="tab" aria-selected="false">Группы / сообщества</button>
+<section class="users-workspace" aria-label="Реестр NOVA">
+<div class="users-workspace-head"><div><p class="eyebrow">DIRECTORY MANAGEMENT</p><h2>Что нужно открыть?</h2></div><span class="users-record-note">VK <i>·</i> TELEGRAM</span></div>
+<div class="user-directory-tabs" role="tablist" aria-label="Раздел реестра">
+<button type="button" class="directory-tab selected" data-directory-tab="users" role="tab" aria-selected="true"><span class="directory-tab-icon">◎</span><span><b>Пользователи</b><small>Аккаунты и модерация участников</small></span><i>↗</i></button>
+<button type="button" class="directory-tab" data-directory-tab="groups" role="tab" aria-selected="false"><span class="directory-tab-icon">◈</span><span><b>Группы и сообщества</b><small>Подключённые чаты и защита</small></span><i>↗</i></button>
 </div>
-<div class="section-head"><h2>Активность пользователей</h2><span class="muted" id="checked-at">Загрузка…</span></div>
-<div class="metrics"><article class="metric"><span class="metric-label">ВСЕГО ПОЛЬЗОВАТЕЛЕЙ</span><strong id="total-users">—</strong><small>Уникальные аккаунты</small></article><article class="metric"><span class="metric-label">VK</span><strong id="vk-users">—</strong><small>Пользователи сообщества</small></article><article class="metric"><span class="metric-label">TELEGRAM</span><strong id="tg-users">—</strong><small>Пользователи бота</small></article></div>
-<section id="directory-users" class="directory-panel"><div class="platform-switch" role="group" aria-label="Платформа пользователей"><button type="button" class="platform-chip selected" data-user-platform="all">Все</button><button type="button" class="platform-chip" data-user-platform="vk">VK</button><button type="button" class="platform-chip" data-user-platform="telegram">Telegram</button></div><article class="service integration-panel"><p class="eyebrow">USER DIRECTORY</p><h3>Список пользователей</h3><div class="user-tools"><label>Поиск<input id="user-search" type="search" placeholder="Имя или username"></label><select id="user-platform" hidden aria-hidden="true"><option value="">Все платформы</option><option value="vk">VK</option><option value="telegram">Telegram</option></select><button id="users-refresh" class="action-button" type="button">Обновить</button></div><p class="muted" id="users-message" role="status">Загрузка данных…</p><div class="table-wrap"><table class="data-table"><thead><tr><th>ПЛАТФОРМА</th><th>ПОЛЬЗОВАТЕЛЬ</th><th>СООБЩЕНИЙ</th><th>ПОСЛЕДНЯЯ АКТИВНОСТЬ</th><th>СТАТУС</th><th>ПРЕДУПРЕЖДЕНИЯ</th><th>СООБЩЕНИЯ VK</th><th>ДЕЙСТВИЯ</th></tr></thead><tbody id="users-body"><tr><td colspan="8">Загрузка…</td></tr></tbody></table></div></article>
-</section>
-<section id="directory-groups" class="directory-panel" hidden>
-<div class="platform-switch" role="group" aria-label="Платформа групп">
-<button type="button" class="platform-chip selected" data-group-platform="all">Все платформы</button>
-<button type="button" class="platform-chip" data-group-platform="vk">VK · сообщества и беседы</button>
-<button type="button" class="platform-chip" data-group-platform="telegram">Telegram · группы</button>
+<div id="directory-users" class="directory-panel">
+<div class="directory-section-heading"><div><p class="eyebrow">PEOPLE / ACCOUNTS</p><h2>Пользователи</h2><p>Личные аккаунты из VK и Telegram. Действия модерации применяются к выбранной платформе.</p></div><span id="checked-at" class="directory-updated">Загрузка…</span></div>
+<div class="metrics user-metrics"><article class="metric"><span class="metric-label">ВСЕГО АККАУНТОВ</span><strong id="total-users">—</strong><small>VK + Telegram</small></article><article class="metric"><span class="metric-label">VK</span><strong id="vk-users">—</strong><small>Пользователи сообщества</small></article><article class="metric"><span class="metric-label">TELEGRAM</span><strong id="tg-users">—</strong><small>Пользователи бота</small></article></div>
+<article class="service integration-panel directory-table-card">
+<div class="directory-toolbar"><div><p class="eyebrow">ACCOUNT LIST</p><h3>Список аккаунтов</h3></div><button id="users-refresh" class="action-button" type="button">↻ Обновить</button></div>
+<div class="directory-controls"><div class="platform-switch" role="group" aria-label="Платформа пользователей"><button type="button" class="platform-chip selected" data-user-platform="all">Все платформы</button><button type="button" class="platform-chip" data-user-platform="vk">VK</button><button type="button" class="platform-chip" data-user-platform="telegram">Telegram</button></div><label class="directory-search">Поиск пользователя<input id="user-search" type="search" placeholder="Имя, игровой ник или username"></label><select id="user-platform" hidden aria-hidden="true"><option value="">Все платформы</option><option value="vk">vk</option><option value="telegram">telegram</option></select></div>
+<p class="directory-feedback" id="users-message" role="status">Загрузка данных…</p>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>ПЛАТФОРМА</th><th>ПОЛЬЗОВАТЕЛЬ</th><th>СООБЩЕНИЙ</th><th>ПОСЛЕДНЯЯ АКТИВНОСТЬ</th><th>СТАТУС</th><th>ПРЕДУПРЕЖДЕНИЯ</th><th>СООБЩЕНИЯ VK</th><th>ДЕЙСТВИЯ</th></tr></thead><tbody id="users-body"><tr><td colspan="8">Загрузка…</td></tr></tbody></table></div>
+</article>
 </div>
-<article class="service integration-panel"><div class="service-head"><div><p class="eyebrow">SERVER DIRECTORY / COMMUNITIES</p><h3>Подключённые группы и сообщества</h3></div><button id="groups-refresh" class="action-button" type="button">Обновить список ↻</button></div><div class="user-tools group-tools"><label>Поиск группы<input id="group-search" type="search" placeholder="Название или ID чата"></label><label>Сортировка<select id="group-sort"><option value="recent">Сначала обновлённые</option><option value="name">По названию</option><option value="platform">По платформе</option></select></label></div>
+<div id="directory-groups" class="directory-panel" hidden>
+<div class="directory-section-heading"><div><p class="eyebrow">COMMUNITIES / SERVERS</p><h2>Группы и сообщества</h2><p>Только чаты, в которых NOVA зарегистрирована. Личные аккаунты здесь не отображаются.</p></div><button id="groups-refresh" class="action-button" type="button">↻ Обновить список</button></div>
+<div class="platform-switch group-platform-switch" role="group" aria-label="Платформа групп"><button type="button" class="platform-chip selected" data-group-platform="all">Все платформы</button><button type="button" class="platform-chip" data-group-platform="vk">VK · сообщества и беседы</button><button type="button" class="platform-chip" data-group-platform="telegram">Telegram · группы</button></div>
 <div class="group-counts" aria-label="Количество подключённых групп"><div><span>VK</span><b id="groups-vk-count">—</b></div><div><span>TELEGRAM</span><b id="groups-tg-count">—</b></div><div><span>ВСЕГО</span><b id="groups-total-count">—</b></div></div>
-<p class="muted">Здесь отображаются чаты, в которых NOVA зарегистрирована. Это отдельный список — он не смешивается с личными аккаунтами пользователей.</p>
-<p class="muted" id="groups-message" role="status">Загрузка групп и сообществ…</p>
+<article class="service integration-panel directory-table-card">
+<div class="directory-toolbar"><div><p class="eyebrow">SERVER DIRECTORY</p><h3>Подключённые чаты</h3></div></div>
+<div class="directory-controls group-controls"><label class="directory-search">Поиск группы<input id="group-search" type="search" placeholder="Название или ID чата"></label><label class="directory-sort">Сортировка<select id="group-sort"><option value="recent">Сначала обновлённые</option><option value="name">По названию</option><option value="platform">По платформе</option></select></label></div>
+<p class="directory-feedback" id="groups-message" role="status">Загрузка групп и сообществ…</p>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>ПЛАТФОРМА</th><th>ГРУППА / СООБЩЕСТВО</th><th>ID ЧАТА</th><th>ТИП</th><th>БОТ</th><th>ЗАЩИТА</th><th>ПОСЛЕДНЕЕ ОБНОВЛЕНИЕ</th><th>НАСТРОЙКИ</th></tr></thead><tbody id="groups-body"><tr><td colspan="8">Загрузка…</td></tr></tbody></table></div>
 </article>
+</div>
 </section>
-<article class="security-card section-card"><div><b>Управление доступом</b><p class="muted">Для VK доступны блокировка и разблокировка через API сообщества. Для Telegram эти действия работают для пользователей, писавших в группу или супергруппу, где состоит бот. Каждое действие требует подтверждения и записывается в журнал.</p></div><span class="mini-state">РЕЖИМ ЧТЕНИЯ</span></article>
-<p class="notice">В реестр попадают только пользователи, отправившие сообщение боту после обновления. Старые участники сообщества автоматически не импортируются.</p><footer class="dash-footer">NOVA STUDIO <span>·</span> PRIVATE CONSOLE</footer></section></main><script src="/dashboard.js" defer></script><script src="/users.js" defer></script></body></html>
+<article class="security-card section-card directory-security"><div><b>Безопасность и доступ</b><p class="muted">Модерация доступна только пользователям с соответствующими правами. Каждое действие требует подтверждения и записывается в журнал аудита.</p></div><span class="mini-state">SECURE MODE</span></article>
+<p class="notice">В реестр попадают пользователи, отправившие сообщение боту после обновления. Старые участники сообществ автоматически не импортируются.</p>
+<footer class="dash-footer">NOVA STUDIO <span>·</span> PRIVATE CONSOLE</footer></section></main><script src="/dashboard.js" defer></script><script src="/users.js" defer></script></body></html>
