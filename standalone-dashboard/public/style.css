@@ -2087,3 +2087,307 @@ body.nova-botpanel-dashboard{
 :root[data-theme="light"] .bot-settings-nav a{color:#34434b}
 :root[data-theme="light"] .bot-settings-nav a:hover,:root[data-theme="light"] .bot-settings-nav a:focus-visible{background:#e9f7f5;border-color:#b9ded8}
 :root[data-theme="light"] .nova-module-console .integration-panel .form-hint,:root[data-theme="light"] .nova-module-console .protection-panel .form-hint{background:#f1f8f7;border-color:#dce8e6}
+
+
+/* NOVA unified control-center design system: shared dark glass surfaces. */
+:root{
+  --nova-bg:#090b0f;
+  --nova-sidebar:rgba(13,17,23,.9);
+  --nova-surface:rgba(20,26,34,.88);
+  --nova-surface-raised:rgba(27,35,45,.92);
+  --nova-border:rgba(171,190,207,.13);
+  --nova-text:#edf2f7;
+  --nova-muted:#8995a4;
+  --nova-telegram:#38bdf8;
+  --nova-vk:#818cf8;
+  --nova-funpay:#22c55e;
+  --nova-danger:#ef4444;
+  --nova-radius:16px;
+  --nova-shadow:0 18px 48px rgba(0,0,0,.24);
+}
+:root[data-theme="dark"] body{
+  background:
+    radial-gradient(ellipse at 78% 0%,rgba(56,189,248,.055),transparent 34%),
+    radial-gradient(ellipse at 8% 55%,rgba(129,140,248,.035),transparent 30%),
+    var(--nova-bg);
+  color:var(--nova-text);
+}
+:root[data-theme="dark"] body::before{
+  background:
+    radial-gradient(ellipse at 16% 24%,rgba(112,130,148,.12),transparent 28%),
+    radial-gradient(ellipse at 82% 12%,rgba(56,189,248,.09),transparent 25%),
+    radial-gradient(ellipse at 68% 78%,rgba(129,140,248,.055),transparent 30%),
+    linear-gradient(125deg,#080a0e,#101720 52%,#090b0f);
+  opacity:.85;
+}
+:root[data-theme="dark"] body::after{opacity:.16}
+:root[data-theme="dark"] .console{
+  grid-template-columns:248px minmax(0,1fr);
+  background:transparent;
+}
+:root[data-theme="dark"] .console>aside{
+  position:sticky;
+  top:0;
+  height:100vh;
+  align-self:start;
+  padding:25px 16px 18px;
+  background:var(--nova-sidebar);
+  border-right:1px solid var(--nova-border);
+  box-shadow:12px 0 42px rgba(0,0,0,.12);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+:root[data-theme="dark"] .console .brand{padding:0 5px 20px;margin:0}
+:root[data-theme="dark"] .console .brand .mark{
+  border-color:rgba(177,201,218,.24);
+  border-radius:13px;
+  background:linear-gradient(145deg,#25313d,#111820);
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.25);
+}
+:root[data-theme="dark"] .console nav{
+  gap:5px;
+  margin-top:16px;
+}
+:root[data-theme="dark"] .console nav .nav-title{
+  margin:18px 10px 5px;
+  color:#687786;
+  font-size:9px;
+  font-weight:750;
+  letter-spacing:.16em;
+}
+:root[data-theme="dark"] .console nav a{
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:41px;
+  padding:10px 12px;
+  border:1px solid transparent;
+  border-radius:10px;
+  color:#9aa8b6;
+  font-size:12px;
+  font-weight:620;
+  letter-spacing:.025em;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+:root[data-theme="dark"] .console nav a:hover{
+  background:rgba(132,155,176,.09);
+  border-color:rgba(171,190,207,.08);
+  color:#e9f0f5;
+}
+:root[data-theme="dark"] .console nav a.selected{
+  color:#f1f6fa;
+  border-color:rgba(56,189,248,.17);
+  background:linear-gradient(100deg,rgba(56,189,248,.13),rgba(56,189,248,.035));
+  box-shadow:inset 2px 0 var(--nova-telegram);
+}
+:root[data-theme="dark"] .console nav a[href="/vk.html"].selected{
+  border-color:rgba(129,140,248,.2);
+  background:linear-gradient(100deg,rgba(129,140,248,.15),rgba(129,140,248,.035));
+  box-shadow:inset 2px 0 var(--nova-vk);
+}
+:root[data-theme="dark"] .console nav a[href="/funpay.html"].selected{
+  border-color:rgba(34,197,94,.18);
+  background:linear-gradient(100deg,rgba(34,197,94,.12),rgba(34,197,94,.03));
+  box-shadow:inset 2px 0 var(--nova-funpay);
+}
+:root[data-theme="dark"] .console .side-bottom{padding:16px 3px 0}
+:root[data-theme="dark"] .console .owner-chip{
+  border-color:var(--nova-border);
+  background:rgba(255,255,255,.025);
+  color:#b8c5d0;
+}
+:root[data-theme="dark"] .console .main{
+  width:100%;
+  max-width:1600px;
+  min-width:0;
+  padding:30px clamp(22px,3.2vw,52px) 44px;
+}
+:root[data-theme="dark"] .console .main>header{
+  position:sticky;
+  top:0;
+  z-index:8;
+  min-height:76px;
+  margin:-30px calc(clamp(22px,3.2vw,52px)*-1) 28px;
+  padding:13px clamp(22px,3.2vw,52px);
+  background:rgba(9,13,18,.76);
+  border-bottom:1px solid var(--nova-border);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+}
+:root[data-theme="dark"] .console .main>header h1{font-size:clamp(21px,2vw,27px);letter-spacing:-.035em}
+:root[data-theme="dark"] .console .main>header .eyebrow{margin:0 0 3px;color:#8193a3}
+:root[data-theme="dark"] .console .main>header .header-tools{display:flex;align-items:center;gap:12px}
+:root[data-theme="dark"] .console .online{padding:8px 11px;border:1px solid var(--nova-border);border-radius:999px;background:rgba(255,255,255,.025)}
+:root[data-theme="dark"] .console .online i{background:#22c55e;box-shadow:0 0 10px rgba(34,197,94,.55)}
+:root[data-theme="dark"] .console .metric,
+:root[data-theme="dark"] .console .service,
+:root[data-theme="dark"] .console .compact article,
+:root[data-theme="dark"] .console .security-card,
+:root[data-theme="dark"] .console .group-control-panel,
+:root[data-theme="dark"] .console .moderation-console{
+  background:linear-gradient(145deg,rgba(25,32,41,.94),rgba(16,22,29,.94));
+  border:1px solid var(--nova-border);
+  border-radius:var(--nova-radius);
+  box-shadow:var(--nova-shadow);
+}
+:root[data-theme="dark"] .console .metric{
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+:root[data-theme="dark"] .console .metric:hover{
+  border-color:rgba(151,180,202,.23);
+  box-shadow:0 22px 52px rgba(0,0,0,.29);
+}
+:root[data-theme="dark"] .console .metric-label{color:#91a0af;font-weight:700}
+:root[data-theme="dark"] .console .metric strong{
+  color:#f0f5f8;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.035em;
+}
+:root[data-theme="dark"] .console .section-head{margin-top:30px}
+:root[data-theme="dark"] .console .section-head h2{font-size:16px;letter-spacing:-.015em}
+:root[data-theme="dark"] .console .service{
+  position:relative;
+  overflow:hidden;
+  padding:22px;
+}
+:root[data-theme="dark"] .console #telegram.service:before,
+:root[data-theme="dark"] .console .service#telegram:before{
+  content:"";
+  position:absolute;inset:0 auto 0 0;width:2px;
+  background:linear-gradient(180deg,var(--nova-telegram),transparent 78%);
+}
+:root[data-theme="dark"] .console #vk.service:before,
+:root[data-theme="dark"] .console .service#vk:before{
+  content:"";
+  position:absolute;inset:0 auto 0 0;width:2px;
+  background:linear-gradient(180deg,var(--nova-vk),transparent 78%);
+}
+:root[data-theme="dark"] .console #telegram .service-icon{
+  color:var(--nova-telegram);
+  background:rgba(56,189,248,.12);
+  border:1px solid rgba(56,189,248,.18);
+}
+:root[data-theme="dark"] .console #vk .service-icon{
+  color:#a5adff;
+  background:rgba(129,140,248,.13);
+  border:1px solid rgba(129,140,248,.2);
+}
+:root[data-theme="dark"] .console .bot-widget#telegram,
+:root[data-theme="dark"] .console .bot-widget#vk{min-width:0}
+:root[data-theme="dark"] .console .bot-widget .load-track{background:#26313b}
+:root[data-theme="dark"] .console .bot-widget .load-track i{background:linear-gradient(90deg,#647b91,#38bdf8)}
+:root[data-theme="dark"] .console .event-feed,
+:root[data-theme="dark"] .console .audit-panel,
+:root[data-theme="dark"] .console .history-card,
+:root[data-theme="dark"] .console .type-list{
+  background:linear-gradient(145deg,rgba(22,29,37,.95),rgba(15,21,28,.95));
+  border-color:var(--nova-border);
+}
+:root[data-theme="dark"] .console .action-button,
+:root[data-theme="dark"] .console .refresh-control,
+:root[data-theme="dark"] .console .nova-visual-tools button{
+  border:1px solid rgba(164,185,202,.17);
+  border-radius:10px;
+  background:rgba(34,44,55,.78);
+  color:#e1eaf1;
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+:root[data-theme="dark"] .console .primary,
+:root[data-theme="dark"] .console .action-button:not(.secondary){
+  background:rgba(56,189,248,.11);
+  border-color:rgba(56,189,248,.24);
+  color:#c9efff;
+}
+:root[data-theme="dark"] .console .action-button:hover,
+:root[data-theme="dark"] .console .refresh-control:hover{
+  background:rgba(72,91,109,.32);
+  border-color:rgba(164,190,210,.3);
+}
+:root[data-theme="dark"] .console :is(input,select,textarea){
+  border-radius:10px;
+  border-color:rgba(164,185,202,.18);
+  background:rgba(9,14,20,.78);
+}
+:root[data-theme="dark"] .console .nova-scene-sky{
+  border:1px solid rgba(171,190,207,.16);
+  border-radius:18px;
+  background:linear-gradient(120deg,rgba(12,18,25,.94),rgba(19,29,39,.82));
+  box-shadow:0 24px 60px rgba(0,0,0,.25);
+  overflow:hidden;
+}
+:root[data-theme="dark"] .console .nova-scene-bar{
+  background:rgba(13,18,24,.84);
+  border:1px solid var(--nova-border);
+  border-top:0;
+  border-radius:0 0 14px 14px;
+}
+:root[data-theme="dark"] .console .nova-scene-value{
+  color:#edf6fc;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+}
+:root[data-theme="dark"] .console .audit-filters label,
+:root[data-theme="dark"] .console .group-control-toolbar label{color:#aebbc7}
+:root[data-theme="dark"] .console .notice{
+  border-left-color:#647f94;
+  background:rgba(100,127,148,.08);
+  color:#aebbc7;
+}
+:root[data-theme="dark"] .console .dash-footer{color:#657383}
+:root[data-theme="dark"] .nova-module-console{
+  --line:var(--nova-border);
+  --panel:var(--nova-surface);
+  color:var(--nova-text);
+}
+:root[data-theme="dark"] .nova-module-console :is(.metric,.service,.panel,.section-card,.activity-chart-card,.activity-feed-card,.module-history-row){
+  border-color:var(--nova-border);
+}
+@media(max-width:900px){
+  :root[data-theme="dark"] .console{grid-template-columns:210px minmax(0,1fr)}
+  :root[data-theme="dark"] .console .main{padding-left:22px;padding-right:22px}
+}
+@media(max-width:760px){
+  :root[data-theme="dark"] .console{display:block}
+  :root[data-theme="dark"] .console>aside{
+    position:sticky;top:0;z-index:12;height:auto;
+    padding:10px 12px 8px;
+    background:rgba(10,15,21,.92);
+    border-right:0;border-bottom:1px solid var(--nova-border);
+    box-shadow:0 10px 28px rgba(0,0,0,.2);
+  }
+  :root[data-theme="dark"] .console .brand{padding:0}
+  :root[data-theme="dark"] .console nav{
+    display:flex;gap:5px;margin:8px 0 0;
+    overflow-x:auto;padding:2px 1px 5px;
+    scrollbar-width:none;
+  }
+  :root[data-theme="dark"] .console nav::-webkit-scrollbar{display:none}
+  :root[data-theme="dark"] .console nav .nav-title{display:none}
+  :root[data-theme="dark"] .console nav a{flex:0 0 auto;min-height:36px;padding:8px 11px}
+  :root[data-theme="dark"] .console .side-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:7px}
+  :root[data-theme="dark"] .console .main{padding:0 14px 30px}
+  :root[data-theme="dark"] .console .main>header{
+    top:104px;min-height:62px;
+    margin:0 -14px 18px;padding:10px 14px;
+  }
+  :root[data-theme="dark"] .console .main>header .eyebrow{display:none}
+  :root[data-theme="dark"] .console .main>header h1{font-size:20px}
+  :root[data-theme="dark"] .console .main>header .header-tools{gap:7px}
+  :root[data-theme="dark"] .console .main>header .online{display:none}
+  :root[data-theme="dark"] .console .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  :root[data-theme="dark"] .console .metric{padding:15px}
+  :root[data-theme="dark"] .console .metric strong{font-size:20px}
+}
+@media(max-width:480px){
+  :root[data-theme="dark"] .console .main>header{top:100px}
+  :root[data-theme="dark"] .console .main>header .header-tools{gap:5px}
+  :root[data-theme="dark"] .console .refresh-control{font-size:0;padding:9px 11px}
+  :root[data-theme="dark"] .console .refresh-control span{font-size:17px}
+  :root[data-theme="dark"] .console .metrics{grid-template-columns:1fr}
+  :root[data-theme="dark"] .console .nova-scene-facts{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme="dark"] .console .metric,
+  :root[data-theme="dark"] .console nav a{transition:none}
+}
