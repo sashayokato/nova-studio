@@ -16,6 +16,7 @@ export async function processModeration(env,platform,token,message){
  if(platform==="telegram"){targetId=message.reply_to_message?.from?.id||null;}else{targetId=message.reply_message?.from_id||null;}
  const parts=args.split(/\s+/).filter(Boolean);if(!targetId&&parts[0]&&/^\d{1,20}$/.test(parts[0]))targetId=parts.shift();
  if(["getwarn","warnhistory","warnlist","getban","banlist","mutelist","staff","getnick","nlist","nonick","getbynick","getacc","setnick","removenick","delete","addmoder","removerole","addsenmoder","addadmin","addsenadmin","addzsa","role"].includes(command)){
+  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_roles (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,role TEXT NOT NULL,rank INTEGER NOT NULL,granted_by TEXT NOT NULL,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id,user_id))").run();
   const target=targetId||actorId;
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_warnings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,moderator_id TEXT NOT NULL,reason TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_sanctions (id INTEGER PRIMARY KEY AUTOINCREMENT,platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,kind TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,moderator_id TEXT NOT NULL,reason TEXT NOT NULL DEFAULT '',expires_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
