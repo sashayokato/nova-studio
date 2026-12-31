@@ -82,3 +82,10 @@ test("dark event archive rows, pager and detail metadata remain readable", () =>
     assert.ok(dark.includes(selector), "dark theme missing event archive selector " + selector);
   }
 });
+
+test("dark theme covers compact history rows and timestamps", () => {
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  for (const selector of [".type-row", ".feed-row", ".type-row b", ".feed-type", ".chart-axis", ".feed-row time", ".feed-platform"]) {
+    assert.ok(dark.includes(selector), "dark theme missing compact history selector " + selector);
+  }
+});
