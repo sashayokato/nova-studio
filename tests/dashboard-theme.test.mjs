@@ -271,3 +271,14 @@ test("Telegram, VK, settings and FunPay share the same header platform switch", 
   assert.match(vk, /platform-link vk[^>]*aria-current="page"/);
   assert.match(css, /\.platform-link\[aria-current="page"\]/);
 });
+
+
+test("active sidebar navigation uses each platform accent without changing the shared theme", () => {
+  const design = css.slice(css.indexOf("NOVA unified control-center design system"));
+  assert.match(design, /nav a\[href="\/telegram\.html"\]\.selected/);
+  assert.match(design, /nav a\[href="\/vk\.html"\]\.selected/);
+  assert.match(design, /nav a\[href="\/funpay\.html"\]\.selected/);
+  assert.match(design, /--nova-telegram:#38bdf8/);
+  assert.match(design, /--nova-vk:#818cf8/);
+  assert.match(design, /--nova-funpay:#22c55e/);
+});
