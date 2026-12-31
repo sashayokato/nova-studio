@@ -33,11 +33,12 @@ export async function onRequest({request,env}){
    return text(stored.confirmationCode||"",stored.confirmationCode?200:403);
   }
   if(String(update.group_id)!==String(row.external_id))return text("forbidden",403);
-  if(!row.enabled)return text("ok");
+
   const supplied=String(update.secret||"");
   if(!stored.webhookSecret||supplied.length!==stored.webhookSecret.length)return text("forbidden",403);
   let diff=0;for(let i=0;i<supplied.length;i++)diff|=supplied.charCodeAt(i)^stored.webhookSecret.charCodeAt(i);
   if(diff!==0)return text("forbidden",403);
+  if(!row.enabled){if(update.type==="message_new"){const pausedMessage=update.object?.message;const pausedText=String(pausedMessage?.text||"").trim();if(pausedMessage?.peer_id!==undefined&&/^\/[\p{L}\p{N}_]+/u.test(pausedText)){try{await reply(stored.token,pausedMessage.peer_id,"⏸ NOVA сейчас выключена администратором. Команды временно недоступны. Попробуй позже.");}catch(error){console.error("NOVA VK paused reply error",error?.message);}}}return text("ok");}
   if(typeof update.type!=="string"||!update.type||typeof update.event_id!=="string"||!update.event_id)return text("retry",500);
   const eventKey=update.event_id;
   const saved=await env.NOVA_DB.prepare("INSERT OR IGNORE INTO bot_events(platform,event_key,event_type) VALUES('vk',?,?)").bind(eventKey,update.type).run();
