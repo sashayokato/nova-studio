@@ -395,9 +395,10 @@ test("dashboard metrics reads guard settings before calculating protection indic
 });
 
 test("audit journal exports the currently filtered page as CSV", async () => {
-  const html = await readFile(new URL("../standalone-dashboard/public/dashboard.html", import.meta.url), "utf8");
+  const html = await readFile(new URL("../standalone-dashboard/public/audit.html", import.meta.url), "utf8");
+  const auditJs = await readFile(new URL("../standalone-dashboard/public/audit.js", import.meta.url), "utf8");
   assert.match(html, /id="audit-export"/);
-  assert.match(dashboard, /function exportAuditPage\(\)/);
+  assert.match(auditJs, /async function exportAudit\(\)/);
   assert.match(dashboard, /nova-audit-page-/);
   assert.match(dashboard, /currentAuditItems=items/);
 });
