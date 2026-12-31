@@ -3,20 +3,20 @@ const ensure=async env=>{await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS n
 const wallet=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_wallets(platform,user_id,balance,bank) VALUES(?,?,1000,0)").bind(p,String(u)).run();try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN bank INTEGER NOT NULL DEFAULT 0").run();}catch{}try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN donated INTEGER NOT NULL DEFAULT 0").run();}catch{}try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN vip_until INTEGER NOT NULL DEFAULT 0").run();}catch{}return await env.NOVA_DB.prepare("SELECT balance,bank,donated,vip_until,last_daily FROM nova_wallets WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 const stats=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_game_stats(platform,user_id) VALUES(?,?)").bind(p,String(u)).run();return await env.NOVA_DB.prepare("SELECT wins,losses,draws,xp FROM nova_game_stats WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 async function familyCommand(env,platform,userId,input){
- const m=input.match(/^\\/семья(?:\\s+([\\s\\S]+))?$/iu);if(!m)return null;
- const arg=(m[1]||"").trim(),parts=arg.split(/\\s+/u).filter(Boolean),sub=(parts.shift()||"").toLowerCase(),id=String(userId);
+ const m=input.match(/^\/семья(?:\s+([\s\S]+))?$/iu);if(!m)return null;
+ const arg=(m[1]||"").trim(),parts=arg.split(/\s+/u).filter(Boolean),sub=(parts.shift()||"").toLowerCase(),id=String(userId);
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_families (platform TEXT NOT NULL,leader_id TEXT NOT NULL,name TEXT NOT NULL,rating INTEGER NOT NULL DEFAULT 100,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,leader_id),UNIQUE(platform,name))").run();
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_family_members (platform TEXT NOT NULL,leader_id TEXT NOT NULL,user_id TEXT NOT NULL,rank INTEGER NOT NULL DEFAULT 1,joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();
  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_family_invites (platform TEXT NOT NULL,leader_id TEXT NOT NULL,user_id TEXT NOT NULL,expires_at INTEGER NOT NULL,PRIMARY KEY(platform,user_id))").run();
  const own=await env.NOVA_DB.prepare("SELECT f.* FROM nova_families f JOIN nova_family_members m ON m.platform=f.platform AND m.leader_id=f.leader_id WHERE m.platform=? AND m.user_id=?").bind(platform,id).first();
- if(sub==="помощь"||sub==="help")return "🏠 СЕМЬИ NOVA\\n/семья создать Название — создать семью\\n/семья — состав семьи\\n/семья пригласить ID — пригласить участника\\n/семья принять или /семья отказаться\\n/семья ранг ID 1-4 — изменить ранг\\n/семья выгнать ID — исключить участника\\n/семья выйти — покинуть семью\\n/семья топ — рейтинг\\n/семья удалить да — распустить семью (только глава).";
+ if(sub==="помощь"||sub==="help")return "🏠 СЕМЬИ NOVA\n/семья создать Название — создать семью\n/семья — состав семьи\n/семья пригласить ID — пригласить участника\n/семья принять или /семья отказаться\n/семья ранг ID 1-4 — изменить ранг\n/семья выгнать ID — исключить участника\n/семья выйти — покинуть семью\n/семья топ — рейтинг\n/семья удалить да — распустить семью (только глава).";
  if(sub==="топ"){
   const rows=await env.NOVA_DB.prepare("SELECT f.name,f.rating,COUNT(m.user_id) AS members FROM nova_families f LEFT JOIN nova_family_members m ON m.platform=f.platform AND m.leader_id=f.leader_id WHERE f.platform=? GROUP BY f.platform,f.leader_id ORDER BY f.rating DESC,f.name LIMIT 10").bind(platform).all();
-  return "🏆 РЕЙТИНГ СЕМЕЙ\\n"+((rows.results||[]).map((x,i)=>(i+1)+". "+x.name+" — "+x.rating+" · участников "+x.members).join("\\n")||"Пока нет семей.");
+  return "🏆 РЕЙТИНГ СЕМЕЙ\n"+((rows.results||[]).map((x,i)=>(i+1)+". "+x.name+" — "+x.rating+" · участников "+x.members).join("\n")||"Пока нет семей.");
  }
  if(sub==="создать"){
   if(own)return "Ты уже состоишь в семье «"+own.name+"».";
-  const name=parts.join(" ").normalize("NFKC").trim();if(!/^[\\p{L}\\d][\\p{L}\\d _-]{0,29}$/u.test(name))return "Название: 1–30 символов, буквы, цифры, пробел, _ или -.";
+  const name=parts.join(" ").normalize("NFKC").trim();if(!/^[\p{L}\d][\p{L}\d _-]{0,29}$/u.test(name))return "Название: 1–30 символов, буквы, цифры, пробел, _ или -.";
   try{await env.NOVA_DB.prepare("INSERT INTO nova_families(platform,leader_id,name) VALUES(?,?,?)").bind(platform,id,name).run();await env.NOVA_DB.prepare("INSERT INTO nova_family_members(platform,leader_id,user_id,rank) VALUES(?,?,?,5)").bind(platform,id,id).run();return "🏠 Семья «"+name+"» создана. Приглашай участников: /семья пригласить ID.";}catch{return "Название уже занято или семья не создалась.";}
  }
  if(sub==="принять"||sub==="отказаться"){
@@ -32,12 +32,12 @@ async function familyCommand(env,platform,userId,input){
  if(!own)return "Ты пока не состоишь в семье. Напиши /семья создать Название или дождись приглашения. /семья помощь — справка.";
  if(!sub){
   const rows=await env.NOVA_DB.prepare("SELECT user_id,rank FROM nova_family_members WHERE platform=? AND leader_id=? ORDER BY rank DESC,joined_at").bind(platform,own.leader_id).all();
-  return "🏠 "+own.name+" · "+own.rating+" очков\\n"+((rows.results||[]).map(x=>"ID "+x.user_id+" · "+(x.rank===5?"Глава":"Ранг "+x.rank)).join("\\n")||"Нет участников.");
+  return "🏠 "+own.name+" · "+own.rating+" очков\n"+((rows.results||[]).map(x=>"ID "+x.user_id+" · "+(x.rank===5?"Глава":"Ранг "+x.rank)).join("\n")||"Нет участников.");
  }
  if(sub==="выйти"){if(id===String(own.leader_id))return "Глава не может выйти. Для роспуска: /семья удалить да.";await env.NOVA_DB.prepare("DELETE FROM nova_family_members WHERE platform=? AND user_id=?").bind(platform,id).run();return "Ты покинул семью «"+own.name+"».";}
  if(sub==="удалить"&&parts[0]==="да"){if(id!==String(own.leader_id))return "Распустить семью может только глава.";await env.NOVA_DB.prepare("DELETE FROM nova_family_invites WHERE platform=? AND leader_id=?").bind(platform,id).run();await env.NOVA_DB.prepare("DELETE FROM nova_family_members WHERE platform=? AND leader_id=?").bind(platform,id).run();await env.NOVA_DB.prepare("DELETE FROM nova_families WHERE platform=? AND leader_id=?").bind(platform,id).run();return "Семья «"+own.name+"» распущена.";}
  if(id!==String(own.leader_id))return "Управлять составом и рангами может только глава семьи.";
- const target=parts[0];if(!/^\\d{1,20}$/.test(target||""))return "Укажи ID участника: /семья пригласить ID, /семья выгнать ID или /семья ранг ID 1-4.";
+ const target=parts[0];if(!/^\d{1,20}$/.test(target||""))return "Укажи ID участника: /семья пригласить ID, /семья выгнать ID или /семья ранг ID 1-4.";
  if(sub==="пригласить"){
   if(target===id)return "Нельзя пригласить самого себя.";const exists=await env.NOVA_DB.prepare("SELECT user_id FROM nova_family_members WHERE platform=? AND user_id=?").bind(platform,target).first();if(exists)return "Участник уже состоит в семье.";
   const count=await env.NOVA_DB.prepare("SELECT COUNT(*) AS n FROM nova_family_members WHERE platform=? AND leader_id=?").bind(platform,id).first();if(Number(count?.n)>=50)return "В семье уже 50 участников.";
