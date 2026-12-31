@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/moderation.js", import.meta.url), "utf8");
+
+test("moderation — sanction lists resolve both participant and moderator identities", () => {
+  assert.match(source, /LEFT JOIN nova_users u ON u\.platform=s\.platform AND u\.user_id=s\.user_id LEFT JOIN nova_users mod ON mod\.platform=s\.platform AND mod\.user_id=s\.moderator_id/);
+  assert.match(source, /moderator_username/);
+  assert.match(source, /moderator_name/);
+  assert.match(source, /\[ID \"\+x\.moderator_id\+\"\]/);
+});
+
+test("moderation — sanction lists are scoped to platform, chat, kind and active expiry", () => {
+  assert.match(source, /WHERE s\.platform=\? AND s\.chat_id=\? AND s\.kind=\? AND s\.active=1 AND \(s\.expires_at IS NULL OR s\.expires_at>CURRENT_TIMESTAMP\)/);
+});
+
+test("moderation — audit journals distinguish manual and automatic sanctions", () => {
+  assert.match(source, /command===\"logban\"\?\"moderation\.auto_ban\"/);
+  assert.match(source, /command===\"mutelogs\"\?\"moderation\.auto_mute\"/);
+  assert.match(source, /a\.chat_id=\?/);
+});
+
+test("moderation — username target lookup is platform-scoped and case-insensitive", () => {
+  assert.match(source, /WHERE platform=\? AND lower\(username\)=lower\(\?\) LIMIT 1/);
+  assert.match(source, /if\(platform===\"vk\"\).*?users\.get/s);
+});
