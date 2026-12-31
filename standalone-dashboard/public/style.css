@@ -2632,3 +2632,34 @@ body:has(.auth-shell){
   .nova-botpanel-dashboard #nova-scene-expand,
   .nova-botpanel-dashboard .platform-link{transition:none!important}
 }
+
+
+/* Shared BotPanel-like page motion across every NOVA section. */
+@keyframes nova-view-enter{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes nova-nav-enter{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}
+.console.nova-ui-ready>.main{animation:nova-view-enter .38s cubic-bezier(.2,.7,.2,1) both}
+.console.nova-ui-ready>aside nav>a{animation:nova-nav-enter .3s ease both}
+.console.nova-ui-ready>aside nav>a:nth-of-type(2){animation-delay:20ms}
+.console.nova-ui-ready>aside nav>a:nth-of-type(3){animation-delay:40ms}
+.console.nova-ui-ready>aside nav>a:nth-of-type(4){animation-delay:60ms}
+.console.nova-ui-ready>aside nav>a:nth-of-type(5){animation-delay:80ms}
+.console.nova-ui-ready>aside nav>a:nth-of-type(6){animation-delay:100ms}
+.console.nova-ui-ready>aside nav>a:nth-of-type(7){animation-delay:120ms}
+.console.nova-ui-ready>aside nav>a:nth-of-type(8){animation-delay:140ms}
+.console>aside nav>a{position:relative;transition:color .18s ease,background .18s ease,border-color .18s ease,transform .18s ease}
+.console>aside nav>a:hover{transform:translateX(3px)}
+.console>aside nav>a[aria-current="page"]::after,
+.console>aside nav>a.selected::after{content:"";position:absolute;right:10px;top:50%;width:5px;height:5px;border-radius:50%;background:currentColor;transform:translateY(-50%);opacity:.82}
+.console .main .card,
+.console .main .metric,
+.console .main .panel,
+.console .main .service{transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+.console .main button:not(:disabled),
+.console .main a{transition:filter .16s ease,transform .16s ease,border-color .16s ease,background-color .16s ease}
+.console .main button:not(:disabled):active{transform:scale(.985)}
+.console .main dialog[open]{animation:nova-view-enter .2s ease both}
+@media(prefers-reduced-motion:reduce){
+ .console.nova-ui-ready>.main,.console.nova-ui-ready>aside nav>a{animation:none!important}
+ .console>aside nav>a,.console .main .card,.console .main .metric,.console .main .panel,.console .main .service,.console .main button,.console .main a{transition:none!important}
+ .console>aside nav>a:hover,.console .main button:not(:disabled):active{transform:none!important}
+}
