@@ -1,0 +1,2 @@
+import { handleVkAdminCallback } from "../vk-admin.js";
+export async function onRequest({request,env}){try{return await handleVkAdminCallback(request,env);}catch(error){console.error("NOVA VK admin callback",error?.message);return new Response("Не удалось завершить авторизацию VK ID. Вернись в панель NOVA и попробуй ещё раз.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});}}
