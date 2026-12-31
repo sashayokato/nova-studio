@@ -2674,3 +2674,6 @@ body:has(.auth-shell){
 .quick-widget-links a:hover{border-color:var(--nova-telegram);transform:translateY(-1px)}
 @media(max-width:760px){.dashboard-widgets{grid-template-columns:1fr}.quick-widget-links{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.quick-widget-links{grid-template-columns:1fr}}
+
+/* NOVA user directory pagination */
+.directory-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 4px;color:var(--muted,#92929b);font-size:13px}.directory-pagination button{min-width:104px}.directory-pagination button:disabled{opacity:.4;cursor:not-allowed}.directory-pagination b{color:var(--text,#f5f5f7)}
