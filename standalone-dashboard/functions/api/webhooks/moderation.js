@@ -13,12 +13,11 @@ async function auditModeration(env,action,platform,chatId,actorId,targetId,reaso
 }
 async function resolveModerationTarget(env,platform,token,chatId,value){
  const raw=String(value||"").trim();
- if(/^\\d{1,20}$/.test(raw))return raw;
- const vkMention=raw.match(/^\\[id(\\d{1,20})\\|[^\\]]+\\]$/i);
+ if(/^\d{1,20}$/.test(raw))return raw;
+ const vkMention=raw.match(/^\[id(\d{1,20})\|[^\]]+\]$/i);
  if(vkMention)return vkMention[1];
- const tgMention=raw.match(/^\\[?@?([a-zA-Z0-9_]{3,64})\\]?$/);
- let username=raw.replace(/^@/,"").replace(/^https?:\\/\\/(?:t\\.me|vk\\.com)\\//i,"").split(/[?#/]/,1)[0].trim();
- const numericLink=username.match(/^id(\\d{1,20})$/i);
+ let username=raw.replace(/^@/,"").replace(/^https?:\/\/(?:t\.me|vk\.com)\//i,"").split(/[?#/]/,1)[0].trim();
+ const numericLink=username.match(/^id(\d{1,20})$/i);
  if(numericLink)return numericLink[1];
  if(!/^[a-zA-Z0-9_.]{3,64}$/.test(username))return null;
  const cached=await env.NOVA_DB.prepare("SELECT user_id FROM nova_users WHERE platform=? AND lower(username)=lower(?) LIMIT 1").bind(platform,username).first().catch(()=>null);
