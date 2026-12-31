@@ -281,6 +281,25 @@ test("Telegram — постоянный владелец имеет доступ
   assert.deepEqual(f.unexpected,[]);
 });
 
+test("Telegram — новые команды ID, ID чата и ping доступны без прав администратора", async()=> {
+  const f=fixture();
+  const owner={id:5853805443,first_name:"NOVA",is_bot:false};
+  const chat={...group,id:group.id-30};
+  const id=update(62,"/chatid",chat);
+  id.message.from=owner;
+  assert.ok((await f.webhook(id)).ok);
+  assert.match(f.messages.at(-1).text,new RegExp(String(chat.id)));
+  const ping=update(63,"/ping",chat);
+  ping.message.from=owner;
+  assert.ok((await f.webhook(ping)).ok);
+  assert.match(f.messages.at(-1).text,/NOVA на связи/);
+  const myid=update(64,"/myid",chat);
+  myid.message.from=owner;
+  assert.ok((await f.webhook(myid)).ok);
+  assert.match(f.messages.at(-1).text,/5853805443/);
+  assert.deepEqual(f.unexpected,[]);
+});
+ 
 test("Telegram — другие администраторы не могут выдать предупреждение владельцу NOVA", async()=>{
   const f=fixture();
   f.admins.add(alice.id);
