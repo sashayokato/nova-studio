@@ -998,3 +998,28 @@ body:has(.nova-module-console) #nova-panel-sky{position:fixed;inset:0;z-index:0;
 .nova-module-console.nova-sidebar-collapsed aside nav a{overflow:hidden;white-space:nowrap;font-size:0}
 .nova-module-console.nova-sidebar-collapsed aside nav a.selected{font-size:0}
 @media(max-width:760px){.nova-module-console.nova-sidebar-collapsed{grid-template-columns:1fr}.nova-module-console.nova-sidebar-collapsed aside{padding:12px}.nova-module-console.nova-sidebar-collapsed aside .brand{justify-content:flex-start}.nova-module-console.nova-sidebar-collapsed aside .brand-lockup{display:flex}.nova-module-console.nova-sidebar-collapsed aside nav a:not(.selected){display:flex}}
+
+
+/* BotPanel-inspired live telemetry deck for NOVA platform pages */
+.module-telemetry{position:relative;overflow:hidden;margin:20px 0 24px;padding:22px;border:1px solid #303a42;border-radius:17px;background:linear-gradient(125deg,#151c21eF,#0d1217f2 72%),radial-gradient(circle at 90% 0,#8196a51a,transparent 36%);box-shadow:0 18px 55px #0004}
+.module-telemetry:after{content:"";position:absolute;right:-70px;top:-100px;width:250px;height:250px;border:1px solid #a8bac51a;border-radius:50%;box-shadow:0 0 0 24px #a8bac508,0 0 0 52px #a8bac506;pointer-events:none}
+.module-telemetry-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.module-telemetry-head h2{font-size:18px;letter-spacing:.02em;margin:4px 0}
+.module-telemetry-head>div>span{font-size:11px;color:var(--muted)}
+.telemetry-live{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #42665b;border-radius:30px;color:#a9d8c9;font-size:9px;letter-spacing:.16em}
+.telemetry-live i{width:6px;height:6px;border-radius:50%;background:#8fd2b8;box-shadow:0 0 12px #8fd2b8;animation:telemetryPulse 1.8s ease-in-out infinite}
+.module-telemetry-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.telemetry-card{min-width:0;padding:16px;border:1px solid #303a42;border-radius:12px;background:linear-gradient(145deg,#1a2228d9,#10161bd9)}
+.telemetry-card-top{display:flex;justify-content:space-between;gap:8px;color:#8e9ba4;font-size:9px;letter-spacing:.13em}
+.telemetry-card-top b{color:#66747d;font-size:10px}
+.telemetry-card>strong{display:block;margin:12px 0 3px;color:#e0e7eb;font-size:clamp(22px,2.4vw,31px);font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.telemetry-card>small{display:block;min-height:17px;color:#89959d;font-size:10px}
+.telemetry-track{height:3px;margin-top:16px;overflow:hidden;border-radius:4px;background:#293139}
+.telemetry-track i{display:block;width:0;height:100%;border-radius:4px;background:var(--nova-scene-accent,#9aaab5);box-shadow:0 0 10px #a7bac866;transition:width .45s ease}
+.telemetry-foot{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:17px 0 0;padding-top:13px;border-top:1px solid #ffffff0d;color:#78858d;font-size:9px;letter-spacing:.08em}
+.telemetry-foot span:first-child{letter-spacing:.16em}.telemetry-foot b{color:#aab5bb;font-weight:600}.telemetry-foot span:last-child{margin-left:auto;text-align:right}
+@keyframes telemetryPulse{50%{opacity:.35;box-shadow:0 0 2px #8fd2b8}}
+html[data-nova-theme="ice"] .telemetry-track i{background:#72b9eb}
+html[data-nova-theme="amber"] .telemetry-track i{background:#d2a05c}
+@media(max-width:760px){.module-telemetry{padding:16px;margin:16px 0}.module-telemetry-grid{grid-template-columns:1fr}.telemetry-card{padding:14px}.telemetry-card>strong{font-size:25px}.telemetry-foot{flex-wrap:wrap}.telemetry-foot span:last-child{width:100%;margin-left:0;text-align:left}}
+@media(prefers-reduced-motion:reduce){.telemetry-live i{animation:none}.telemetry-track i{transition:none}}
