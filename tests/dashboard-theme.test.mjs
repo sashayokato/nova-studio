@@ -47,3 +47,22 @@ test("dark theme keeps buttons dark when pressed or focused", () => {
   assert.ok(dark.includes("background-image:none!important"));
   assert.ok(dark.includes("-webkit-tap-highlight-color:transparent"));
 });
+
+test("all shared NOVA dashboard modules load the theme stylesheet and theme preference", async () => {
+  const pages = ["admins", "audit", "dashboard", "factions", "funpay", "game", "server", "settings", "telegram", "tickets", "users", "vk"];
+  for (const page of pages) {
+    const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
+    assert.match(html, /\/style\.css/, page + " must load shared theme styles");
+    assert.match(html, /nova-theme/, page + " must initialize the saved theme");
+  }
+});
+
+test("dark button interaction rules cover pointer and keyboard states without native tap flash", () => {
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  for (const state of ["button:active", "button:focus", "button:focus-visible", ".nova-module-console button:active"]) {
+    assert.ok(dark.includes(state), "missing dark interaction state " + state);
+  }
+  assert.match(dark, /background-color:\s*#202830!important/);
+  assert.match(dark, /background-image:\s*none!important/);
+  assert.match(dark, /-webkit-tap-highlight-color:\s*transparent/);
+});
