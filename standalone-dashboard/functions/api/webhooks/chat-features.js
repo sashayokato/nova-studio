@@ -1,16 +1,46 @@
 import { normalizeBotCommand } from "./command-aliases.js";
-const ensure=async env=>{await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_wallets (platform TEXT NOT NULL,user_id TEXT NOT NULL,balance INTEGER NOT NULL DEFAULT 1000,bank INTEGER NOT NULL DEFAULT 0,last_daily TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_game_stats (platform TEXT NOT NULL,user_id TEXT NOT NULL,wins INTEGER NOT NULL DEFAULT 0,losses INTEGER NOT NULL DEFAULT 0,draws INTEGER NOT NULL DEFAULT 0,xp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();};
-const wallet=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_wallets(platform,user_id,balance,bank) VALUES(?,?,1000,0)").bind(p,String(u)).run();try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN bank INTEGER NOT NULL DEFAULT 0").run();}catch{}return await env.NOVA_DB.prepare("SELECT balance,bank,last_daily FROM nova_wallets WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
+const ensure=async env=>{await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_wallets (platform TEXT NOT NULL,user_id TEXT NOT NULL,balance INTEGER NOT NULL DEFAULT 1000,bank INTEGER NOT NULL DEFAULT 0,donated INTEGER NOT NULL DEFAULT 0,vip_until INTEGER NOT NULL DEFAULT 0,last_daily TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_game_stats (platform TEXT NOT NULL,user_id TEXT NOT NULL,wins INTEGER NOT NULL DEFAULT 0,losses INTEGER NOT NULL DEFAULT 0,draws INTEGER NOT NULL DEFAULT 0,xp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();};
+const wallet=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_wallets(platform,user_id,balance,bank) VALUES(?,?,1000,0)").bind(p,String(u)).run();try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN bank INTEGER NOT NULL DEFAULT 0").run();}catch{}try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN donated INTEGER NOT NULL DEFAULT 0").run();}catch{}try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN vip_until INTEGER NOT NULL DEFAULT 0").run();}catch{}return await env.NOVA_DB.prepare("SELECT balance,bank,donated,vip_until,last_daily FROM nova_wallets WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 const stats=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_game_stats(platform,user_id) VALUES(?,?)").bind(p,String(u)).run();return await env.NOVA_DB.prepare("SELECT wins,losses,draws,xp FROM nova_game_stats WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 export async function processChatCommand(env,platform,userId,chatId,input,displayName="Игрок"){
  const raw=normalizeBotCommand(input);const m=raw.match(/^\/([\p{L}\p{N}_]+)(?:@[a-zA-Z0-9_]+)?(?:\s+([\s\S]+))?$/u);if(!m)return null;
  const cmd=m[1].toLowerCase(),arg=(m[2]||"").trim();
  const aliases={balance:"баланс",wallet:"баланс",кошелек:"баланс",daily:"дейлик",bonus:"дейлик",profile:"профиль",me:"профиль",stats:"профиль",стата:"профиль",coin:"монетка",flip:"монетка",dice:"кубик",roll:"кубик",pay:"перевод",send:"перевод",передать:"перевод",deposit:"положить",withdraw:"снять",top:"топ",rating:"топ",help:"команды",помощь:"команды",menu:"команды",меню:"команды",games:"игры",tickets:"моиобращения",support:"моиобращения",applications:"моизаявки",myapps:"моизаявки"};
  const c=aliases[cmd]||cmd;
- const known=["команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация","положить","снять","моиобращения","моизаявки"];
+ const known=["команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация","положить","снять","моиобращения","моизаявки","thanks","topthanks","buyvip","магазин","promo"];
  if(!known.includes(c))return null;
  await ensure(env);const w=await wallet(env,platform,userId);const s=await stats(env,platform,userId);
  if(c==="команды"||c==="игры")return "✦ NOVA · МЕНЮ ИГРОКА\n\n👤 ПРОФИЛЬ\n/профиль или /me — статистика и баланс\n/ник Имя — привязать игровой ник\n/репутация — опыт и достижения\n\n💰 ЭКОНОМИКА\n/баланс — кошелёк\n/дейлик — ежедневная награда\n/перевод ID сумма — отправить монеты\n/топ — таблица лидеров\n\n🎮 ИГРЫ\n/монетка [ставка] — орёл или решка\n/кубик — бросить кубик\n\n🛟 ПОМОЩЬ\n/жалоба текст — обращение в поддержку\n/правила — правила сообщества\n\n🛡 МОДЕРАЦИЯ ДЛЯ АДМИНОВ\n/варн — предупреждение · /варны — история\n/кик — удалить · /бан — заблокировать\n/мут — ограничить · /размут — снять мут · /разбан — снять бан\n\n/моизаявки — статус ваших заявок\n/моиобращения — ваши обращения в поддержку\n\nАнтиспам: действует общая пауза между командами каждого участника. Повторные команды в этот интервал не обрабатываются.";
+ if(c==="thanks"){
+  const amount=Number(arg);
+  if(!Number.isSafeInteger(amount)||amount<1||amount>w.balance)return "Укажи сумму от 1 до "+w.balance+" монет: /благо 100.";
+  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_charity_donations (id INTEGER PRIMARY KEY AUTOINCREMENT,platform TEXT NOT NULL,user_id TEXT NOT NULL,amount INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  const debit=await env.NOVA_DB.prepare("UPDATE nova_wallets SET balance=balance-?,donated=donated+? WHERE platform=? AND user_id=? AND balance>=?").bind(amount,amount,platform,String(userId),amount).run();
+  if(!debit.meta?.changes)return "Недостаточно монет на балансе.";
+  await env.NOVA_DB.prepare("INSERT INTO nova_charity_donations(platform,user_id,amount) VALUES(?,?,?)").bind(platform,String(userId),amount).run();
+  return "💜 В благотворительность отправлено "+amount+" монет. Всего от тебя — "+(Number(w.donated||0)+amount)+".";
+ }
+ if(c==="topthanks"){
+  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_charity_donations (id INTEGER PRIMARY KEY AUTOINCREMENT,platform TEXT NOT NULL,user_id TEXT NOT NULL,amount INTEGER NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  const rows=await env.NOVA_DB.prepare("SELECT user_id,SUM(amount) AS total FROM nova_charity_donations WHERE platform=? GROUP BY user_id ORDER BY total DESC LIMIT 10").bind(platform).all();
+  return "💜 ТОП БЛАГОТВОРИТЕЛЕЙ\n"+((rows.results||[]).map((x,i)=>(i+1)+". ID "+x.user_id+" — "+x.total).join("\n")||"Пожертвований пока нет.");
+ }
+ if(c==="buyvip"){
+  const months=arg?Number(arg):1;
+  if(!Number.isSafeInteger(months)||months<1||months>12)return "VIP: /buyvip [месяцы]. Укажи от 1 до 12 месяцев. Стоимость — 100 000 монет за месяц.";
+  const cost=100000*months,now=Date.now(),until=Math.max(Number(w.vip_until||0),now)+months*30*86400000;
+  if(w.balance<cost)return "Недостаточно монет. VIP стоит "+cost+" монет.";
+  const debit=await env.NOVA_DB.prepare("UPDATE nova_wallets SET balance=balance-?,vip_until=? WHERE platform=? AND user_id=? AND balance>=?").bind(cost,until,platform,String(userId),cost).run();
+  if(!debit.meta?.changes)return "Не удалось списать оплату. Проверь баланс.";
+  return "💎 VIP активирован до "+new Date(until).toLocaleString("ru-RU")+". Списано "+cost+" монет.";
+ }
+ if(c==="магазин")return "🛍 МАГАЗИН NOVA\nVIP — 100 000 монет за 30 дней. /buyvip 1 (до 12 месяцев).\nБанк — /положить сумма и /снять сумма.\nБлаготворительность — /благо сумма.\nВсе монеты игровые, не имеют денежной стоимости и не выводятся.";
+ if(c==="promo"){
+  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_promos (platform TEXT NOT NULL,user_id TEXT NOT NULL,claimed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();
+  try{await env.NOVA_DB.prepare("INSERT INTO nova_promos(platform,user_id) VALUES(?,?)").bind(platform,String(userId)).run();}catch{return "Разовый промо-бонус уже получен.";}
+  await env.NOVA_DB.prepare("UPDATE nova_wallets SET balance=balance+1000000 WHERE platform=? AND user_id=?").bind(platform,String(userId)).run();
+  return "🎁 Промо-бонус +1 000 000 монет начислен. Баланс: "+(w.balance+1000000)+".";
+ }
  if(c==="баланс")return "✦ Кошелёк NOVA\nИгрок: "+displayName+"\nБаланс: "+w.balance+" монет\nВ банке: "+Number(w.bank||0)+" монет";
  if(c==="профиль")return "✦ Профиль NOVA\n"+displayName+"\nБаланс: "+w.balance+" монет\nПобеды: "+s.wins+" · Поражения: "+s.losses+" · Ничьи: "+s.draws+"\nОпыт: "+s.xp+" XP";
  if(c==="дейлик"){if(w.last_daily){const last=Date.parse(w.last_daily.replace(" ","T")+"Z");if(Number.isFinite(last)&&Date.now()-last<86400000){const hours=Math.ceil((86400000-(Date.now()-last))/3600000);return "Ежедневная награда уже получена. Следующая будет доступна примерно через "+hours+" ч.";}}await env.NOVA_DB.prepare("UPDATE nova_wallets SET balance=balance+500,last_daily=CURRENT_TIMESTAMP WHERE platform=? AND user_id=?").bind(platform,String(userId)).run();return "✦ Ежедневная награда: +500 монет.\nБаланс: "+(w.balance+500)+" монет.";}
