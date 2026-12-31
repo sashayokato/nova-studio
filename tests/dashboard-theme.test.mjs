@@ -529,7 +529,7 @@ test("moderation commands include warning, ban, mute and staff lists", async () 
   assert.match(moderation, /nova_chat_sanctions/);
   assert.match(moderation, /getChatAdministrators/);
   assert.match(moderation, /messages\.delete/);
-  assert.match(moderation, /Недостаточно прав: команда доступна только администраторам/);
+  assert.match(moderation, /нужна роль NOVA/);
 });
 
 
