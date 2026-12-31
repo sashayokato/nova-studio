@@ -183,6 +183,8 @@ async function warningContext(message,action,api){
   }
   const target=member??message.from;
   if(!validUser(target)) return {error:"Выбери участника группы."};
+  if(change && target.id===NOVA_TELEGRAM_OWNER_ID && message.from.id!==NOVA_TELEGRAM_OWNER_ID)
+    return {error:"Владелец NOVA защищён от предупреждений других участников."};
   if(change && message.from.id!==NOVA_TELEGRAM_OWNER_ID){
     const role=async user=>(await api("getChatMember",{chat_id:message.chat.id,user_id:user.id})).result?.status;
     if(!["creator","administrator"].includes(await role(message.from)))
