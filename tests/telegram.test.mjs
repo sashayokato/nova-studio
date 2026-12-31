@@ -194,7 +194,7 @@ test("Telegram — кнопка в группе засчитывает приз 
   const button=menu.find(b=>b.callback_data==="nova:daily");
   assert.ok(button);
   assert.ok(menu.some(b=>b.callback_data==="nova:rules"));
-  assert.ok(menu.some(b=>b.callback_data==="nova:ping"));
+  assert.ok(menu.some(b=>b.callback_data==="nova:warnings"));
   const callback_query={id:"test-31",from:bob,data:button.callback_data,
     message:{...post.message,from:{id:botId,is_bot:true,first_name:"NOVA"}}};
   await f.webhook({update_id:31,callback_query});
@@ -206,8 +206,8 @@ test("Telegram — кнопка в группе засчитывает приз 
   assert.equal(f.messages.length,2);
   await f.webhook({update_id:33,callback_query:{...callback_query,id:"test-33",data:"nova:rules"}});
   assert.match(f.messages.at(-1).text,/Уважай участников/);
-  await f.webhook({update_id:34,callback_query:{...callback_query,id:"test-34",data:"nova:ping"}});
-  assert.match(f.messages.at(-1).text,/NOVA на связи/);
+  await f.webhook({update_id:34,callback_query:{...callback_query,id:"test-34",data:"nova:warnings"}});
+  assert.match(f.messages.at(-1).text,/предупреждений в этой группе — 0/);
 });
 
 test("Telegram — выдать варн может только администратор и только в своей группе",async()=>{
