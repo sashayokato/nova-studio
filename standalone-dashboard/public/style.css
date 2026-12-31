@@ -1268,3 +1268,63 @@ body{background:var(--bp-bg);color:var(--bp-text);font-family:Inter,"Segoe UI Va
 }
 :root[data-nova-mode="light"] .console .main>.header-tools .nova-visual-tools{background:#fff;border-color:#e4e8f0}
 :root[data-nova-mode="light"] .console .main>.header-tools .nova-visual-tools label{color:#8491a8}
+
+
+/* Original BotPanel palette and theme tokens — no NOVA-specific colour variants. */
+:root{
+ color-scheme:light;
+ --bg:#f5f7fb;--card:#fff;--card2:#fff;--surface:#f6f8fc;--line:#e4e8f0;--line2:#dce1eb;
+ --text:#161d31;--muted:#66748d;--dim:#8491a8;--body:#47536d;--track:#ecf0f6;
+ --acc:#385def;--plot:#466aff;--mint:#10ba9c;--ok:#078960;--warn:#b86310;--bad:#d4394f;
+ --ok-bg:#e6f8f1;--warn-bg:#fff3df;--bad-bg:#fff0f2;--acc-bg:#ebf0ff;
+ --violet:#8453e5;--violet-bg:#f2ecff;--orange:#ef8a25;--orange-bg:#fff2e3;
+ --shadow:0 2px 4px rgba(27,45,87,.025),0 1px 2px rgba(27,45,87,.015);
+ --radius:16px;--gutter:clamp(18px,2.4vw,40px);--gap:clamp(14px,1.35vw,22px);
+}
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#09090b;--card:#141416;--card2:#111113;--surface:#19191c;--line:#29292e;--line2:#3a3a40;
+ --text:#f5f5f6;--muted:#a3a3ab;--dim:#929299;--body:#d1d1d7;--track:#2d2d33;
+ --acc:#ebebef;--plot:#c6c6d9;--mint:#73dcc1;--ok:#7ce6bc;--warn:#f6c587;--bad:#ff999d;
+ --ok-bg:#172b25;--warn-bg:#30251a;--bad-bg:#321f22;--acc-bg:#28282e;
+ --violet:#c3b9eb;--violet-bg:#2c2839;--orange:#f2bd89;--orange-bg:#33271c;
+ --shadow:inset 0 1px 0 #ffffff04,0 6px 26px #0002;
+}
+html,body{background:var(--bg);color:var(--text)}
+body{font:14px/1.45 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before,body::after{display:none!important;animation:none!important}
+.console{background:var(--bg)}
+.console>aside{background:var(--card);border-color:var(--line);box-shadow:none;backdrop-filter:none}
+.console>aside .brand b,.console>.main>header h1{color:var(--text)}
+.console>aside .brand span,.console nav .nav-title,.console .muted,.console>.main>header .eyebrow{color:var(--muted)}
+.console nav .nav-title:not(:first-child){border-color:var(--line)}
+.console nav a{color:var(--body);border-color:transparent;background:transparent;box-shadow:none}
+.console nav a:hover{background:var(--surface);border-color:var(--line);color:var(--acc)}
+.console nav a.selected{background:var(--acc-bg);border-color:transparent;color:var(--acc);box-shadow:none}
+.console nav a.selected::before{background:var(--acc);border-color:var(--acc);box-shadow:none}
+.console .owner-chip,.console aside .ghost{background:var(--surface);border-color:var(--line);color:var(--body)}
+.console>.main>header{background:color-mix(in srgb,var(--bg) 94%,transparent);border-color:var(--line);backdrop-filter:blur(16px)}
+.console .online{color:var(--muted);background:var(--surface);border-color:var(--line)}
+.console .refresh-control,.console .nova-visual-tools button{background:var(--card);border-color:var(--line);color:var(--body)}
+.console .welcome,.console .bridge-console,.console .command-deck,.console .metric,.console .security-card,.console .service,.console .compact article,.console .history-card,.console .module-event-history{
+ background:var(--card);border:1px solid var(--line);color:var(--body);box-shadow:var(--shadow);border-radius:var(--radius)
+}
+.console .welcome{background:var(--card)}
+.console .welcome h2,.console .bridge-console h2,.console .command-deck h2,.console .metric strong,.console .service h3{color:var(--text)}
+.console .welcome .muted,.console .bridge-console .muted,.console .command-deck span,.console .metric-label,.console .metric small,.console .service-foot{color:var(--muted)}
+.console .orb{background:var(--surface);color:var(--acc);border-color:var(--line);box-shadow:none;text-shadow:none}
+.console .deck-control,.console .module-history-tools,.console .activity-chart-card,.console .activity-feed-card{background:var(--surface);border-color:var(--line);color:var(--body)}
+.console input,.console select,.console textarea{background:var(--card);color:var(--text);border-color:var(--line)}
+.console .dash-footer,.console .type-row,.console .feed-row{border-color:var(--line);color:var(--muted)}
+.console .chart-column i{background:var(--plot)}
+.console .nova-visual-tools{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+.console .nova-visual-tools #nova-mode{min-width:36px;min-height:34px;padding:0 11px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--body);font:600 15px/1 inherit}
+.console .nova-visual-tools #nova-mode:hover{background:var(--acc-bg);border-color:var(--line2);color:var(--acc)}
+.console .action-button{background:var(--surface);border-color:var(--line);color:var(--body)}
+.console .action-button:hover{background:var(--acc-bg);border-color:var(--line2);color:var(--acc)}
+:root[data-theme="dark"] .console .welcome,:root[data-theme="dark"] .console .bridge-console,:root[data-theme="dark"] .console .command-deck,:root[data-theme="dark"] .console .metric,:root[data-theme="dark"] .console .security-card,:root[data-theme="dark"] .console .service,:root[data-theme="dark"] .console .compact article,:root[data-theme="dark"] .console .history-card,:root[data-theme="dark"] .console .module-event-history{
+ background:var(--card);border-color:var(--line);color:var(--body);box-shadow:var(--shadow)
+}
+:root[data-theme="dark"] .console .welcome h2,:root[data-theme="dark"] .console .bridge-console h2,:root[data-theme="dark"] .console .command-deck h2,:root[data-theme="dark"] .console .metric strong,:root[data-theme="dark"] .console .service h3{color:var(--text)}
+:root[data-theme="dark"] .console .deck-control,:root[data-theme="dark"] .console .module-history-tools,:root[data-theme="dark"] .console .activity-chart-card,:root[data-theme="dark"] .console .activity-feed-card{background:var(--surface);border-color:var(--line);color:var(--body)}
+:root[data-theme="dark"] .console input,:root[data-theme="dark"] .console select,:root[data-theme="dark"] .console textarea{background:var(--surface);color:var(--text);border-color:var(--line)}
