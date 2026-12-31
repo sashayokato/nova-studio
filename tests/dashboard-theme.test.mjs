@@ -581,3 +581,14 @@ test("quiet mode is gated and enforced by both bot webhooks", async () => {
   assert.match(protection, /quiet_enabled/);
   assert.match(protection, /if\(!exempt\)/);
 });
+
+test("NOVA families persist membership, invitations, ranks and leader-only management", async () => {
+  const features = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
+  assert.match(features, /CREATE TABLE IF NOT EXISTS nova_families/);
+  assert.match(features, /CREATE TABLE IF NOT EXISTS nova_family_members/);
+  assert.match(features, /CREATE TABLE IF NOT EXISTS nova_family_invites/);
+  assert.match(features, /c==="семья"/);
+  for (const command of ["создать","пригласить","принять","отказаться","выйти","топ","ранг","выгнать","удалить"]) assert.ok(features.includes('sub==="'+command+'"'));
+  assert.match(features, /expires_at\?\)/);
+  assert.match(features, /id!==String\(own\.leader_id\)/);
+});
