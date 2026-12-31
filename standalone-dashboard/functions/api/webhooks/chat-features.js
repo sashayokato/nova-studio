@@ -4,12 +4,12 @@ const stats=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO no
 export async function processChatCommand(env,platform,userId,chatId,input,displayName="Игрок"){
  const raw=String(input||"").trim();const m=raw.match(/^\/([\p{L}\p{N}_]+)(?:\s+([\s\S]+))?$/u);if(!m)return null;
  const cmd=m[1].toLowerCase(),arg=(m[2]||"").trim();
- const aliases={balance:"баланс",daily:"дейлик",profile:"профиль",coin:"монетка",dice:"кубик",pay:"перевод",top:"топ",help:"команды"};
+ const aliases={balance:"баланс",wallet:"баланс",кошелек:"баланс",daily:"дейлик",bonus:"дейлик",profile:"профиль",me:"профиль",stats:"профиль",стата:"профиль",coin:"монетка",flip:"монетка",dice:"кубик",roll:"кубик",pay:"перевод",send:"перевод",передать:"перевод",top:"топ",rating:"топ",help:"команды",menu:"команды",меню:"команды",games:"игры"};
  const c=aliases[cmd]||cmd;
- const known=["команды","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация"];
+ const known=["команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация"];
  if(!known.includes(c))return null;
  await ensure(env);const w=await wallet(env,platform,userId);const s=await stats(env,platform,userId);
- if(c==="команды")return "✦ NOVA · Игровой модуль\n/профиль — профиль и статистика\n/баланс — кошелёк\n/дейлик — ежедневная награда\n/перевод ID сумма — перевод монет\n/монетка [ставка] — орёл или решка\n/кубик — бросить кубик\n/топ — таблица лидеров\n/репутация — очки опыта";
+ if(c==="команды"||c==="игры")return "✦ NOVA · МЕНЮ ИГРОКА\n\n👤 ПРОФИЛЬ\n/профиль или /me — статистика и баланс\n/ник Имя — привязать игровой ник\n/репутация — опыт и достижения\n\n💰 ЭКОНОМИКА\n/баланс — кошелёк\n/дейлик — ежедневная награда\n/перевод ID сумма — отправить монеты\n/топ — таблица лидеров\n\n🎮 ИГРЫ\n/монетка [ставка] — орёл или решка\n/кубик — бросить кубик\n\n🛟 ПОМОЩЬ\n/жалоба текст — обращение в поддержку\n/правила — правила сообщества\n\nАнтиспам: одна команда за интервал, заданный администрацией. Повторные команды не засчитываются.";
  if(c==="баланс")return "✦ Кошелёк NOVA\nИгрок: "+displayName+"\nБаланс: "+w.balance+" монет";
  if(c==="профиль")return "✦ Профиль NOVA\n"+displayName+"\nБаланс: "+w.balance+" монет\nПобеды: "+s.wins+" · Поражения: "+s.losses+" · Ничьи: "+s.draws+"\nОпыт: "+s.xp+" XP";
  if(c==="дейлик"){if(w.last_daily){const last=Date.parse(w.last_daily.replace(" ","T")+"Z");if(Number.isFinite(last)&&Date.now()-last<86400000){const hours=Math.ceil((86400000-(Date.now()-last))/3600000);return "Ежедневная награда уже получена. Следующая будет доступна примерно через "+hours+" ч.";}}await env.NOVA_DB.prepare("UPDATE nova_wallets SET balance=balance+500,last_daily=CURRENT_TIMESTAMP WHERE platform=? AND user_id=?").bind(platform,String(userId)).run();return "✦ Ежедневная награда: +500 монет.\nБаланс: "+(w.balance+500)+" монет.";}
