@@ -220,3 +220,19 @@ test("dashboard bot cards show current state, not a fabricated uptime", () => {
   assert.match(dashboard, /String\(row\?\.updated_at\|\|""\)/);
   assert.doesNotMatch(dashboard, /duration\(Date\.now\(\)-Date\.parse\(row\.updated_at/);
 });
+
+
+test("NOVA dashboard uses one responsive dark glass design system", () => {
+  const design = css.slice(css.indexOf("NOVA unified control-center design system"));
+  for (const token of ["--nova-bg:#090b0f", "--nova-sidebar:rgba(13,17,23,.9)", "--nova-surface:rgba(20,26,34,.88)", "--nova-border:rgba(171,190,207,.13)", "--nova-telegram:#38bdf8", "--nova-vk:#818cf8", "--nova-funpay:#22c55e", "--nova-danger:#ef4444"]) {
+    assert.ok(design.includes(token), "missing design token " + token);
+  }
+  for (const selector of [".console>aside", ".console nav a.selected", ".console .main>header", ".console .metric", ".console .service", ".console .nova-scene-sky", ".console .audit-panel", ".nova-module-console"]) {
+    assert.ok(design.includes(selector), "shared visual treatment missing " + selector);
+  }
+  assert.match(design, /backdrop-filter:blur\(22px\)/);
+  assert.match(design, /font-variant-numeric:tabular-nums/);
+  assert.match(design, /@media\(max-width:760px\)/);
+  assert.match(design, /@media\(max-width:480px\)/);
+  assert.match(design, /prefers-reduced-motion:reduce/);
+});
