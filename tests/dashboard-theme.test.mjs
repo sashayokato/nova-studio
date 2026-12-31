@@ -37,3 +37,13 @@ test("light theme selectors use the same data-theme attribute as the UI", () => 
   assert.ok(css.includes(':root[data-theme="light"]'));
   assert.ok(!css.includes("data-nova-mode"), "legacy theme selector must not return");
 });
+
+test("dark theme keeps buttons dark when pressed or focused", () => {
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  assert.ok(dark.includes("button:active"));
+  assert.ok(dark.includes("button:focus-visible"));
+  assert.ok(dark.includes(".nova-module-console button:active"));
+  assert.ok(dark.includes("background-color:#202830!important"));
+  assert.ok(dark.includes("background-image:none!important"));
+  assert.ok(dark.includes("-webkit-tap-highlight-color:transparent"));
+});
