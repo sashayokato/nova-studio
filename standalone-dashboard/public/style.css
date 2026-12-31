@@ -456,3 +456,18 @@ body::after{opacity:.24;background-image:radial-gradient(1px 1px at 8% 18%,#d9ff
 .profile-reason-label[hidden],.profile-reason[hidden]{display:none!important}
 .profile-reason{width:100%;min-height:78px;box-sizing:border-box;resize:vertical;padding:11px 12px;border:1px solid #a4cbd02c;border-radius:9px;background:#0a1219;color:#e0edef;font:inherit;font-size:12px;line-height:1.5;letter-spacing:0;outline:none}
 .profile-reason:focus{border-color:#8bd9df88;box-shadow:0 0 0 3px #8bd9df12}
+
+
+/* NOVA BotPanel-inspired ambience controls and theme palettes */
+.nova-visual-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:-10px 0 22px;padding:10px 12px;border:1px solid #a9c8c51c;border-radius:13px;background:#0d1419a8;backdrop-filter:blur(16px)}
+.nova-visual-tools label{margin:0 3px 0 0;color:#81969d;font-size:8px;font-weight:750;letter-spacing:.2em}
+.nova-visual-tools select,.nova-visual-tools button{min-height:34px;padding:0 11px;border:1px solid #9fc8c52b;border-radius:8px;background:#172127;color:#d8e5e6;font:600 10px/1 inherit;cursor:pointer}
+.nova-visual-tools select:focus-visible,.nova-visual-tools button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.nova-visual-tools button:hover,.nova-visual-tools select:hover{border-color:#a9d5d2;color:#fff}
+:root[data-nova-theme="ice"]{--teal:#a9d9f0;--glow:#8cc9ec}
+:root[data-nova-theme="ice"] body::before{background:radial-gradient(ellipse at 14% 12%,#477d9a4a 0,transparent 27%),radial-gradient(ellipse at 82% 24%,#3b779455 0,transparent 28%),radial-gradient(ellipse at 52% 90%,#9dc8df20 0,transparent 32%),linear-gradient(135deg,#070a10 5%,#101a25 52%,#080b11)}
+:root[data-nova-theme="amber"]{--teal:#e3bd83;--glow:#d8a65f}
+:root[data-nova-theme="amber"] body::before{background:radial-gradient(ellipse at 14% 12%,#8a613d55 0,transparent 27%),radial-gradient(ellipse at 82% 24%,#80552f4d 0,transparent 28%),radial-gradient(ellipse at 52% 90%,#d1a16b20 0,transparent 32%),linear-gradient(135deg,#0b0908 5%,#211811 52%,#0b0908)}
+:root.nova-motion-paused body::before,:root.nova-motion-paused .mark::after{animation-play-state:paused!important}
+@media(max-width:760px){.nova-visual-tools{justify-content:flex-start;margin:0 0 18px}.nova-visual-tools label{width:100%}.nova-visual-tools select,.nova-visual-tools button{flex:1}}
+@media(prefers-reduced-motion:reduce){.nova-visual-tools{backdrop-filter:none}}
