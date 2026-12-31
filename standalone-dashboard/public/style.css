@@ -981,3 +981,20 @@ body:has(.nova-module-console) #nova-panel-sky{position:fixed;inset:0;z-index:0;
 @media(max-width:850px){.nova-module-console>aside{width:190px;flex-basis:190px}.nova-module-console>.main{padding-left:18px;padding-right:18px}.nova-module-console>.main>header{align-items:flex-start;flex-wrap:wrap;padding:17px 0}.nova-module-console>.main>header .nova-visual-tools{order:3;width:100%;justify-content:flex-start}}
 @media(max-width:640px){.nova-module-console{display:block}.nova-module-console>aside{position:relative;width:100%;height:auto;min-height:0;padding:0 13px;border-right:0;border-bottom:1px solid #e4e8f0}.nova-module-console>aside .brand{min-height:58px}.nova-module-console>aside nav{display:flex;overflow-x:auto;gap:5px;padding:8px 0}.nova-module-console>aside nav a{white-space:nowrap;min-height:35px;padding:0 10px;font-size:10px}.nova-module-console>aside .side-bottom{display:none}.nova-module-console>.main{padding:0 13px 30px}.nova-module-console>.main>header{position:relative;min-height:75px}.nova-module-console>.main>header h1{font-size:22px}.nova-module-console>.main>header .online{display:none}.nova-module-console>.main>.welcome{min-height:125px;padding:18px}.nova-module-console>.main>.welcome .orb{width:53px;height:53px;flex-basis:53px;font-size:18px}.nova-module-console .deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.nova-module-console .deck-grid{grid-template-columns:1fr}.nova-module-console>.main>.welcome{align-items:flex-start}.nova-module-console>.main>.welcome .orb{display:none}}
+
+
+/* Shared BotPanel sidebar collapse affordance on VK and Telegram modules */
+.nova-module-console aside .brand{display:flex;align-items:center;gap:12px;min-width:0}
+.nova-module-console aside .brand-lockup{display:flex;flex:1;min-width:0;flex-direction:column}
+.nova-module-console .sidebar-collapse{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;padding:0;border:1px solid var(--line,#30363d);border-radius:8px;background:transparent;color:inherit;font-size:20px;cursor:pointer;transition:background .2s,border-color .2s}
+.nova-module-console .sidebar-collapse:hover{background:rgba(150,165,180,.12);border-color:var(--nova-scene-accent,#8997a5)}
+.nova-module-console.nova-sidebar-collapsed{grid-template-columns:76px minmax(0,1fr)}
+.nova-module-console.nova-sidebar-collapsed aside{padding-left:12px;padding-right:12px}
+.nova-module-console.nova-sidebar-collapsed aside .brand{justify-content:center;flex-wrap:wrap;gap:8px}
+.nova-module-console.nova-sidebar-collapsed aside .brand-lockup,
+.nova-module-console.nova-sidebar-collapsed aside nav a:not(.selected),
+.nova-module-console.nova-sidebar-collapsed aside .side-bottom .owner-chip,
+.nova-module-console.nova-sidebar-collapsed aside .side-bottom #logout{display:none}
+.nova-module-console.nova-sidebar-collapsed aside nav a{overflow:hidden;white-space:nowrap;font-size:0}
+.nova-module-console.nova-sidebar-collapsed aside nav a.selected{font-size:0}
+@media(max-width:760px){.nova-module-console.nova-sidebar-collapsed{grid-template-columns:1fr}.nova-module-console.nova-sidebar-collapsed aside{padding:12px}.nova-module-console.nova-sidebar-collapsed aside .brand{justify-content:flex-start}.nova-module-console.nova-sidebar-collapsed aside .brand-lockup{display:flex}.nova-module-console.nova-sidebar-collapsed aside nav a:not(.selected){display:flex}}
