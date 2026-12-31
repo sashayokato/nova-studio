@@ -88,10 +88,10 @@ function fixture() {
   return {api, event, post, send, challenge, confirm, state, members, vk, dm, dmChallenge, sentTo};
 }
 
-test("кабинет показывается только в личке владельца, при закрытых ЛС уведомление повторяется без спама",async()=>{
+test("отдельное меню владельца удалено, служебные команды и уведомления сохраняются",async()=>{
   const f=fixture();
   await f.dm("меню");
-  assert.match(f.sentTo(owner).at(-1).keyboard,/Владелец/);
+  assert.doesNotMatch(f.sentTo(owner).at(-1).keyboard,/Владелец|ownerMain|Кабинет владельца/);
   await f.dm("меню",reader);
   assert.doesNotMatch(f.sentTo(reader).at(-1).keyboard,/Владелец/);
   f.vk.noDelivery=target;
