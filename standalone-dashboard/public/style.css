@@ -2489,3 +2489,16 @@ body:has(.auth-shell){
   box-shadow:inset 0 0 0 1px rgba(129,140,248,.18);
 }
 :root[data-theme="dark"] .console .platform-switch a{white-space:nowrap}
+
+:root[data-theme="dark"] .console nav a[href="/telegram.html"].selected{
+  color:#d8f4ff;
+  border-color:rgba(56,189,248,.2);
+  background:linear-gradient(100deg,rgba(56,189,248,.15),rgba(56,189,248,.035));
+  box-shadow:inset 2px 0 var(--nova-telegram);
+}
+:root[data-theme="dark"] .console nav a[href="/vk.html"].selected{
+  color:#e1e3ff;
+}
+:root[data-theme="dark"] .console nav a[href="/funpay.html"].selected{
+  color:#d7fbe4;
+}
