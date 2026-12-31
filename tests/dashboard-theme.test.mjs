@@ -75,3 +75,10 @@ test("dark analytics panels and nested event-feed cards use dark surfaces", () =
   assert.ok(!css.includes('html[data-nova-theme="ice"] .nova-botpanel-dashboard'), "obsolete dashboard-specific theme must not return");
   assert.ok(!css.includes('html[data-nova-theme="amber"] .nova-botpanel-dashboard'), "obsolete dashboard-specific theme must not return");
 });
+
+test("dark event archive rows, pager and detail metadata remain readable", () => {
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+  for (const selector of [".history-count", ".module-history-row", ".module-history-pager", ".module-event-dialog dt", ".module-event-dialog dd"]) {
+    assert.ok(dark.includes(selector), "dark theme missing event archive selector " + selector);
+  }
+});
