@@ -170,7 +170,7 @@ function route(state, m, cfg, now) {
   let text=input.text;
   if(!m.dashboard){
     const raw=text.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");
-    const step=advanceMenu({state,m,raw,now,rank:cfg.owners.size?roles.indexOf(role):0,button:input.button});
+    const step=advanceMenu({state,m,raw,now,rank:cfg.owners.has(id)||cfg.owners.size?roles.indexOf(role):0,button:input.button});
     if(step?.message) return step;
     if(step?.command){
       text=step.command;
@@ -188,7 +188,7 @@ function route(state, m, cfg, now) {
   }
   const registry=registryCommand(state,m,cfg,raw,now);
   if(registry) return registry;
-  const moderator=!!cfg.owners.size && roles.indexOf(role)>=2;
+  const moderator=owner || (!!cfg.owners.size && roles.indexOf(role)>=2);
   const today=new Date(now).toISOString().slice(0,10);
   if (["меню","старт","start","начать","главная","главное меню","menu"].includes(raw)) {
     if(chat && ["start","старт"].includes(raw)) state.chats[peer].activatedAt??=now;
