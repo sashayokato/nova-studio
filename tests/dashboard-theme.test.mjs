@@ -49,7 +49,7 @@ test("dark theme keeps buttons dark when pressed or focused", () => {
 });
 
 test("all shared NOVA dashboard modules load the theme stylesheet and theme preference", async () => {
-  const pages = ["admins", "audit", "dashboard", "funpay", "server", "settings", "telegram", "tickets", "users", "vk"];
+  const pages = ["admins", "audit", "dashboard", "server", "settings", "telegram", "tickets", "users", "vk"];
   for (const page of pages) {
     const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
     assert.match(html, /\/style\.css/, page + " must load shared theme styles");
@@ -176,7 +176,7 @@ test("FunPay section follows the shared NOVA light theme", async () => {
 
 
 test("retired faction and game-server modules are absent from NOVA navigation", async () => {
-  const pages = ["dashboard","admins","audit","funpay","settings","users","tickets","vk","telegram","server"];
+  const pages = ["dashboard","admins","audit","settings","users","tickets","vk","telegram","server"];
   for (const page of pages) {
     const html = await readFile(new URL(`../standalone-dashboard/public/${page}.html`, import.meta.url), "utf8");
     assert.doesNotMatch(html, /href=["']\/factions\.html|href=["']\/game\.html/i, `${page} still links to a retired module`);
@@ -380,7 +380,7 @@ test("shared BotPanel-inspired entrance and navigation motion is enabled across 
   assert.match(css,/\.console \.main dialog\[open\]/);
   assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(js,/classList\.add\("nova-ui-ready"\)/);
-  for(const page of ["dashboard","telegram","vk","funpay","users","tickets","server","admins","audit","settings"]){
+  for(const page of ["dashboard","telegram","vk","users","tickets","server","admins","audit","settings"]){
     const html=await readFile(new URL("../standalone-dashboard/public/"+page+".html",import.meta.url),"utf8");
     assert.match(html,/<script[^>]+src="\/dashboard\.js"/,page+" must load shared motion controller");
     assert.match(html,/class="[^"]*\bconsole\b[^"]*"/,page+" must use shared shell");
@@ -452,4 +452,18 @@ test("dashboard audit CSV neutralizes spreadsheet formula injection", () => {
   assert.match(dashboard, /\[=\+@-\]/);
   assert.match(dashboard, /text=\"'\"\+text/);
   assert.match(dashboard, /replace\(\/\"\/g,'\"\"'\)/);
+});
+
+test("overview keeps useful clock widgets and moves server controls off the home page", async () => {
+  const home = await readFile(new URL("../standalone-dashboard/public/dashboard.html", import.meta.url), "utf8");
+  const server = await readFile(new URL("../standalone-dashboard/public/server.html", import.meta.url), "utf8");
+  const script = await readFile(new URL("../standalone-dashboard/public/dashboard.js", import.meta.url), "utf8");
+  assert.match(home, /id="nova-local-clock"/);
+  assert.match(home, /id="nova-local-date"/);
+  assert.match(home, /href="\/server\.html"/);
+  assert.doesNotMatch(home, /id="managed-protection-form"/);
+  assert.doesNotMatch(home, /id="member-moderation-form"/);
+  assert.match(server, /id="managed-protection-form"/);
+  assert.match(server, /id="member-moderation-form"/);
+  assert.match(script, /Intl\.DateTimeFormat/);
 });
