@@ -1365,3 +1365,31 @@ body.nova-botpanel-dashboard{
  .nova-botpanel-dashboard .bot-metrics .metric strong{font-size:18px}
  .nova-botpanel-dashboard .bot-metrics .metric-label{font-size:8px;letter-spacing:.12em}
 }
+
+/* BotPanel overview grid: activity on the left, live operations on the right. */
+.nova-botpanel-dashboard .overview-dashboard{
+ display:grid;
+ grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);
+ grid-template-areas:"activity operations" "audit-title audit-title" "audit audit";
+ gap:0 18px;
+ align-items:start;
+}
+.nova-botpanel-dashboard .overview-activity-column{grid-area:activity;min-width:0}
+.nova-botpanel-dashboard .overview-operations-column{grid-area:operations;min-width:0}
+.nova-botpanel-dashboard .overview-dashboard>.section-head{grid-area:audit-title}
+.nova-botpanel-dashboard .overview-dashboard>.audit-panel{grid-area:audit;min-width:0}
+.nova-botpanel-dashboard .overview-dashboard .history-card,
+.nova-botpanel-dashboard .overview-dashboard .event-feed,
+.nova-botpanel-dashboard .overview-dashboard .audit-panel{width:100%;min-width:0}
+.nova-botpanel-dashboard .overview-operations-column>.cards{grid-template-columns:1fr;gap:12px}
+.nova-botpanel-dashboard .overview-operations-column>.section-head:first-child{margin-top:27px}
+.nova-botpanel-dashboard .overview-operations-column .service{min-width:0}
+.nova-botpanel-dashboard .overview-dashboard .history-chart{min-height:116px}
+@media(max-width:815px){
+ .nova-botpanel-dashboard .overview-dashboard{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"activity" "operations" "audit-title" "audit";
+  gap:0;
+ }
+ .nova-botpanel-dashboard .overview-operations-column>.section-head:first-child{margin-top:27px}
+}
