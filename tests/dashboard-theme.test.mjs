@@ -89,3 +89,11 @@ test("dark theme covers compact history rows and timestamps", () => {
     assert.ok(dark.includes(selector), "dark theme missing compact history selector " + selector);
   }
 });
+
+test("mobile dashboard keeps navigation and event history layouts usable", () => {
+  assert.match(css, /@media\(max-width:760px\)\{[^}]*\.nova-botpanel-dashboard \.audit-filters\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/s);
+  assert.match(css, /@media\(max-width:520px\)\{[^}]*\.nova-botpanel-dashboard \.audit-filters\{grid-template-columns:1fr\}/s);
+  assert.match(css, /@media\(max-width:600px\)\{\.feed-row\{grid-template-columns:58px 1fr\}/);
+  assert.match(css, /@media\(max-width:640px\)\{\.module-event-history\{padding:15px/);
+  assert.match(css, /@media\(max-width:480px\)\{\.module-history-pager\{justify-content:space-between\}/);
+});
