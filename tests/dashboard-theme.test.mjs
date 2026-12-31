@@ -357,3 +357,14 @@ test("dashboard includes BotPanel-style motion and respects reduced-motion prefe
   assert.match(html,/id="nova-scene-expand"/);
   assert.match(html,/id="refresh-monitor"/);
 });
+
+
+test("monitoring panorama supports keyboard navigation and animation toggle",async()=>{
+  const html=await readFile(new URL("../standalone-dashboard/public/dashboard.html",import.meta.url),"utf8");
+  const js=await readFile(new URL("../standalone-dashboard/public/dashboard.js",import.meta.url),"utf8");
+  assert.match(html,/id="nova-monitor-scene" tabindex="0"/);
+  assert.match(html,/Стрелки влево и вправо переключают показатели/);
+  assert.match(js,/e\.key==="ArrowLeft"/);
+  assert.match(js,/e\.key==="ArrowRight"/);
+  assert.match(js,/e\.key===" ".*nova-scene-motion/);
+});
