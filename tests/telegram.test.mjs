@@ -280,3 +280,13 @@ test("Telegram — постоянный владелец имеет доступ
   assert.match(f.messages.at(-1).text,/предупреждений.*1/);
   assert.deepEqual(f.unexpected,[]);
 });
+
+test("Telegram — другие администраторы не могут выдать предупреждение владельцу NOVA", async()=>{
+  const f=fixture();
+  f.admins.add(alice.id);
+  const data=update(61,"/warn",group);
+  data.message.reply_to_message={message_id:60,chat:group,from:{id:5853805443,first_name:"NOVA",is_bot:false}};
+  assert.ok((await f.webhook(data)).ok);
+  assert.match(f.messages.at(-1).text,/Владелец NOVA защищён/);
+  assert.deepEqual(f.unexpected,[]);
+});
