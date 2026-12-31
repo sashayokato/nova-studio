@@ -1812,3 +1812,59 @@ body.nova-botpanel-dashboard{
 :root[data-theme="dark"] .module-event-dialog p{
   color:var(--text)
 }
+
+
+/* Keep every interactive control dark while pressed, focused or selected. */
+:root[data-theme="dark"] body.nova-botpanel-dashboard button,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .action-button,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .refresh-control,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .ghost,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .primary,
+:root[data-theme="dark"] .nova-module-console button,
+:root[data-theme="dark"] .nova-module-console .action-button{
+  -webkit-tap-highlight-color:transparent;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard button:active,
+:root[data-theme="dark"] body.nova-botpanel-dashboard button:focus,
+:root[data-theme="dark"] body.nova-botpanel-dashboard button:focus-visible,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .action-button:active,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .action-button:focus,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .action-button:focus-visible,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .refresh-control:active,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .refresh-control:focus,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .refresh-control:focus-visible,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .ghost:active,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .ghost:focus,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .ghost:focus-visible,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .nova-visual-tools button:active,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .nova-visual-tools button:focus,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .nova-visual-tools button:focus-visible,
+:root[data-theme="dark"] .nova-module-console button:active,
+:root[data-theme="dark"] .nova-module-console button:focus,
+:root[data-theme="dark"] .nova-module-console button:focus-visible,
+:root[data-theme="dark"] .nova-module-console .action-button:active,
+:root[data-theme="dark"] .nova-module-console .action-button:focus,
+:root[data-theme="dark"] .nova-module-console .action-button:focus-visible{
+  background-color:#202830!important;
+  background-image:none!important;
+  border-color:#52636b!important;
+  color:#e5f1f2!important;
+  box-shadow:0 0 0 2px #8ddbd322!important;
+  outline:2px solid #8ddbd3!important;
+  outline-offset:2px;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard button:hover,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .action-button:hover,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .refresh-control:hover,
+:root[data-theme="dark"] body.nova-botpanel-dashboard .ghost:hover,
+:root[data-theme="dark"] .nova-module-console button:hover,
+:root[data-theme="dark"] .nova-module-console .action-button:hover{
+  background-color:#252f38;
+  border-color:#52636b;
+  color:#e5f1f2;
+}
+:root[data-theme="dark"] body.nova-botpanel-dashboard button:disabled,
+:root[data-theme="dark"] .nova-module-console button:disabled{
+  opacity:.48;
+  cursor:not-allowed;
+}
