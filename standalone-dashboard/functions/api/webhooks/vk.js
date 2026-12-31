@@ -32,12 +32,12 @@ async function advanceVkMenu(env,message,raw,isButton=false){
  const clear=async()=>env.NOVA_DB.prepare("DELETE FROM nova_vk_menu_steps WHERE peer_id=? AND user_id=?").bind(keyPeer,keyUser).run();
  const save=async value=>env.NOVA_DB.prepare("INSERT INTO nova_vk_menu_steps(peer_id,user_id,operation,stage,target_id,amount,minutes,nonce,expires_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(peer_id,user_id) DO UPDATE SET operation=excluded.operation,stage=excluded.stage,target_id=excluded.target_id,amount=excluded.amount,minutes=excluded.minutes,nonce=excluded.nonce,expires_at=excluded.expires_at").bind(keyPeer,keyUser,value.operation,value.stage,value.target_id||null,value.amount||null,value.minutes||null,value.nonce||null,now+120000).run();
  const text=String(raw||"").trim().replace(/^\/+/,"").toLowerCase().replace(/ё/g,"е");
- const startMap={"мастер warn":"warn","мастер unwarn":"unwarn","мастер mute":"mute","мастер unmute":"unmute","мастер ban":"ban","мастер unban":"unban","мастер kick":"kick","мастер роль":"role","мастер addmoder":"addmoder","мастер removerole":"removerole","как перевести":"transfer","перевод":"transfer"};
+ const startMap={"мастер warn":"warn","мастер unwarn":"unwarn","мастер mute":"mute","мастер unmute":"unmute","мастер ban":"ban","мастер unban":"unban","мастер kick":"kick","мастер роль":"role","мастер addmoder":"addmoder","мастер removerole":"removerole","мастер положить":"deposit","мастер снять":"withdraw","как перевести":"transfer","перевод":"transfer"};
  if(startMap[text]){
   const op=startMap[text];
   if(["role","addmoder","removerole","unban","kick","ban","warn","unwarn","mute","unmute"].includes(op)&&peer<2000000000)return say("Эта операция доступна только в беседе VK.","moderation");
   if(op==="transfer"&&peer>=2000000000)return say("Перевод доступен в личном диалоге с NOVA.","money");
-  await save({operation:op,stage:["transfer"].includes(op)?"target":"target"});
+  const initialStage=["deposit","withdraw"].includes(op)?"amount":"target";await save({operation:op,stage:initialStage});
   const names={warn:"Выдать предупреждение",unwarn:"Снять предупреждение",mute:"Ограничить сообщения",unmute:"Снять мут",ban:"Заблокировать",unban:"Снять бан",kick:"Исключить",role:"Узнать роль",addmoder:"Назначить модератора",removerole:"Снять роль",transfer:"Перевод"};
   return say("🛡 "+names[op]+"\n\nОтправь ID участника (например, 123456) или ответь на его сообщение словом «выбрать».\nНа выбор есть 2 минуты. Для отмены — «Отменить ввод».","select");
  }
@@ -63,7 +63,7 @@ async function advanceVkMenu(env,message,raw,isButton=false){
   const confirm=text.match(/^(?:согласен\s+|подтвердить\s*№?)(\d{6})$/u);
   if(!confirm||confirm[1]!==step.nonce)return say("Подтверждение не совпало или истекло. Открой действие заново.","main");
   await clear();
-  const commands={warn:"/варн "+step.target_id+" Нарушение правил",unwarn:"/unwarn "+step.target_id,unmute:"/размут "+step.target_id,ban:"/бан "+step.target_id,kick:"/кик "+step.target_id,unban:"/разбан "+step.target_id,role:"/роль "+step.target_id,addmoder:"/назначить "+step.target_id+" модератор",removerole:"/снять роль "+step.target_id,transfer:"/перевод "+step.target_id+" "+step.amount,mute:"/мут "+step.target_id+" "+step.minutes};
+  const commands={warn:"/варн "+step.target_id+" Нарушение правил",unwarn:"/unwarn "+step.target_id,unmute:"/размут "+step.target_id,ban:"/бан "+step.target_id,kick:"/кик "+step.target_id,unban:"/разбан "+step.target_id,role:"/роль "+step.target_id,addmoder:"/назначить "+step.target_id+" модератор",removerole:"/снять роль "+step.target_id,transfer:"/перевод "+step.target_id+" "+step.amount,deposit:"/положить "+step.amount,withdraw:"/снять "+step.amount,mute:"/мут "+step.target_id+" "+step.minutes};
   return {command:commands[step.operation]||null};
  }
  return null;
