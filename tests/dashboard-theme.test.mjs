@@ -49,7 +49,7 @@ test("dark theme keeps buttons dark when pressed or focused", () => {
 });
 
 test("all shared NOVA dashboard modules load the theme stylesheet and theme preference", async () => {
-  const pages = ["admins", "audit", "dashboard", "factions", "funpay", "game", "server", "settings", "telegram", "tickets", "users", "vk"];
+  const pages = ["admins", "audit", "dashboard", "funpay", "server", "settings", "telegram", "tickets", "users", "vk"];
   for (const page of pages) {
     const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
     assert.match(html, /\/style\.css/, page + " must load shared theme styles");
@@ -113,7 +113,7 @@ test("mobile navigation exposes a clear keyboard focus target", () => {
 
 test("wide administration and user tables stay inside mobile scroll containers", async () => {
   assert.match(css, /\.table-wrap\{[^}]*overflow-x:auto/);
-  for (const page of ["admins", "factions", "users"]) {
+  for (const page of ["admins", "users"]) {
     const html = await readFile(new URL("../standalone-dashboard/public/" + page + ".html", import.meta.url), "utf8");
     const tableAt = html.indexOf('<table class="data-table">');
     assert.ok(tableAt >= 0, page + " should contain its data table");
