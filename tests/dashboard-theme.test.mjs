@@ -216,7 +216,7 @@ test("retired game and faction wording is absent from active support and user in
 
 test("dashboard bot cards show current state, not a fabricated uptime", () => {
   assert.match(dashboard, /textContent=ok\?"Активен":configured\?"Приостановлен":"Не подключён"/);
-  assert.match(dashboard, /состояние изменено \+age\+" назад"/);
+  assert.match(dashboard, /состояние изменено "\+age\+" назад/);
   assert.match(dashboard, /String\(row\?\.updated_at\|\|""\)/);
   assert.doesNotMatch(dashboard, /duration\(Date\.now\(\)-Date\.parse\(row\.updated_at/);
 });
