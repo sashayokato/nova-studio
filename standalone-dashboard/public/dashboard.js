@@ -387,7 +387,7 @@ function createTerrain(canvas,wallpaper=false) {
     new IntersectionObserver(([entry])=>{
       emblemTarget=entry.intersectionRatio>.45 ? 0 : 1;
       if(!enabled || !last){emblem=emblemTarget;paint();}
-    },{threshold:[0,.45,1]}).observe($('monitor-scene'));
+    },{threshold:[0,.45,1]}).observe(document.getElementById('nova-monitor-scene'));
   }
   document.addEventListener('visibilitychange',sync);
   sky.addEventListener('pointermove',e=>{
