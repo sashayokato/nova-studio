@@ -2605,6 +2605,7 @@ body:has(.auth-shell){
 }
 .nova-botpanel-dashboard .widget-dot.active{animation:nova-panel-pulse 2.4s ease-in-out infinite}
 .nova-botpanel-dashboard .refresh-control.is-loading>span{display:inline-block;animation:nova-panel-spin .8s linear infinite}
+.nova-botpanel-dashboard #nova-scene-motion img{display:block;width:17px;height:17px;object-fit:contain}
 .nova-botpanel-dashboard #nova-scene-motion,
 .nova-botpanel-dashboard #nova-scene-prev,
 .nova-botpanel-dashboard #nova-scene-next,
