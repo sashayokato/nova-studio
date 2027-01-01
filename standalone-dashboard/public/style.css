@@ -3816,3 +3816,33 @@ body.nova-botpanel-dashboard .bot-widget,body.nova-botpanel-dashboard .history-c
 body.nova-botpanel-dashboard .console a{color:inherit}
 body.nova-botpanel-dashboard .console a:hover{color:#fff}
 @media(max-width:760px){body.nova-botpanel-dashboard .console{display:block}body.nova-botpanel-dashboard .console>aside{position:relative;height:auto;padding:12px 15px}body.nova-botpanel-dashboard .console>aside>nav{display:flex;overflow-x:auto;gap:5px;margin-top:12px;padding-bottom:8px}body.nova-botpanel-dashboard .console>aside>nav .nav-title{display:none}body.nova-botpanel-dashboard .console>aside>nav a{white-space:nowrap;flex-shrink:0}body.nova-botpanel-dashboard .console>.main{padding:0 15px 25px}body.nova-botpanel-dashboard .console>.main>header{position:relative;flex-wrap:wrap;gap:10px;padding:12px 0}body.nova-botpanel-dashboard .dashboard-widgets,body.nova-botpanel-dashboard .bot-metrics,body.nova-botpanel-dashboard .bot-widgets{grid-template-columns:1fr}}
+
+
+/* Shared BotPanel shell for every NOVA section */
+body:has(.console){background:#09090b!important;color:#f5f5f6}
+body:has(.console) .console>aside{position:sticky;top:0;height:100dvh;overflow-y:auto;background:#101012;border-right:1px solid #29292e;padding:0 15px;z-index:40}
+body:has(.console) .console>aside .brand{min-height:90px;margin:0;padding:0 7px;justify-content:space-between}
+body:has(.console) .brand-lockup{display:flex;align-items:center;gap:10px}
+body:has(.console) .brand-lockup .mark{width:37px;height:37px;border-radius:11px;background:#202329;border-color:#343941}
+body:has(.console) .brand-lockup b{font-size:20px;letter-spacing:-.5px}
+body:has(.console) .brand-lockup span{font-size:9px;letter-spacing:.16em}
+body:has(.console) .console>aside>nav{display:flex;flex-direction:column;gap:5px;margin:0;padding:0 0 24px}
+body:has(.console) .console>aside>nav .nav-title{font-size:10px;letter-spacing:.1em;color:#85858e;padding:17px 12px 7px;margin:0;border:0}
+body:has(.console) .console>aside>nav a{display:flex;align-items:center;gap:13px;min-height:42px;padding:10px 13px;border:1px solid transparent;border-radius:10px;color:#c5c5cc;font-size:13px;font-weight:550}
+body:has(.console) .console>aside>nav a.selected,body:has(.console) .console>aside>nav a[aria-current=page]{background:#222329;border-color:#34353d;color:#fff}
+body:has(.console) .console>aside>nav a:hover{background:#1b1c21;color:#fff}
+body:has(.console) .side-bottom{border-top:1px solid #29292e;padding:15px 4px;display:flex;align-items:center;justify-content:space-between}
+body:has(.console) .owner-chip{border:0;padding:7px 8px;color:#d0d0d5}
+body:has(.console) .console>.main{max-width:1710px;width:100%;margin:0 auto;padding:0 clamp(18px,2.4vw,40px) 38px;min-width:0}
+body:has(.console) .console>.main>header{min-height:76px;margin:0 auto 18px;position:sticky;top:0;z-index:20;background:#09090bef;backdrop-filter:blur(14px);padding:0 4px;display:flex;align-items:center}
+body:has(.console) .console>.main>header h1{font-size:clamp(25px,2vw,32px);font-weight:700;letter-spacing:-.75px}
+body:has(.console) .metric,body:has(.console) .security-card,body:has(.console) .service,body:has(.console) .compact article{background:#141416;border:1px solid #29292e;border-radius:15px;box-shadow:0 6px 26px #0002}
+body:has(.console) .metric-label{color:#a3a3ab;font-size:10px;letter-spacing:.12em}
+body:has(.console) .metric strong{color:#f5f5f6}
+body:has(.console) .section-head h2,body:has(.console) h2,body:has(.console) h3{letter-spacing:-.3px}
+body:has(.console) input,body:has(.console) select,body:has(.console) textarea{background:#101012;color:#f5f5f6;border:1px solid #34353d;border-radius:9px}
+body:has(.console) button,body:has(.console) .action-button{border-radius:9px}
+body:has(.console) .data-table th{color:#a3a3ab;border-color:#29292e}
+body:has(.console) .data-table td{border-color:#29292e}
+body:has(.console) .data-table tbody tr:hover{background:#1b1c21}
+@media(max-width:760px){body:has(.console) .console{display:block}body:has(.console) .console>aside{position:relative;height:auto;padding:12px 15px}body:has(.console) .console>aside>nav{display:flex;overflow-x:auto;gap:5px;margin-top:12px;padding-bottom:8px}body:has(.console) .console>aside>nav .nav-title{display:none}body:has(.console) .console>aside>nav a{white-space:nowrap;flex-shrink:0}body:has(.console) .console>.main{padding:0 15px 25px}body:has(.console) .console>.main>header{position:relative;flex-wrap:wrap;gap:10px;padding:12px 0}}
