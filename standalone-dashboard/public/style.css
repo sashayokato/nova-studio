@@ -3938,3 +3938,21 @@ html[data-theme="light"] body:has(.console) .console>.main .data-table{border-co
 html[data-theme="light"] body:has(.console) .console>.main .data-table th{background:#f5f7fb;color:#66748d}
 html[data-theme="light"] body:has(.console) .console>.main .data-table td{color:#303b50}
 @media(max-width:760px){body:has(.console) .console>.main>.welcome{min-height:0;padding:19px;gap:12px}body:has(.console) .console>.main>.welcome .orb{flex-basis:48px;width:48px;height:48px;border-radius:13px;font-size:14px}body:has(.console) .console>.main>.command-deck{overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}body:has(.console) .console>.main>.command-deck>a{white-space:nowrap;flex:0 0 auto}}
+
+/* Dashboard source-layout correction: keep the audit shortcut inside the operations column. */
+.nova-botpanel-dashboard .overview-dashboard{
+ grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);
+ grid-template-areas:"activity operations";
+ gap:0 18px;
+}
+.nova-botpanel-dashboard .overview-dashboard>.section-head{grid-area:auto;min-width:0;margin:0 0 16px}
+.nova-botpanel-dashboard .overview-operations-column>.section-head:first-child{margin-top:0}
+@media(max-width:815px){
+ .nova-botpanel-dashboard .overview-dashboard{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"activity" "operations";
+  gap:0;
+ }
+ .nova-botpanel-dashboard .overview-dashboard>.section-head{margin-top:22px}
+ .nova-botpanel-dashboard .overview-operations-column>.section-head:first-child{margin-top:0}
+}
