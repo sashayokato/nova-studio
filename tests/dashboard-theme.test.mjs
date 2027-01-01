@@ -5,11 +5,11 @@ import { readFile } from "node:fs/promises";
 const css = await readFile(new URL("../standalone-dashboard/public/style.css", import.meta.url), "utf8");
 const dashboard = await readFile(new URL("../standalone-dashboard/public/dashboard.js", import.meta.url), "utf8");
 
-test("NOVA theme defaults to dark and persists only light/dark", () => {
-  assert.match(dashboard, /localStorage\.getItem\(["']nova-theme["']\)/);
-  assert.match(dashboard, /apply\(read\(\)\s*\|\|\s*["']dark["']\)/);
-  assert.match(dashboard, /root\.dataset\.theme\s*=\s*dark\s*\?\s*["']dark["']\s*:\s*["']light["']/);
-  assert.match(dashboard, /root\.dataset\.theme\s*===\s*["']dark["']\s*\?\s*["']light["']\s*:\s*["']dark["']/);
+test("NOVA theme is fixed to the canonical dark palette", () => {
+  assert.match(dashboard, /root\.dataset\.theme=["']dark["']/);
+  assert.match(dashboard, /localStorage\.setItem\(["']nova-theme["']\s*,\s*["']dark["']\)/);
+  assert.doesNotMatch(dashboard, /apply\(read\(\)/);
+  assert.doesNotMatch(dashboard, /root\.dataset\.theme\s*===\s*["']dark["']\s*\?/);
 });
 
 test("dark theme covers dashboard cards, navigation, controls and shared module surfaces", () => {
