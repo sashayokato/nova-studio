@@ -155,7 +155,7 @@ test("Telegram Mini App stays on the canonical BotPanel dark theme", async () =>
   const html = await readFile(new URL("../standalone-dashboard/public/tma.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../standalone-dashboard/public/tma.js", import.meta.url), "utf8");
   const tmaCss = await readFile(new URL("../standalone-dashboard/public/tma.css", import.meta.url), "utf8");
-  assert.match(html, /data-theme=["']dark["']/);
+  assert.match(html, /document\\.documentElement\\.dataset\\.theme=["']dark["']/);
   assert.match(js, /document\.documentElement\.dataset\.theme=["']dark["']/);
   assert.doesNotMatch(js, /localStorage\.getItem\(["']nova-theme["']\)/);
   assert.doesNotMatch(js, /addEventListener\(["']storage["']/);
