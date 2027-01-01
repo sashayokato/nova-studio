@@ -412,8 +412,8 @@ function createTerrain(canvas,wallpaper=false) {
   document.querySelectorAll("[data-nova-scene]").forEach((tab,i)=>tab.addEventListener("click",()=>select(i)));
   document.getElementById("nova-scene-prev")?.addEventListener("click",()=>select(0));
   document.getElementById("nova-scene-next")?.addEventListener("click",()=>select(1));
-  button?.addEventListener("click",()=>{enabled=!enabled;artwork.motion(enabled);button.setAttribute("aria-pressed",String(enabled));button.textContent=enabled?"Ⅱ":"▶";});
-  reduced.addEventListener("change",()=>{enabled=!reduced.matches;artwork.motion(enabled);if(button){button.setAttribute("aria-pressed",String(enabled));button.textContent=enabled?"Ⅱ":"▶";}});
+  button?.addEventListener("click",()=>{enabled=!enabled;artwork.motion(enabled);button.setAttribute("aria-pressed",String(enabled));button.innerHTML=`<img src="/assets/botpanel-${enabled?"pause":"play"}.svg" alt="" aria-hidden="true">`;});
+  reduced.addEventListener("change",()=>{enabled=!reduced.matches;artwork.motion(enabled);if(button){button.setAttribute("aria-pressed",String(enabled));button.innerHTML=`<img src="/assets/botpanel-${enabled?"pause":"play"}.svg" alt="" aria-hidden="true">`;}});
  }
 })();
 /* BotPanel atmospheric canvas and compact sidebar control for NOVA */
