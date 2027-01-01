@@ -3901,3 +3901,40 @@ body:has(.console) .side-bottom{margin-top:auto;border-top:1px solid #29292e;pad
 body:has(.console) .console>.main{max-width:none;padding:0 clamp(18px,2.4vw,40px) 38px}
 body:has(.console) .console>.main>header{min-height:90px;margin-bottom:18px}
 @media(max-width:760px){body:has(.console) .console>aside{padding:10px 13px}body:has(.console) .console>aside .brand{min-height:48px}body:has(.console) .console>aside>nav .nav-title{display:none}body:has(.console) .console>aside>nav a{min-height:36px;padding:8px 11px;font-size:11px}body:has(.console) .side-bottom{border-top:0;padding:7px 3px 0}}
+
+
+/* NOVA source UI parity: page headers, module navigation and content rhythm */
+body:has(.console){--nova-bg:#09090b;--nova-card:#141416;--nova-line:#29292e;--nova-text:#f5f5f6;--nova-muted:#a3a3ab;--nova-accent:#c6c6d9}
+body:has(.console) .console>.main>.welcome{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:148px;margin:0 0 18px;padding:clamp(20px,2.1vw,30px);overflow:hidden;background:linear-gradient(118deg,#17171aee,#111114e8 70%,#17171bdb);border:1px solid #29292e;border-radius:16px;box-shadow:inset 0 1px #ffffff08,0 12px 34px #0002}
+body:has(.console) .console>.main>.welcome::after{content:"";position:absolute;width:260px;height:260px;right:4%;top:-150px;border:1px solid #c6c6d912;border-radius:50%;box-shadow:0 0 0 30px #c6c6d907,0 0 0 60px #c6c6d905;pointer-events:none}
+body:has(.console) .console>.main>.welcome>div:first-child{position:relative;z-index:1;max-width:780px}
+body:has(.console) .console>.main>.welcome .eyebrow{margin:0 0 9px;color:#929299;font-size:10px;font-weight:650;letter-spacing:.13em}
+body:has(.console) .console>.main>.welcome h2{margin:0 0 8px;color:#f5f5f6;font-size:clamp(20px,1.8vw,27px);line-height:1.2;letter-spacing:-.65px}
+body:has(.console) .console>.main>.welcome .muted{max-width:760px;margin:0;color:#a3a3ab;font-size:13px;line-height:1.65}
+body:has(.console) .console>.main>.welcome .orb{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 64px;width:64px;height:64px;border:1px solid #3a3a40;border-radius:17px;background:linear-gradient(145deg,#25252b,#17171b);color:#d5d5df;font-size:17px;font-weight:700;letter-spacing:.04em;box-shadow:0 8px 26px #0003}
+body:has(.console) .console>.main>.command-deck{display:flex;align-items:stretch;gap:9px;margin:0 0 22px;padding:0;border:0;background:transparent;box-shadow:none}
+body:has(.console) .console>.main>.command-deck>a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border:1px solid #29292e;border-radius:10px;background:#141416;color:#c6c6ce;text-decoration:none;font-size:12px;font-weight:600;transition:background .18s,border-color .18s,color .18s}
+body:has(.console) .console>.main>.command-deck>a:hover{background:#1d1d22;border-color:#44444d;color:#fff}
+body:has(.console) .console>.main>.command-deck>a[aria-current=page],body:has(.console) .console>.main>.command-deck>a.active{background:#25252b;border-color:#45454d;color:#fff;box-shadow:inset 0 1px #ffffff0a}
+body:has(.console) .console>.main>.section-card,body:has(.console) .console>.main>.integration-panel{margin-bottom:18px;padding:clamp(17px,1.8vw,25px)}
+body:has(.console) .console>.main .section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+body:has(.console) .console>.main .section-head h2{margin:0;color:#f5f5f6;font-size:16px;font-weight:650;letter-spacing:-.25px}
+body:has(.console) .console>.main .section-head p{margin:5px 0 0;color:#929299;font-size:12px;line-height:1.55}
+body:has(.console) .console>.main .metric,body:has(.console) .console>.main .security-card,body:has(.console) .console>.main .service,body:has(.console) .console>.main .compact article{background:linear-gradient(135deg,#17171a,#121215);border-color:#29292e}
+body:has(.console) .console>.main :is(.metric,.security-card,.service,article,.section-card,.integration-panel){min-width:0}
+body:has(.console) .console>.main .data-table{border:1px solid #29292e;border-radius:12px;overflow:hidden}
+body:has(.console) .console>.main .data-table th{background:#19191c;color:#929299;font-size:9px;letter-spacing:.11em}
+body:has(.console) .console>.main .data-table td{color:#d1d1d7}
+body:has(.console) .console>.main .data-table tbody tr:last-child td{border-bottom:0}
+html[data-theme="light"] body:has(.console){--nova-bg:#f5f7fb;--nova-card:#fff;--nova-line:#e4e8f0;--nova-text:#161d31;--nova-muted:#66748d}
+html[data-theme="light"] body:has(.console) .console>.main>.welcome{background:linear-gradient(118deg,#fff,#f8faff);border-color:#e4e8f0;box-shadow:0 10px 30px #2637460a}
+html[data-theme="light"] body:has(.console) .console>.main>.welcome h2,html[data-theme="light"] body:has(.console) .console>.main .section-head h2{color:#161d31}
+html[data-theme="light"] body:has(.console) .console>.main>.welcome .muted{color:#66748d}
+html[data-theme="light"] body:has(.console) .console>.main>.welcome .orb{background:linear-gradient(145deg,#f1f4fa,#fff);border-color:#e4e8f0;color:#385def}
+html[data-theme="light"] body:has(.console) .console>.main>.command-deck>a{background:#fff;border-color:#e4e8f0;color:#536078}
+html[data-theme="light"] body:has(.console) .console>.main>.command-deck>a:hover,html[data-theme="light"] body:has(.console) .console>.main>.command-deck>a[aria-current=page],html[data-theme="light"] body:has(.console) .console>.main>.command-deck>a.active{background:#edf1ff;border-color:#d7defa;color:#243f9d}
+html[data-theme="light"] body:has(.console) .console>.main .metric,html[data-theme="light"] body:has(.console) .console>.main .security-card,html[data-theme="light"] body:has(.console) .console>.main .service,html[data-theme="light"] body:has(.console) .console>.main .compact article{background:#fff;border-color:#e4e8f0}
+html[data-theme="light"] body:has(.console) .console>.main .data-table{border-color:#e4e8f0}
+html[data-theme="light"] body:has(.console) .console>.main .data-table th{background:#f5f7fb;color:#66748d}
+html[data-theme="light"] body:has(.console) .console>.main .data-table td{color:#303b50}
+@media(max-width:760px){body:has(.console) .console>.main>.welcome{min-height:0;padding:19px;gap:12px}body:has(.console) .console>.main>.welcome .orb{flex-basis:48px;width:48px;height:48px;border-radius:13px;font-size:14px}body:has(.console) .console>.main>.command-deck{overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}body:has(.console) .console>.main>.command-deck>a{white-space:nowrap;flex:0 0 auto}}
