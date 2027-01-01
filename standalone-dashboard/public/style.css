@@ -4234,3 +4234,61 @@ html[data-theme="light"] body,html[data-theme="dark"] body{color-scheme:dark!imp
 body:has(.console){font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
 body:has(.console) :is(.section-card,.integration-panel,.bridge-console,.command-deck,.welcome,.users-workspace,.users-hero,.module-panorama,.module-activity,.module-event-history){border-radius:16px!important}
 body:has(.console) :is(input,select,textarea,button){font-family:inherit}
+
+/* Layout geometry ported from the original BotPanel shell. */
+body:has(.console) .console{
+ display:grid!important;
+ grid-template-columns:clamp(218px,17vw,260px) minmax(0,1fr)!important;
+ min-height:100vh;
+ align-items:stretch;
+}
+body:has(.console) .console>aside{
+ width:auto!important;min-width:0;flex:initial!important;
+ min-height:100dvh;height:100dvh;position:sticky;top:0;
+ padding:0 15px!important;overflow-y:auto;
+}
+body:has(.console) .console>aside .brand{
+ min-height:90px;height:90px;padding:0 7px!important;gap:8px;
+ display:flex;align-items:center;justify-content:space-between;
+}
+body:has(.console) .console>aside>nav{display:flex;flex-direction:column;gap:3px}
+body:has(.console) .console>aside>nav a{
+ min-height:46px!important;padding:12px 15px!important;
+ border-radius:10px!important;font-size:14px!important;font-weight:550;
+}
+body:has(.console) .console>aside>nav .nav-title{
+ margin:18px 10px 7px!important;font-size:10px;letter-spacing:.13em;
+}
+body:has(.console) .console>.main{
+ box-sizing:border-box;min-width:0;width:100%;max-width:1710px;
+ margin:0 auto!important;padding:0 clamp(18px,2.4vw,40px) 40px!important;
+}
+body:has(.console) .console>.main>header{
+ min-height:94px!important;margin:0 calc(clamp(18px,2.4vw,40px)*-1) 24px!important;
+ padding:13px clamp(18px,2.4vw,40px)!important;
+ display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+body:has(.console) .console>.main>header h1{
+ margin:2px 0 0!important;font-size:clamp(24px,2vw,31px)!important;
+ font-weight:680;line-height:1.15;letter-spacing:-.045em;
+}
+body:has(.console) .console>.main>header .eyebrow{
+ margin:0;font-size:10px;letter-spacing:.14em;font-weight:650;
+}
+body:has(.console) .console>.main :is(.section-card,.integration-panel,.bridge-console,.command-deck,.welcome,.users-workspace,.users-hero,.module-panorama,.module-activity,.module-event-history){
+ border-radius:16px!important;
+}
+@media(max-width:980px){
+ body:has(.console) .console{grid-template-columns:72px minmax(0,1fr)!important}
+ body:has(.console) .console>aside{width:72px!important;padding:0 8px!important}
+ body:has(.console) .console>aside .brand{justify-content:center;padding:0!important}
+ body:has(.console) .console>.main{padding-left:18px!important;padding-right:18px!important}
+ body:has(.console) .console>.main>header{margin-left:-18px!important;margin-right:-18px!important;padding-left:18px!important;padding-right:18px!important}
+}
+@media(max-width:760px){
+ body:has(.console) .console{display:block!important;min-height:100vh}
+ body:has(.console) .console>aside{position:fixed;left:0;top:0;bottom:0;height:100dvh;min-height:0;width:min(280px,86vw)!important;z-index:80;padding:0 15px!important}
+ body:has(.console) .console>aside .brand{height:76px;min-height:76px;justify-content:space-between;padding:0 7px!important}
+ body:has(.console) .console>.main{width:100%;padding:0 16px 32px!important}
+ body:has(.console) .console>.main>header{min-height:76px!important;margin:0 -16px 18px!important;padding:10px 16px!important}
+}
