@@ -30,14 +30,9 @@ async function quickToggle(button){const platform=button.dataset.quickToggle,ena
 document.querySelectorAll("[data-quick-toggle]").forEach(button=>button.addEventListener("click",()=>quickToggle(button)));document.querySelectorAll("[data-event-filter]").forEach(button=>button.addEventListener("click",()=>{eventFilter=button.dataset.eventFilter;document.querySelectorAll("[data-event-filter]").forEach(item=>item.classList.toggle("active",item===button));metrics();}));
 const refreshButton=$("#refresh-monitor");if(refreshButton)refreshButton.addEventListener("click",metrics);const logout=$("#logout");if(logout)logout.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Выход…";try{const r=await fetch("/api/auth?action=logout",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:"{}"});if(!r.ok)throw Error("Не удалось завершить сессию");location.replace("/");}catch(e){logout.disabled=false;logout.textContent="Повторить выход";announce(e.message);}});bindManagedControls();bindModeration();init();})();
 
-/* BotPanel original theme behaviour: light / dark only */
-(()=>{const root=document.documentElement,read=()=>{try{return localStorage.getItem("nova-theme")}catch{return null}},write=value=>{try{localStorage.setItem("nova-theme",value)}catch{}};
-function apply(value,persist=false){const dark=value!=="light";root.dataset.theme=dark?"dark":"light";const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.setAttribute("content",dark?"#09090b":"#f5f7fb");document.querySelectorAll("#nova-mode").forEach(button=>{button.textContent=dark?"☼":"☾";button.title=dark?"Светлая тема":"Тёмная тема";button.setAttribute("aria-label",button.title);button.setAttribute("aria-pressed",String(dark));});if(persist)write(dark?"dark":"light");document.dispatchEvent(new Event("nova-theme-change"));}
-apply(read()||"dark");
-document.querySelectorAll("#nova-mode").forEach(button=>button.addEventListener("click",()=>apply(root.dataset.theme==="dark"?"light":"dark",true)));
-window.addEventListener("storage",event=>{if(event.key==="nova-theme")apply(event.newValue||"dark");});
-})();
- 
+/* NOVA uses the single source-matched dark theme on every page. */
+(()=>{const root=document.documentElement;root.dataset.theme="dark";try{localStorage.setItem("nova-theme","dark")}catch{}const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content","#09090b");})();
+
 /* Original BotPanel terrain renderer, reused for NOVA's shared background and live panorama. */
 function createTerrain(canvas,wallpaper=false) {
   const sky=canvas.parentElement, ctx=canvas.getContext('2d',{alpha:false});
