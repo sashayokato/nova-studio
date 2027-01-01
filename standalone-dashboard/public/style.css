@@ -4092,3 +4092,9 @@ html[data-theme="light"] body:has(.users-hero) .history-entry small{color:#66748
 :root[data-theme="light"] .nova-module-console .module-event-history{
  border-color:#e4e8f0;background:#fff;color:#161d31;box-shadow:0 10px 30px #2637460a;
 }
+
+/* Original BotPanel SVG artwork */
+.welcome .orb{position:relative;overflow:hidden;isolation:isolate}
+.welcome .orb img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 0 14px #b8d7e055)}
+.welcome .orb span{position:absolute;right:-2px;bottom:2px;display:grid;place-items:center;min-width:31px;height:23px;padding:0 6px;border:1px solid #8a9ba1;border-radius:8px;background:#172027;color:#e5edf0;font-size:10px;font-weight:800;letter-spacing:.08em;box-shadow:0 3px 12px #0005}
+@media(max-width:600px){.welcome .orb{width:74px;height:74px;flex-basis:74px}.welcome .orb img{width:48px;height:48px}}
