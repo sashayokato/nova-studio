@@ -151,29 +151,29 @@ test("dark native controls, file pickers, placeholders and scrollbars stay on pa
 });
 
 
-test("Telegram Mini App uses the same persisted NOVA theme and toggle", async () => {
+test("Telegram Mini App stays on the canonical BotPanel dark theme", async () => {
   const html = await readFile(new URL("../standalone-dashboard/public/tma.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../standalone-dashboard/public/tma.js", import.meta.url), "utf8");
   const tmaCss = await readFile(new URL("../standalone-dashboard/public/tma.css", import.meta.url), "utf8");
-  assert.match(html, /localStorage\.getItem\(["']nova-theme["']\)/);
-  assert.match(html, /id=["']nova-mode["']/);
-  assert.match(js, /localStorage\.setItem\(["']nova-theme["']/);
-  assert.match(js, /addEventListener\(["']storage["']/);
-  assert.ok(tmaCss.includes(':root[data-theme="light"]'));
-  assert.ok(tmaCss.includes(':root[data-theme="dark"]'));
+  assert.match(html, /data-theme=["']dark["']/);
+  assert.match(js, /document\.documentElement\.dataset\.theme=["']dark["']/);
+  assert.doesNotMatch(js, /localStorage\.getItem\(["']nova-theme["']\)/);
+  assert.doesNotMatch(js, /addEventListener\(["']storage["']/);
+  assert.ok(tmaCss.includes(':root[data-theme="dark"]') || tmaCss.includes('data-theme="dark"'));
+  assert.doesNotMatch(html, /id=["']nova-mode["']/);
 });
 
-test("FunPay section follows the shared NOVA light theme", async () => {
+test("FunPay section stays on the shared dark NOVA theme", async () => {
   const html = await readFile(new URL("../standalone-dashboard/public/funpay.html", import.meta.url), "utf8");
   const fpCss = await readFile(new URL("../standalone-dashboard/public/funpay.css", import.meta.url), "utf8");
   assert.match(html, /\/style\.css/);
   assert.match(html, /\/funpay\.css/);
-  assert.ok(fpCss.includes(':root[data-theme="light"] .funpay-page'));
+  assert.match(html, /dataset\.theme=["']dark["']/);
+  assert.ok(fpCss.includes(".funpay-page"));
   for (const selector of [".fp-panel", ".fp-hero", ".fp-btn", ".fp-chat", ".fp-terminal pre"]) {
-    assert.ok(fpCss.includes(selector), "FunPay light theme missing " + selector);
+    assert.ok(fpCss.includes(selector), "FunPay dark theme missing " + selector);
   }
 });
-
 
 test("retired faction and game-server modules are absent from NOVA navigation", async () => {
   const pages = ["dashboard","admins","audit","settings","users","tickets","vk","telegram","server"];
@@ -222,21 +222,18 @@ test("dashboard bot cards show current state, not a fabricated uptime", () => {
 });
 
 
-test("NOVA dashboard uses one responsive dark glass design system", () => {
-  const design = css.slice(css.indexOf("NOVA unified control-center design system"));
-  for (const token of ["--nova-bg:#090b0f", "--nova-sidebar:rgba(13,17,23,.9)", "--nova-surface:rgba(20,26,34,.88)", "--nova-border:rgba(171,190,207,.13)", "--nova-telegram:#38bdf8", "--nova-vk:#818cf8", "--nova-funpay:#22c55e", "--nova-danger:#ef4444"]) {
-    assert.ok(design.includes(token), "missing design token " + token);
+test("NOVA dashboard uses the canonical BotPanel dark palette and responsive shell", () => {
+  for (const token of ["--bg:#09090b", "--card:#141416", "--surface:#19191c", "--line:#29292e", "--text:#f5f5f6", "--muted:#a3a3ab"]) {
+    assert.ok(css.includes(token), "missing BotPanel design token " + token);
   }
-  for (const selector of [".console>aside", ".console nav a.selected", ".console .main>header", ".console .metric", ".console .service", ".console .nova-scene-sky", ".console .audit-panel", ".nova-module-console"]) {
-    assert.ok(design.includes(selector), "shared visual treatment missing " + selector);
+  for (const selector of [".console>aside", ".console nav a", ".console>.main>header", ".console .metric", ".console .service"]) {
+    assert.ok(css.includes(selector), "shared visual treatment missing " + selector);
   }
-  assert.match(design, /backdrop-filter:blur\(22px\)/);
-  assert.match(design, /font-variant-numeric:tabular-nums/);
-  assert.match(design, /@media\(max-width:760px\)/);
-  assert.match(design, /@media\(max-width:480px\)/);
-  assert.match(design, /prefers-reduced-motion:reduce/);
+  assert.match(css, /Layout geometry ported from the original BotPanel shell/);
+  assert.match(css, /grid-template-columns:clamp\(218px,17vw,260px\)/);
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
 });
-
 
 test("dashboard header provides direct Telegram and VK platform navigation", async () => {
   const html = await readFile(new URL("../standalone-dashboard/public/dashboard.html", import.meta.url), "utf8");
