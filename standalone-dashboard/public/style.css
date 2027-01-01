@@ -3956,3 +3956,74 @@ html[data-theme="light"] body:has(.console) .console>.main .data-table td{color:
  .nova-botpanel-dashboard .overview-dashboard>.section-head{margin-top:22px}
  .nova-botpanel-dashboard .overview-operations-column>.section-head:first-child{margin-top:0}
 }
+
+
+/* NOVA directory — match the BotPanel neutral surface system. */
+body:has(.users-hero) .users-hero{
+ border-color:var(--nova-border);border-radius:16px;
+ background:linear-gradient(118deg,#17171aee,#111114e8 70%,#17171bdb);
+ box-shadow:inset 0 1px #ffffff08,0 12px 34px #0002;
+}
+body:has(.users-hero) .users-hero:after{
+ border-color:#c6c6d912;box-shadow:0 0 0 30px #c6c6d907,0 0 0 60px #c6c6d905;
+}
+body:has(.users-hero) .users-hero p:not(.eyebrow){color:#a3a3ab}
+body:has(.users-hero) .users-hero-mark{
+ border-color:#3a3a40;border-radius:17px;background:linear-gradient(145deg,#25252b,#17171b);
+ box-shadow:0 8px 26px #0003;flex-basis:64px;width:64px;height:64px;
+}
+body:has(.users-hero) .users-hero-mark span{font-size:26px;color:#d5d5df;text-shadow:none}
+body:has(.users-hero) .users-hero-mark small{color:#929299}
+body:has(.users-hero) .users-workspace{
+ border-color:#29292e;border-radius:16px;
+ background:linear-gradient(135deg,#17171a,#121215);box-shadow:0 12px 34px #0002;
+}
+body:has(.users-hero) .users-record-note{color:#929299}
+body:has(.users-hero) .directory-tab{
+ border:1px solid #29292e;border-radius:12px;background:#141416;color:#c6c6ce;
+ transition:background .18s,border-color .18s,color .18s;
+}
+body:has(.users-hero) .directory-tab:hover{background:#1d1d22;border-color:#44444d;color:#fff}
+body:has(.users-hero) .directory-tab.selected{
+ background:#25252b;border-color:#45454d;color:#fff;box-shadow:inset 0 1px #ffffff0a;
+}
+body:has(.users-hero) .directory-tab-icon{
+ border-color:#3a3a40;border-radius:10px;background:#202025;color:#d5d5df;
+}
+body:has(.users-hero) .directory-tab small{color:#929299}
+body:has(.users-hero) .group-counts>div,
+body:has(.users-hero) .history-entry{border-color:#29292e;background:#17171a}
+body:has(.users-hero) .group-counts span{color:#929299}
+body:has(.users-hero) .group-counts b{color:#f5f5f6}
+body:has(.users-hero) .warning-history-dialog{
+ border-color:#3a3a40;background:#141416;color:#f5f5f6;
+}
+body:has(.users-hero) .history-dialog-head{border-color:#29292e}
+body:has(.users-hero) .history-dialog-head .eyebrow{color:#929299}
+body:has(.users-hero) .history-entry b{color:#d5d5df}
+body:has(.users-hero) .history-entry time,body:has(.users-hero) .history-entry small{color:#929299}
+html[data-theme="light"] body:has(.users-hero) .users-hero{
+ border-color:#e4e8f0;background:linear-gradient(118deg,#fff,#f8faff);
+ box-shadow:0 10px 30px #2637460a;
+}
+html[data-theme="light"] body:has(.users-hero) .users-hero:after{border-color:#385def12;box-shadow:0 0 0 30px #385def08,0 0 0 60px #385def05}
+html[data-theme="light"] body:has(.users-hero) .users-hero p:not(.eyebrow){color:#66748d}
+html[data-theme="light"] body:has(.users-hero) .users-hero-mark{background:linear-gradient(145deg,#f1f4fa,#fff);border-color:#e4e8f0;color:#385def;box-shadow:0 8px 26px #2637460a}
+html[data-theme="light"] body:has(.users-hero) .users-hero-mark span{color:#385def}
+html[data-theme="light"] body:has(.users-hero) .users-hero-mark small{color:#66748d}
+html[data-theme="light"] body:has(.users-hero) .users-workspace{border-color:#e4e8f0;background:#fff;box-shadow:0 10px 30px #2637460a}
+html[data-theme="light"] body:has(.users-hero) .users-record-note{color:#66748d}
+html[data-theme="light"] body:has(.users-hero) .directory-tab{background:#fff;border-color:#e4e8f0;color:#536078}
+html[data-theme="light"] body:has(.users-hero) .directory-tab:hover,
+html[data-theme="light"] body:has(.users-hero) .directory-tab.selected{background:#edf1ff;border-color:#d7defa;color:#243f9d}
+html[data-theme="light"] body:has(.users-hero) .directory-tab-icon{background:#f1f4ff;border-color:#d7defa;color:#385def}
+html[data-theme="light"] body:has(.users-hero) .directory-tab small{color:#66748d}
+html[data-theme="light"] body:has(.users-hero) .group-counts>div,
+html[data-theme="light"] body:has(.users-hero) .history-entry{border-color:#e4e8f0;background:#f8faff}
+html[data-theme="light"] body:has(.users-hero) .group-counts span{color:#66748d}
+html[data-theme="light"] body:has(.users-hero) .group-counts b{color:#161d31}
+html[data-theme="light"] body:has(.users-hero) .warning-history-dialog{border-color:#e4e8f0;background:#fff;color:#161d31}
+html[data-theme="light"] body:has(.users-hero) .history-dialog-head{border-color:#e4e8f0}
+html[data-theme="light"] body:has(.users-hero) .history-entry b{color:#243f9d}
+html[data-theme="light"] body:has(.users-hero) .history-entry time,
+html[data-theme="light"] body:has(.users-hero) .history-entry small{color:#66748d}
