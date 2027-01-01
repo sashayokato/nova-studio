@@ -4027,3 +4027,68 @@ html[data-theme="light"] body:has(.users-hero) .history-dialog-head{border-color
 html[data-theme="light"] body:has(.users-hero) .history-entry b{color:#243f9d}
 html[data-theme="light"] body:has(.users-hero) .history-entry time,
 html[data-theme="light"] body:has(.users-hero) .history-entry small{color:#66748d}
+
+
+/* Telegram and VK modules — consistent BotPanel cards, controls and archive. */
+:root[data-theme="dark"] .nova-module-console .bot-settings-nav{
+ background:#141416;border-color:#29292e;border-radius:12px;box-shadow:none;
+}
+:root[data-theme="dark"] .nova-module-console .bot-settings-nav a{
+ color:#c6c6ce;border-color:transparent;border-radius:9px;
+}
+:root[data-theme="dark"] .nova-module-console .bot-settings-nav a span{color:#929299}
+:root[data-theme="dark"] .nova-module-console .bot-settings-nav a:hover,
+:root[data-theme="dark"] .nova-module-console .bot-settings-nav a:focus-visible{
+ background:#202025;border-color:#3a3a40;color:#f5f5f6;
+}
+:root[data-theme="dark"] .nova-module-console .module-panorama,
+:root[data-theme="dark"] .nova-module-console .module-activity,
+:root[data-theme="dark"] .nova-module-console .module-event-history{
+ border:1px solid #29292e;border-radius:16px;background:#141416;color:#f5f5f6;
+ box-shadow:0 12px 34px #0002;
+}
+:root[data-theme="dark"] .nova-module-console .module-activity-head h2,
+:root[data-theme="dark"] .nova-module-console .module-history-head h2{color:#f5f5f6}
+:root[data-theme="dark"] .nova-module-console .module-activity-head .eyebrow,
+:root[data-theme="dark"] .nova-module-console .module-history-head .eyebrow{color:#929299}
+:root[data-theme="dark"] .nova-module-console .module-activity-head>div>span,
+:root[data-theme="dark"] .nova-module-console .module-history-head>div>span{color:#a3a3ab}
+:root[data-theme="dark"] .nova-module-console .activity-window,
+:root[data-theme="dark"] .nova-module-console .history-count{
+ border-color:#3a3a40;background:#19191c;color:#a3a3ab;
+}
+:root[data-theme="dark"] .nova-module-console .activity-chart-card,
+:root[data-theme="dark"] .nova-module-console .activity-feed-card,
+:root[data-theme="dark"] .nova-module-console .module-history-tools{
+ border-color:#29292e;background:#111113;color:#d1d1d7;
+}
+:root[data-theme="dark"] .nova-module-console .activity-card-head{border-color:#29292e;color:#d1d1d7}
+:root[data-theme="dark"] .nova-module-console .activity-card-head span,
+:root[data-theme="dark"] .nova-module-console .activity-chart-scale,
+:root[data-theme="dark"] .nova-module-console .activity-empty{color:#929299}
+:root[data-theme="dark"] .nova-module-console .activity-feed-row{border-color:#29292e}
+:root[data-theme="dark"] .nova-module-console .activity-feed-row b{color:#e5e5e9}
+:root[data-theme="dark"] .nova-module-console .activity-feed-row small{color:#929299}
+:root[data-theme="dark"] .nova-module-console .module-history-tools label>span{color:#929299}
+:root[data-theme="dark"] .nova-module-console .module-history-tools input,
+:root[data-theme="dark"] .nova-module-console .module-history-tools select{
+ border-color:#3a3a40;border-radius:8px;background:#19191c;color:#f5f5f6;
+}
+:root[data-theme="dark"] .nova-module-console .module-history-list,
+:root[data-theme="dark"] .nova-module-console .module-history-row{border-color:#29292e}
+:root[data-theme="dark"] .nova-module-console .module-history-row{background:#19191c}
+:root[data-theme="dark"] .nova-module-console .module-history-row b{color:#e5e5e9}
+:root[data-theme="dark"] .nova-module-console .module-history-row small{color:#929299}
+:root[data-theme="light"] .nova-module-console .bot-settings-nav{
+ background:#fff;border-color:#e4e8f0;box-shadow:0 5px 18px #26374608;
+}
+:root[data-theme="light"] .nova-module-console .bot-settings-nav a{color:#35415a}
+:root[data-theme="light"] .nova-module-console .bot-settings-nav a:hover,
+:root[data-theme="light"] .nova-module-console .bot-settings-nav a:focus-visible{
+ background:#f1f4ff;border-color:#d7defa;color:#243f9d;
+}
+:root[data-theme="light"] .nova-module-console .module-panorama,
+:root[data-theme="light"] .nova-module-console .module-activity,
+:root[data-theme="light"] .nova-module-console .module-event-history{
+ border-color:#e4e8f0;background:#fff;color:#161d31;box-shadow:0 10px 30px #2637460a;
+}
