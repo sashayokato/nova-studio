@@ -3846,3 +3846,39 @@ body:has(.console) .data-table th{color:#a3a3ab;border-color:#29292e}
 body:has(.console) .data-table td{border-color:#29292e}
 body:has(.console) .data-table tbody tr:hover{background:#1b1c21}
 @media(max-width:760px){body:has(.console) .console{display:block}body:has(.console) .console>aside{position:relative;height:auto;padding:12px 15px}body:has(.console) .console>aside>nav{display:flex;overflow-x:auto;gap:5px;margin-top:12px;padding-bottom:8px}body:has(.console) .console>aside>nav .nav-title{display:none}body:has(.console) .console>aside>nav a{white-space:nowrap;flex-shrink:0}body:has(.console) .console>.main{padding:0 15px 25px}body:has(.console) .console>.main>header{position:relative;flex-wrap:wrap;gap:10px;padding:12px 0}}
+
+
+/* BotPanel finishing pass: consistent controls, dialogs and data surfaces */
+body:has(.console) .console>.main{min-width:0}
+body:has(.console) .console>.main>section,body:has(.console) .console>.main>.section-card,body:has(.console) .console>.main>.integration-panel{min-width:0}
+body:has(.console) .console button,body:has(.console) .console .action-button{font-family:inherit;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+body:has(.console) .console button:focus-visible,body:has(.console) .console a:focus-visible,body:has(.console) .console input:focus-visible,body:has(.console) .console select:focus-visible,body:has(.console) .console textarea:focus-visible{outline:2px solid #a9c9c8;outline-offset:3px}
+body:has(.console) .console input,body:has(.console) .console select,body:has(.console) .console textarea{min-height:40px;padding:10px 12px;font:inherit;font-size:12px}
+body:has(.console) .console textarea{min-height:96px;resize:vertical}
+body:has(.console) .console input::placeholder,body:has(.console) .console textarea::placeholder{color:#707b82}
+body:has(.console) .console button:not(:disabled):hover{filter:brightness(1.09)}
+body:has(.console) .console .data-table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden}
+body:has(.console) .console .data-table th{font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:13px 12px;background:#111518}
+body:has(.console) .console .data-table td{padding:13px 12px;font-size:12px}
+body:has(.console) .console dialog{color:#edf1f2;background:#11171b;border:1px solid #ffffff20;border-radius:18px;box-shadow:0 28px 90px #000b;max-width:min(720px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:24px}
+body:has(.console) .console dialog::backdrop{background:#020405b8;backdrop-filter:blur(7px)}
+body:has(.console) .console .section-card,body:has(.console) .console .integration-panel{border:1px solid #ffffff12;border-radius:16px;background:linear-gradient(145deg,#151c21ed,#0f1418f2);box-shadow:0 12px 34px #0002}
+body:has(.console) .console .section-head a{color:#b8d2d0;text-decoration:none}
+body:has(.console) .console .section-head a:hover{text-decoration:underline}
+body:has(.console) .console .empty-state,body:has(.console) .console .empty{color:#8f9ba1}
+body:has(.console) .console .pill,body:has(.console) .console .badge{border-radius:999px}
+@media(max-width:980px){body:has(.console) .console{grid-template-columns:220px minmax(0,1fr)}body:has(.console) .console>aside{padding-left:12px;padding-right:12px}body:has(.console) .console>.main{padding-left:20px;padding-right:20px}body:has(.console) .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){body:has(.console) .console{display:block}body:has(.console) .console>aside{position:relative;top:auto;height:auto;max-height:none;overflow:visible;border-right:0;border-bottom:1px solid #29292e;padding:10px 13px}body:has(.console) .console>aside .brand{min-height:48px;margin:0}body:has(.console) .console>aside>nav{display:flex;flex-direction:row;overflow-x:auto;gap:5px;margin:10px 0 0;padding:0 0 7px;scrollbar-width:thin}body:has(.console) .console>aside>nav a{min-height:36px;padding:8px 11px;font-size:11px}body:has(.console) .console>aside>nav .nav-title{display:none}body:has(.console) .console>.main{padding:0 14px 24px}body:has(.console) .console>.main>header{position:relative;top:auto;min-height:62px;margin-bottom:12px;padding:10px 0}body:has(.console) .metrics,body:has(.console) .cards,body:has(.console) .compact{grid-template-columns:1fr}body:has(.console) .console .data-table{display:block;overflow-x:auto;white-space:nowrap}body:has(.console) .side-bottom{margin-top:8px;padding:9px 3px;gap:8px}}
+@media(prefers-reduced-motion:reduce){body:has(.console) .console *,body:has(.console) .console *::before,body:has(.console) .console *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Keep the user's explicit light theme usable after applying the shared shell. */
+html[data-theme="light"] body:has(.console){background:#f3f5f7!important;color:#20262b}
+html[data-theme="light"] body:has(.console) .console>aside{background:#fff;border-color:#dce1e5}
+html[data-theme="light"] body:has(.console) .console>.main>header{background:#f3f5f7ed}
+html[data-theme="light"] body:has(.console) .console>aside>nav a{color:#59636b}
+html[data-theme="light"] body:has(.console) .console>aside>nav a.selected,html[data-theme="light"] body:has(.console) .console>aside>nav a[aria-current=page]{background:#e8edef;border-color:#d6dfe2;color:#182126}
+html[data-theme="light"] body:has(.console) .metric,html[data-theme="light"] body:has(.console) .security-card,html[data-theme="light"] body:has(.console) .service,html[data-theme="light"] body:has(.console) .compact article,html[data-theme="light"] body:has(.console) .console .section-card,html[data-theme="light"] body:has(.console) .console .integration-panel{background:#fff;border-color:#dce2e6;color:#20262b;box-shadow:0 8px 28px #2637460b}
+html[data-theme="light"] body:has(.console) .metric strong,html[data-theme="light"] body:has(.console) .console h1,html[data-theme="light"] body:has(.console) .console h2,html[data-theme="light"] body:has(.console) .console h3{color:#20262b}
+html[data-theme="light"] body:has(.console) input,html[data-theme="light"] body:has(.console) select,html[data-theme="light"] body:has(.console) textarea{background:#fff;color:#20262b;border-color:#cfd8de}
+html[data-theme="light"] body:has(.console) .data-table th{background:#f2f5f7;color:#68747c}
+html[data-theme="light"] body:has(.console) .data-table td{border-color:#e4e9ec}
+html[data-theme="light"] body:has(.console) .console dialog{background:#fff;color:#20262b;border-color:#dce2e6}
