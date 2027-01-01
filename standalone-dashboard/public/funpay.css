@@ -53,3 +53,10 @@
   color-scheme:light;background:#fff;color:#17252d;border-color:#cbd8de;
 }
 :root[data-theme="light"] .funpay-page .fp-switch-row{color:#53656f}
+
+/* FunPay demo mode is explicit; never present sample telemetry as a live bot. */
+.fp-demo-flag{display:inline-flex;align-items:center;min-height:30px;padding:6px 10px;border:1px solid #d5a85b55;border-radius:9px;background:#d5a85b12;color:#e8c27e;font-size:10px;font-weight:750;letter-spacing:.08em;white-space:nowrap}
+.fp-demo-state{color:#e8c27e!important;font-weight:650}
+.fp-process .fp-badge{color:#e8c27e;border-color:#d5a85b55;background:#d5a85b12}
+@media(max-width:760px){.fp-demo-flag{font-size:9px;padding:5px 7px}}
+:root[data-theme="light"] .fp-demo-flag,:root[data-theme="light"] .fp-demo-state,:root[data-theme="light"] .fp-process .fp-badge{color:#875b13!important;border-color:#e7c88d;background:#fff5e4}
