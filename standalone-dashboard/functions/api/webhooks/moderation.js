@@ -269,14 +269,15 @@ export async function processModeration(env,platform,token,message){
   }
   if(command==="zov"){
    if(platform==="telegram"){
-    const admins=await apiTelegram(token,"getChatAdministrators",{chat_id:chatId});
-    const names=(admins||[]).filter(x=>!x.user?.is_bot).map(x=>{const u=x.user||{};return u.username?"@"+u.username:[u.first_name,u.last_name].filter(Boolean).join(" ");});
-    return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nСписок администраторов выведен по запросу участника ID "+actorId+".";
+    await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_members (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id,user_id))").run();
+    const rows=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_chat_members WHERE platform=? AND chat_id=? ORDER BY display_name LIMIT 500").bind(platform,String(chatId)).all();
+    const names=(rows.results||[]).map(x=>x.username?"@"+x.username:(x.display_name||"Участник"));
+    return "✦ ВЫЗОВ УЧАСТНИКОВ БЕСЕДЫ\n"+(names.join("\n")||"Пока нет сохранённых участников. Список наполняется по мере сообщений в группе.")+"\n\nНайдено: "+names.length+". Telegram не предоставляет ботам полный список всех участников, поэтому показаны участники, чьи сообщения бот уже видел.";
    }
    const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});
    const profiles=new Map((members.profiles||[]).map(x=>[String(x.id),x]));
-   const names=(members.items||[]).filter(x=>(x.is_admin||x.is_owner)&&Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Администратор";return p.screen_name?"@"+p.screen_name:name;});
-   return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nСписок администраторов выведен по запросу участника ID "+actorId+".";
+   const names=(members.items||[]).filter(x=>Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Участник";return p.screen_name?"@"+p.screen_name:name;});
+   return "✦ ВЫЗОВ ВСЕХ УЧАСТНИКОВ БЕСЕДЫ\n"+(names.join("\n")||"В беседе не найдены участники.")+"\n\nУчастников: "+names.length+".";
   }
   if(command==="staff"){
 
