@@ -19,4 +19,5 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: standalone-dashboard
+          wranglerVersion: 4.177.0
           command: pages deploy public --project-name=nova-dashboard --branch=nova-cloudflare-dashboard
