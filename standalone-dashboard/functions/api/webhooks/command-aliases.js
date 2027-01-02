@@ -54,7 +54,7 @@ const rankCommands=[
 export function botRankHelp(rank=1){
  const level=Math.max(1,Math.min(12,Number(rank)||1));
  const sections=rankCommands.slice(0,level).map((commands,index)=>"├─ РАНГ "+(index+1)+" · "+rankNames[index]+"\n"+commands.map(x=>"│  "+x).join("\n"));
- return "╭━━ ✦ NOVA · КОМАНДЫ ПО РАНГУ\n│ Твой ранг: "+level+"/12 · "+rankNames[level-1]+"\n│ Команды ниже доступны на твоём и младших рангах.\n"+sections.join("\n")+"\n╰━━━━━━━━━━━━";
+ return "╭━━ ✦ NOVA · КОМАНДЫ ПО РАНГУ\n│ Твой ранг: "+level+"/12 · "+rankNames[level-1]+"\n│ Команды ниже доступны на твоём и младших рангах.\n│ Владелец беседы определяется платформой: Telegram — создатель группы, VK — владелец беседы.\n"+sections.join("\n")+"\n╰━━━━━━━━━━━━";
 }
 
 
