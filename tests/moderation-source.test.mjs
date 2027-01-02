@@ -73,11 +73,12 @@ test("moderation — custom role catalog supports creation, listing and assignme
   assert.match(source, /Нельзя выдать роль своего или более высокого уровня/);
 });
 
-test("moderation — /зов lists real conversation administrators on Telegram and VK", () => {
+test("moderation — /зов mentions available participants on Telegram and all VK conversation members", () => {
   assert.match(source, /if\(command===\"zov\"\)/);
-  assert.match(source, /getChatAdministrators/);
+  assert.match(source, /nova_chat_members/);
   assert.match(source, /messages\.getConversationMembers/);
-  assert.match(source, /ВЫЗОВ АДМИНИСТРАТОРОВ/);
+  assert.match(source, /ВЫЗОВ ВСЕХ УЧАСТНИКОВ БЕСЕДЫ/);
+  assert.match(source, /Упомянуто участников/);
 });
 
 test("moderation — chat statistics use platform APIs and disclose local NOVA counters", () => {
