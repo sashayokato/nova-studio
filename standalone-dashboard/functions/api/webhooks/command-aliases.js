@@ -66,5 +66,5 @@ export function botRankHelpEnglish(rank=1){
 }
 
 export function botAlternativeHelp(){
- return "✦ NOVA · РУССКИЕ КОМАНДЫ\\nПолный список команд и доступных прав: /команды.";
+ return "✦ NOVA · РУССКИЕ КОМАНДЫ\nПолный список команд и доступных прав: /команды.";
 }
