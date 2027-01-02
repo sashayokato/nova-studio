@@ -78,3 +78,16 @@ test("moderation — /зов lists real conversation administrators on Telegram 
   assert.match(source, /messages\.getConversationMembers/);
   assert.match(source, /ВЫЗОВ АДМИНИСТРАТОРОВ/);
 });
+
+test("moderation — chat statistics use platform APIs and disclose local NOVA counters", () => {
+  assert.match(source, /if\(command===\"chatstats\"\)/);
+  assert.match(source, /getChatMemberCount/);
+  assert.match(source, /messages\.getConversationMembers/);
+  assert.match(source, /Статистика по локальным данным NOVA/);
+});
+
+test("moderation — kick list is scoped to platform and current chat", () => {
+  assert.match(source, /if\(command===\"kicklist\"\)/);
+  assert.match(source, /a\.action='moderation\.kick'/);
+  assert.match(source, /a\.chat_id=\?/);
+});
