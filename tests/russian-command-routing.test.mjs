@@ -62,3 +62,9 @@ test("coin transfers resolve Telegram and VK @usernames from chat membership", a
   assert.match(source, /shop:"магазин"/);
   assert.match(source, /arg\?await resolveChatUserId/);
 });
+
+test("Russian promo command is recognized and explains that redemption is disabled", async () => {
+  assert.equal(normalizeBotCommand("/промо"), "/promo");
+  const source = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
+  assert.match(source, /if\(c==="promo"\)return "🎟️ Промокоды NOVA временно отключены/);
+});
