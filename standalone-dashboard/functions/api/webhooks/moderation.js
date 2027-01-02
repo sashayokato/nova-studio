@@ -146,7 +146,7 @@ export async function processModeration(env,platform,token,message){
    const kind=command==="banlist"?"ban":"mute";
 
    const rows=await env.NOVA_DB.prepare("SELECT s.user_id,s.reason,s.moderator_id,s.expires_at,s.created_at,u.username,u.display_name,mod.username AS moderator_username,mod.display_name AS moderator_name FROM nova_chat_sanctions s LEFT JOIN nova_users u ON u.platform=s.platform AND u.user_id=s.user_id LEFT JOIN nova_users mod ON mod.platform=s.platform AND mod.user_id=s.moderator_id WHERE s.platform=? AND s.chat_id=? AND s.kind=? AND s.active=1 AND (s.expires_at IS NULL OR s.expires_at>CURRENT_TIMESTAMP) ORDER BY s.id DESC LIMIT 50").bind(platform,String(chatId),kind).all();
-   return (kind==="ban"?"⛔ БАН-ЛИСТ":"🔇 МУТ-ЛИСТ")+"\n"+((rows.results||[]).map(x=>(x.display_name||"Участник")+" · "+(x.username?"@"+x.username+" · ":"")+" · "+x.reason+" · модератор: "+(x.moderator_name||"Участник")+(x.moderator_username?" (@"+x.moderator_username+")":"")+" [ID "+x.moderator_id+"]"+(x.expires_at?" · до "+x.expires_at:"")).join("\n")||"Список пуст.");
+   return (kind==="ban"?"⛔ БАН-ЛИСТ":"🔇 МУТ-ЛИСТ")+"\n"+((rows.results||[]).map(x=>(x.display_name||"Участник")+" · "+(x.username?"@"+x.username+" · ":"")+" · "+x.reason+" · модератор: "+(x.moderator_name||"Участник")+(x.moderator_username?" (@"+x.moderator_username+")":"")+(x.expires_at?" · до "+x.expires_at:"")).join("\n")||"Список пуст.");
   }
   if(command==="onlinelist"||command==="inactivelist"){
 
