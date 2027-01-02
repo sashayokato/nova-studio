@@ -269,19 +269,23 @@ export async function processModeration(env,platform,token,message){
   }
   if(command==="zov"){
    const reason=args.trim()||"Собраться в беседе";
-   const divider="🖤".repeat(27);
-   const body="🔔 Вы были вызваны администратором беседы\n\n"+divider+"\n\n❗ Причина вызова: "+reason.slice(0,700);
+   const actor=platform==="telegram"?message?.from:null;
+   const actorRow=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(actorId)).first().catch(()=>null);
+   const actorName=platform==="telegram"?([actor?.first_name,actor?.last_name].filter(Boolean).join(" ")||actorRow?.display_name||"Администратор"):(actorRow?.display_name||actorRow?.username||"Администратор");
+   const actorLink=platform==="telegram"?(actor?.username?"https://t.me/"+actor.username:"tg://user?id="+String(actorId)):"https://vk.com/id"+String(actorId);
+   const safeActorName=actorName.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+   const actorLabel=platform==="vk"?"[id"+String(actorId)+"|"+actorName+"]":'<a href="'+actorLink+'">'+safeActorName+"</a>";
+   const body="🔔 Вы были вызваны администратором беседы\\n👮 Вызвал: "+actorLabel+"\\n\\n❗ Причина вызова: "+reason.slice(0,700);
    if(platform==="telegram"){
     await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_members (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id,user_id))").run();
-    const rows=await env.NOVA_DB.prepare("SELECT user_id,username,display_name FROM nova_chat_members WHERE platform=? AND chat_id=? ORDER BY display_name LIMIT 500").bind(platform,String(chatId)).all();
-    const names=(rows.results||[]).map(x=>x.username?"@"+x.username:(x.display_name||"Участник"));
+    const rows=await env.NOVA_DB.prepare("SELECT user_id FROM nova_chat_members WHERE platform=? AND chat_id=? ORDER BY display_name LIMIT 500").bind(platform,String(chatId)).all();
+    const names=(rows.results||[]).filter(x=>String(x.user_id)!==String(actorId)).map(x=>'<a href="tg://user?id='+String(x.user_id)+'">❤️</a>');
     if(!names.length)return "Пока нет сохранённых участников. Список наполняется по мере сообщений в группе.";
-    return body+"\n\n"+names.join(" ")+"\n\nВызваны участники: "+names.length+".";
+    return body+"\\n\\n"+names.join(" ")+"\\n\\nВызваны участники: "+names.length+".";
    }
    const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});
-   const profiles=new Map((members.profiles||[]).map(x=>[String(x.id),x]));
-   const names=(members.items||[]).filter(x=>Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Участник";return "[id"+(p.id||x.member_id)+"|"+name+"]";});
-   return body+"\n\n"+(names.join(" ")||"В беседе не найдены участники.")+"\n\nУпомянуто участников: "+names.length+".";
+   const names=(members.items||[]).filter(x=>Number(x.member_id)>0&&String(x.member_id)!==String(actorId)).map(x=>"[id"+String(x.member_id)+"|❤️]");
+   return body+"\\n\\n"+(names.join(" ")||"В беседе не найдены участники.")+"\\n\\nВызваны участники: "+names.length+".";
   }
   if(command==="staff"){
 
