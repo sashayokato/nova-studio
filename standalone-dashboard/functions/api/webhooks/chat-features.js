@@ -1,4 +1,4 @@
-import { normalizeBotCommand } from "./command-aliases.js";
+import { normalizeBotCommand, botRankHelp } from "./command-aliases.js";
 let schemaPromise=null;
 let profileSchemaPromise=null;
 const ensure=async env=>{if(!schemaPromise){schemaPromise=(async()=>{await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_wallets (platform TEXT NOT NULL,user_id TEXT NOT NULL,balance INTEGER NOT NULL DEFAULT 1000,bank INTEGER NOT NULL DEFAULT 0,donated INTEGER NOT NULL DEFAULT 0,vip_until INTEGER NOT NULL DEFAULT 0,last_daily TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_game_stats (platform TEXT NOT NULL,user_id TEXT NOT NULL,wins INTEGER NOT NULL DEFAULT 0,losses INTEGER NOT NULL DEFAULT 0,draws INTEGER NOT NULL DEFAULT 0,xp INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();for(const column of ["bank INTEGER NOT NULL DEFAULT 0","donated INTEGER NOT NULL DEFAULT 0","vip_until INTEGER NOT NULL DEFAULT 0"]){try{await env.NOVA_DB.prepare("ALTER TABLE nova_wallets ADD COLUMN "+column).run();}catch{}}})().catch(error=>{schemaPromise=null;throw error;});}await schemaPromise;};
@@ -67,6 +67,10 @@ export async function processChatCommand(env,platform,userId,chatId,input,displa
   return "✦ Формат справки переключён: "+(next==="new"?"новый":"старый")+". Напиши /help, чтобы открыть справку.";
  }
  if(c==="команды"||c==="игры"){
+  await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_roles (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,role TEXT NOT NULL,rank INTEGER NOT NULL,granted_by TEXT NOT NULL,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id,user_id))").run();
+  const assigned=await env.NOVA_DB.prepare("SELECT rank FROM nova_chat_roles WHERE platform=? AND chat_id=? AND user_id=?").bind(platform,String(chatId),String(userId)).first().catch(()=>null);
+  const userRank=Math.max(1,Math.min(12,Number(assigned?.rank||1)));
+  if(c==="команды")return botRankHelp(userRank);
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_help_preferences (platform TEXT NOT NULL,user_id TEXT NOT NULL,style TEXT NOT NULL DEFAULT 'new',updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();
   const pref=await env.NOVA_DB.prepare("SELECT style FROM nova_help_preferences WHERE platform=? AND user_id=?").bind(platform,String(userId)).first();
   if(pref?.style==="old")return "✦ NOVA · СПРАВКА\n\nПрофиль: /профиль · /stats · /getid\nЭкономика: /баланс · /дейлик · /передать ID сумма · /топ\nБанк: /положить сумма · /снять сумма · /благо сумма · /топблаго\nVIP: /buyvip месяцы · /магазин · /промо\nИгры: /монетка · /кубик\nСемьи: /семья помощь — создать семью, приглашать участников и управлять рангами.\nПоддержка: /bug · /жалоба текст\nМодерация для администраторов: /warn · /unwarn · /mute · /unmute · /ban · /unban · /staff · /alt\nФормат: /хелпрежим — переключить стиль справки.";
