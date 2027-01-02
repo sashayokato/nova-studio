@@ -140,7 +140,6 @@ export function handle(state, m, cfg, now) {
   const result=route(state,m,cfg,now);
   if(result?.menu==="main") {
     if(Number(m.peer_id)>2e9) result.menu="room";
-    else if(cfg.owners.has(Number(m.from_id))) result.menu="ownerMain";
   }
   return result;
 }
@@ -171,7 +170,7 @@ function route(state, m, cfg, now) {
   let text=input.text;
   if(!m.dashboard){
     const raw=text.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ");
-    const step=advanceMenu({state,m,raw,now,rank:cfg.owners.size?roles.indexOf(role):0,button:input.button});
+    const step=advanceMenu({state,m,raw,now,rank:cfg.owners.has(id)||cfg.owners.size?roles.indexOf(role):0,button:input.button});
     if(step?.message) return step;
     if(step?.command){
       text=step.command;
@@ -189,7 +188,7 @@ function route(state, m, cfg, now) {
   }
   const registry=registryCommand(state,m,cfg,raw,now);
   if(registry) return registry;
-  const moderator=!!cfg.owners.size && roles.indexOf(role)>=2;
+  const moderator=owner || (!!cfg.owners.size && roles.indexOf(role)>=2);
   const today=new Date(now).toISOString().slice(0,10);
   if (["меню","старт","start","начать","главная","главное меню","menu"].includes(raw)) {
     if(chat && ["start","старт"].includes(raw)) state.chats[peer].activatedAt??=now;
@@ -198,7 +197,7 @@ function route(state, m, cfg, now) {
       "\n"+role+" · уровень "+(Math.floor(user.xp/100)+1)+"\n"+"▰".repeat(Math.floor(xp/10))+"▱".repeat(10-Math.floor(xp/10))+"  "+xp+" / 100 XP"+
       "\n\n💎 "+user.coins+" NOVA Coins · "+(user.lastDaily===today?"приз получен":"приз +100 доступен")+
       (chat?"\n\n/start · /правила · /состав · /управление":"\n\n/профиль · /игры · /семья · /баланс")+
-      "\nВсе разделы — /помощь."+(owner&&!chat?"\n🔐 /чаты · /блокировки":""),chat?"room":owner?"ownerMain":"main");
+      "\nВсе разделы — /помощь.",chat?"room":"main");
   }
   const page=guide(raw,user);
   if(page) {
@@ -240,7 +239,7 @@ function route(state, m, cfg, now) {
   const high = ["логадм","invlogs","inactivelist"].includes(raw) || action==="nickhistory";
   const restricted = ["warnlist","mutelogs","логкик","логбан","nlist","nonick","getacc","getbynick"].includes(cmd) ||
     (["history","warnings"].includes(action) && targetId!==id);
-  if ((high && (!moderator || roles.indexOf(role)<3)) || (restricted && !moderator)) return denied();
+  if ((high && !owner && (!moderator || roles.indexOf(role)<3)) || (restricted && !owner && !moderator)) return denied();
   if(request && value && ["nick","enlist","complain","gssnick","ssetnick"].includes(action)) {
     const body = text.replace(tag," ").trim().replace(/\s+/g," ");
     request.value = body.slice(-value.length);

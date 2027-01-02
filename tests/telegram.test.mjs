@@ -193,6 +193,8 @@ test("Telegram — кнопка в группе засчитывает приз 
   const menu=f.messages.at(-1).reply_markup.inline_keyboard.flat();
   const button=menu.find(b=>b.callback_data==="nova:daily");
   assert.ok(button);
+  assert.ok(menu.some(b=>b.callback_data==="nova:rules"));
+  assert.ok(menu.some(b=>b.callback_data==="nova:warnings"));
   const callback_query={id:"test-31",from:bob,data:button.callback_data,
     message:{...post.message,from:{id:botId,is_bot:true,first_name:"NOVA"}}};
   await f.webhook({update_id:31,callback_query});
@@ -202,6 +204,10 @@ test("Telegram — кнопка в группе засчитывает приз 
   assert.equal((await f.view(alice)).profile.coins,100);
   await f.webhook({update_id:32,callback_query:{...callback_query,data:"nova:warn"}});
   assert.equal(f.messages.length,2);
+  await f.webhook({update_id:33,callback_query:{...callback_query,id:"test-33",data:"nova:rules"}});
+  assert.match(f.messages.at(-1).text,/Уважай участников/);
+  await f.webhook({update_id:34,callback_query:{...callback_query,id:"test-34",data:"nova:warnings"}});
+  assert.match(f.messages.at(-1).text,/предупреждений в этой группе — 0/);
 });
 
 test("Telegram — выдать варн может только администратор и только в своей группе",async()=>{
@@ -265,4 +271,47 @@ test("Telegram — игры возвращают допустимые резул
   assert.ok(Number.isInteger(secret) && secret>=1 && secret<=5);
   for(const guess of [0,6,2.5]) await f.app(bob,"guess",{guess});
   assert.equal((await f.view(bob)).profile.coins,profile.coins);
+});
+
+
+test("Telegram — постоянный владелец имеет доступ к модерации в любой группе независимо от ранга", async()=>{
+  const f=fixture();
+  const owner={id:5853805443,first_name:"NOVA",is_bot:false};
+  const otherAdmin={...group,id:group.id-20};
+  f.admins.add(bob.id);
+  const data=update(60,"/warn",otherAdmin);
+  data.message.from=owner;
+  data.message.reply_to_message={message_id:59,chat:otherAdmin,from:bob};
+  assert.ok((await f.webhook(data)).ok);
+  assert.match(f.messages.at(-1).text,/предупреждений.*1/);
+  assert.deepEqual(f.unexpected,[]);
+});
+
+test("Telegram — новые команды ID, ID чата и ping доступны без прав администратора", async()=> {
+  const f=fixture();
+  const owner={id:5853805443,first_name:"NOVA",is_bot:false};
+  const chat={...group,id:group.id-30};
+  const id=update(62,"/chatid",chat);
+  id.message.from=owner;
+  assert.ok((await f.webhook(id)).ok);
+  assert.match(f.messages.at(-1).text,new RegExp(String(chat.id)));
+  const ping=update(63,"/ping",chat);
+  ping.message.from=owner;
+  assert.ok((await f.webhook(ping)).ok);
+  assert.match(f.messages.at(-1).text,/NOVA на связи/);
+  const myid=update(64,"/myid",chat);
+  myid.message.from=owner;
+  assert.ok((await f.webhook(myid)).ok);
+  assert.match(f.messages.at(-1).text,/5853805443/);
+  assert.deepEqual(f.unexpected,[]);
+});
+ 
+test("Telegram — другие администраторы не могут выдать предупреждение владельцу NOVA", async()=>{
+  const f=fixture();
+  f.admins.add(alice.id);
+  const data=update(61,"/warn",group);
+  data.message.reply_to_message={message_id:60,chat:group,from:{id:5853805443,first_name:"NOVA",is_bot:false}};
+  assert.ok((await f.webhook(data)).ok);
+  assert.match(f.messages.at(-1).text,/Владелец NOVA защищён/);
+  assert.deepEqual(f.unexpected,[]);
 });

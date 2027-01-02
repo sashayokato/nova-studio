@@ -1,7 +1,7 @@
 import {randomInt} from "node:crypto";
 import {audit,isId} from "./bot-state.mjs";
 
-const ownerReply=message=>({menu:"owner",message});
+const ownerReply=message=>({menu:"main",message});
 const CHAT=2_000_000_000;
 const PAGE=40, LOCAL=20;
 const titleOf=s=>typeof s==="string" ? Array.from(s.normalize("NFKC").replace(/[^\p{L}\p{N} _–—-]/gu," ").replace(/\s+/g," ").trim()).slice(0,39).join("") : "";
@@ -9,7 +9,7 @@ const chatID=n=>isId(n)&&Number(n)>CHAT&&Number(n)<=CHAT+100_000_000;
 const label=(db,id)=>Number(id)>CHAT ? (db?.known?.[id]?.title||"Беседа")+" · "+id : "Пользователь id"+id;
 const notice=id=>id>CHAT?"⛔ Эта беседа заблокирована в базе данных NOVA BOT. Команды для всех участников отключены. Обратитесь к владельцу бота.":
   "⛔ Вы заблокированы в базе данных NOVA BOT. Доступ к командам отключён. По вопросам блокировки обратитесь к владельцу бота.";
-const help="🔐 Кабинет владельца NOVA\n\n/чаты — беседы по данным VK\n/известные — где бот видел события\n/блокировки — действующие запреты\n/блокчат 2000000042 · /разблокчат 2000000042\n/блок @Иван · /разблок 123\n/ошибки — обращения из /bug\n\nУкажи ID из списка. Блокировка беседы отключает NOVA только в ней. Личная блокировка действует во всех беседах и в личке.";
+const help="🔐 Служебные команды NOVA\n\n/чаты — беседы по данным VK\n/известные — где бот видел события\n/блокировки — действующие запреты\n/блокчат 2000000042 · /разблокчат 2000000042\n/блок @Иван · /разблок 123\n/ошибки — обращения из /bug\n\nУкажи ID из списка. Блокировка беседы отключает NOVA только в ней. Личная блокировка действует во всех беседах и в личке.";
 const listCmd=/^(чаты|беседы|список бесед|известные|блокировки)(?:\s+(\d{1,6}))?$/u;
 const blockCmd=/^(блокчат|разблокчат|блок|разблок|блокировка чата|разблокировка чата)(?:\s+(.+))?$/u;
 
@@ -52,7 +52,7 @@ export function registryCommand(state,m,cfg,raw,now) {
     const page=Number(list[2]||1);
     if(page<1) return ownerReply("Страницы начинаются с 1.");
     if(["известные","блокировки"].includes(list[1])) return localList(state,db,page,list[1]==="блокировки");
-    return {menu:"owner",effect:{op:"directory",actor,peer,page}};
+    return {menu:"main",effect:{op:"directory",actor,peer,page}};
   }
   if(block){
     const chat=block[1].endsWith("чат")||block[1].endsWith("чата");
@@ -82,7 +82,7 @@ export function registryCommand(state,m,cfg,raw,now) {
   if(undo){delete db.blocks[target];return ownerReply("✅ Доступ восстановлен · "+label(db,target));}
   db.blocks[target]={by:actor,at:now,retryAt:now+30000};
   // The block and its unique notification job are committed in the same receipt.
-  return {menu:"owner",effect:{op:"notifyBlock",peer,actor,target,at:now,rid:randomInt(1,2147483647)}};
+  return {menu:"main",effect:{op:"notifyBlock",peer,actor,target,at:now,rid:randomInt(1,2147483647)}};
 }
 
 export async function executeRegistry(e,cfg,fetch){

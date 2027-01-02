@@ -22,7 +22,7 @@ export function handleAccess({state,m,raw,request,cfg,now}) {
   const rank=(p,u)=>roles.indexOf(chatRole(state,p,u,cfg));
   const min=cmds.get(action);
   if (action==="server" && !args.length) return say(room.server ? "Сервер «"+room.server+"» · бесед "+linked(state,peer).length : "Беседа не привязана. Пример — /server Север");
-  if (!cfg.owners.size || rank(peer,id)<min) return denied();
+  if (!cfg.owners.has(id) && (!cfg.owners.size || rank(peer,id)<min)) return denied();
   if (action==="server") {
     const name=args.join(" ");
     if (name==="отвязать") { delete room.server; return say("Беседа отвязана. Местные роли и ники сохранены."); }

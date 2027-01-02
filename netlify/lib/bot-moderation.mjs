@@ -12,8 +12,9 @@ const who=id=>"[id"+id+"|id"+id+"]";
 const can=(state,cfg,job,p)=>{
   const {actor,target,op}=job;
   const r=rank(state,p,actor,cfg);
-  return !!cfg.owners.size && !state.registry?.blocks?.[actor] && !state.registry?.blocks?.[p] &&
-    r>=level[op] && (!target || (target!==actor && r>rank(state,p,target,cfg)));
+  const owner=cfg.owners.has(actor);
+  return (owner || (!!cfg.owners.size && !state.registry?.blocks?.[actor] && !state.registry?.blocks?.[p] && r>=level[op])) &&
+    (!target || (target!==actor && r>rank(state,p,target,cfg)));
 };
 const sendEffect=effect=>({effect,menu:"moderation"});
 const time=t=>new Date(t).toISOString().slice(0,16).replace("T"," ")+" UTC";

@@ -1,5 +1,5 @@
 import { asRole, config, getBotStore, isId, readEnv, readState, receiptExpiry, stats, transact } from "../lib/bot-state.mjs";
-import { exchangeLogin, sessionOwner, signOut } from "../lib/bot-auth.mjs";
+import { bootstrap as bootstrapOwner, current as ownerSession, logout as ownerLogout } from "../lib/owner-auth.mjs";
 import { handle } from "../lib/bot-commands.mjs";
 import { execute, settle } from "../lib/bot-moderation.mjs";
 import { executeRegistry, settleRegistry } from "../lib/bot-registry.mjs";
@@ -143,7 +143,7 @@ async function runCommand(db,cfg,actor,body,fetch) {
   return answerJson(answer);
 }
 
-export function createManager({store,env=readEnv,fetch=globalThis.fetch}={}) {
+export function createManager({store,env=readEnv,fetch=globalThis.fetch,bootstrap=bootstrapOwner,current=ownerSession,logout=ownerLogout}={}) {
   return async req=>{
     if(req.method!=="POST") return fail("Только POST.",405);
     if(req.headers.get("origin")!==origin || new URL(req.url).origin!==origin ||
@@ -161,13 +161,20 @@ export function createManager({store,env=readEnv,fetch=globalThis.fetch}={}) {
       const cfg=config(env);
       if(!isId(cfg.group)||!cfg.owners.size||!cfg.secret||!cfg.token) return fail("Вход пока недоступен.",503);
       const db=store??await getBotStore();
-      if(body.action==="login"){
-        const session=await exchangeLogin(db,cfg,body.code);
-        return session?json({ok:true},200,session.cookie):unauth();
+      await bootstrap();
+      const authenticated=await current(req);
+      if(!authenticated) return unauth();
+      if(authenticated.mustChangePassword) return fail("Сначала установи новый пароль владельца.",403);
+      // NOVA's password owner maps to the first configured VK owner identity.
+      // This preserves existing bot command permissions while the dashboard
+      // uses the password session as its sole browser login.
+      const actor=[...cfg.owners][0];
+      if(!actor) return fail("Владелец VK не настроен.",503);
+      if(body.action==="login") return fail("Вход по коду VK отключён.",403);
+      if(body.action==="logout") {
+        const signedOut=await logout(req);
+        return json({ok:true},200,signedOut.headers.get("Set-Cookie"));
       }
-      const actor=await sessionOwner(db,cfg,req);
-      if(!actor || !cfg.owners.has(actor)) return unauth();
-      if(body.action==="logout") return json({ok:true},200,await signOut(db,cfg,req));
       if(body.action==="dashboard") return json(dashboard(await readState(db,cfg.group),cfg,actor));
       if(body.action==="names") return await directoryNames(db,cfg,actor,body.ids,fetch);
       if(body.action==="chats") return await chatList(db,cfg,actor,body.page??1,fetch);
