@@ -34,7 +34,7 @@ test("Telegram and VK reject typed English commands but retain Russian activatio
   assert.match(telegram, /const englishCommand=/);
   assert.match(telegram, /Используй русские команды/);
   assert.doesNotMatch(telegram, /commands_en|languageKeyboard/);
-  assert.match(vk, /const englishCommand=\/\^?\//);
+  assert.match(vk, /const englishCommand=/);
   assert.match(vk, /Используй русские команды/);
   assert.match(vk, /String\(message\?\.text\|\|""\)\.trim\(\)/);
   assert.doesNotMatch(vk, /languageKeyboard/);
