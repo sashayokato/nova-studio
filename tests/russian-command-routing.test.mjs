@@ -68,3 +68,15 @@ test("Russian promo command is recognized and explains that redemption is disabl
   const source = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
   assert.match(source, /if\(c==="promo"\)return "🎟️ Промокоды NOVA временно отключены/);
 });
+
+test("promo codes support owner creation and user redemption for money, XP and VIP", async () => {
+  const chat = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
+  const vk = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
+  assert.match(chat, /CREATE TABLE IF NOT EXISTS nova_promo_codes/);
+  assert.match(chat, /CREATE TABLE IF NOT EXISTS nova_promo_claims/);
+  assert.match(chat, /promo\\.reward_type==="money"/);
+  assert.match(chat, /promo\\.reward_type==="xp"/);
+  assert.match(chat, /promo\\.reward_type==="vip"/);
+  assert.match(vk, /админпромо/);
+  assert.match(vk, /ПРОМОКОД СОЗДАН/);
+});
