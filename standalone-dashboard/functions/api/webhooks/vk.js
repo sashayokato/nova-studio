@@ -3,14 +3,14 @@ import { processModeration } from "./moderation.js";
 import { processChatProtection } from "./chat-protection.js";
 import { processChatCommand } from "./chat-features.js";
 import { allowChatReply } from "./chat-rate-limit.js";
-import { keyboard, guide } from "../../lib/bot-menu.js";
+import { guide } from "../../lib/bot-menu.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const text=(value,status=200)=>new Response(value,{status,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
 const enc=new TextEncoder();
 const unhex=s=>new Uint8Array((s.match(/../g)||[]).map(x=>parseInt(x,16)));
 async function key(env){if(!env.NOVA_ENCRYPTION_KEY||env.NOVA_ENCRYPTION_KEY.length<32)throw Error("Encryption key unavailable");const raw=await crypto.subtle.digest("SHA-256",enc.encode(env.NOVA_ENCRYPTION_KEY));return crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"]);}
 async function decrypt(value,env){const [iv,data]=value.split(".");const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unhex(iv)},await key(env),unhex(data));return new TextDecoder().decode(plain);}
-async function reply(token,peerId,message,menuName){const randomId=crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff;const params={access_token:token,v:"5.199",peer_id:String(peerId),random_id:String(randomId),message};if(menuName)params.keyboard=keyboard(menuName,true);const body=new URLSearchParams(params);const r=await fetch("https://api.vk.com/method/messages.send",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const d=await r.json();if(!r.ok||d.error)throw Error(d.error?.error_msg||"VK messages.send failed");}
+async function reply(token,peerId,message){const randomId=crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff;const params={access_token:token,v:"5.199",peer_id:String(peerId),random_id:String(randomId),message};const body=new URLSearchParams(params);const r=await fetch("https://api.vk.com/method/messages.send",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const d=await r.json();if(!r.ok||d.error)throw Error(d.error?.error_msg||"VK messages.send failed");}
 async function vkApi(token,method,params){const body=new URLSearchParams({...params,access_token:token,v:"5.199"});const response=await fetch("https://api.vk.com/method/"+method,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body});const data=await response.json();if(!response.ok||data.error)throw Error(data.error?.error_msg||"VK "+method+" failed");return data.response;}
 async function answerCallback(token,event){await vkApi(token,"messages.sendMessageEventAnswer",{event_id:event.event_id,user_id:String(event.user_id),peer_id:String(event.peer_id),event_data:JSON.stringify({type:"show_snackbar",text:"NOVA"})});}
 async function removeInlineMessage(token,event){const id=Number(event.conversation_message_id);if(!Number.isInteger(id)||id<=0)return;try{await vkApi(token,"messages.delete",{peer_id:String(event.peer_id),conversation_message_ids:String(id),delete_for_all:"1"});}catch(error){console.warn("NOVA VK inline message cleanup failed",error?.message);}}
