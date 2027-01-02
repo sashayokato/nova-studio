@@ -111,9 +111,9 @@ async function ownerDmCommand(env,token,message){
  const m=raw.match(/^\/(админчаты|админпомощь|админбан|админкик|админмут|админразбан|админроль|админбаланс|админопыт)(?:\s+([\s\S]+))?$/iu);
  if(!m)return null;
  const cmd=m[1].toLowerCase();let arg=(m[2]||"").trim();
- const parts=arg.split(/\s+/u);
- if(cmd==="админбаланс"||cmd==="админопыт"){if(parts[0]){const id=await resolveVkUserInput(token,parts[0]);if(id){parts[0]=id;arg=parts.join(" ");}}}
- else if(cmd!=="админчаты"&&cmd!=="админпомощь"&&parts[1]){const id=await resolveVkUserInput(token,parts[1]);if(id){parts[1]=id;arg=parts.join(" ");}}
+ const resolvedParts=arg.split(/\s+/u);
+ if(cmd==="админбаланс"||cmd==="админопыт"){if(resolvedParts[0]){const id=await resolveVkUserInput(token,resolvedParts[0]);if(id){resolvedParts[0]=id;arg=resolvedParts.join(" ");}}}
+ else if(cmd!=="админчаты"&&cmd!=="админпомощь"&&resolvedParts[1]){const id=await resolveVkUserInput(token,resolvedParts[1]);if(id){resolvedParts[1]=id;arg=resolvedParts.join(" ");}}
  if(cmd==="админпомощь")return "✦ NOVA · ПАНЕЛЬ ВЛАДЕЛЬЦА\n/админчаты — список подключённых бесед\n/админбан peer_id user_id причина\n/админкик peer_id user_id причина\n/админмут peer_id user_id минуты причина\n/админразбан peer_id user_id\n/админроль peer_id user_id уровень(1–10)\n/админбаланс user_id сумма\n/админопыт user_id XP\n\npeer_id беседы можно узнать командой /id внутри неё. Все действия выполняются от имени бота; он должен иметь права администратора в выбранной беседе.";
  if(cmd==="админчаты"){
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_managed_chats (platform TEXT NOT NULL,chat_id TEXT NOT NULL,title TEXT,chat_type TEXT,owner_user_id TEXT,last_admin_user_id TEXT,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id))").run();
