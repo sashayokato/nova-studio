@@ -71,3 +71,10 @@ test("moderation — custom role catalog supports creation, listing and assignme
   assert.match(source, /command==="roles"/);
   assert.match(source, /Нельзя выдать роль своего или более высокого уровня/);
 });
+
+test("moderation — /зов lists real conversation administrators on Telegram and VK", () => {
+  assert.match(source, /if\(command===\"zov\"\)/);
+  assert.match(source, /getChatAdministrators/);
+  assert.match(source, /messages\.getConversationMembers/);
+  assert.match(source, /ВЫЗОВ АДМИНИСТРАТОРОВ/);
+});
