@@ -75,9 +75,9 @@ test("promo codes support owner creation and user redemption for money, XP and V
   const vk = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
   assert.match(chat, /CREATE TABLE IF NOT EXISTS nova_promo_codes/);
   assert.match(chat, /CREATE TABLE IF NOT EXISTS nova_promo_claims/);
-  assert.match(chat, /promo\\.reward_type==="money"/);
-  assert.match(chat, /promo\\.reward_type==="xp"/);
-  assert.match(chat, /promo\\.reward_type==="vip"/);
+  assert.match(chat, /promo\.reward_type==="money"/);
+  assert.match(chat, /promo\.reward_type==="xp"/);
+  assert.match(chat, /promo\.reward_type==="vip"/);
   assert.match(vk, /админпромо/);
   assert.match(vk, /ПРОМОКОД СОЗДАН/);
 });
