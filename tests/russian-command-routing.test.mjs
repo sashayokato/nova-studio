@@ -9,7 +9,7 @@ test("Russian command aliases normalize to the handlers that implement them", ()
   assert.equal(normalizeBotCommand("/бан @user причина"), "/ban @user причина");
   assert.equal(normalizeBotCommand("/роль @user"), "/role @user");
   assert.equal(normalizeBotCommand("/статс"), "/chatstats");
-  assert.equal(normalizeBotCommand("/роли"), "/роли");
+  assert.equal(normalizeBotCommand("/роли"), "/roles");
   assert.equal(normalizeBotCommand("/логи"), "/rolelogs");
 });
 
