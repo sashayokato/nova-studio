@@ -35,6 +35,28 @@ export function botCommandAliases(name){
  for(const [role,commands] of Object.entries(groups))if(commands[key])return commands[key];
  return [];
 }
+
+const rankNames=["Пользователь","Помощник","Младший модератор","Модератор","Старший модератор","Администратор","Старший администратор","Заместитель спец. администратора","Спец. администратор","Владелец беседы","Владелец NOVA","Основатель NOVA"];
+const rankCommands=[
+["/команды","/профиль","/баланс","/дейлик","/перевод ID сумма","/топ","/ник Имя","/правила","/семья помощь","/bug описание","/жалоба текст"],
+["/зов"],
+["/варн ID причина","/мут ID минуты причина","/кик ID причина","/варнлист","/мутлист"],
+["/снятьварн ID","/снятьмут ID","/варнлист","/банлист","/админы"],
+["/статс","/киклист","/история","/роли","/новаяроль Название","/выдатьроль ID Название"],
+["/снятьроль ID","/историямодерации ID"],
+["/настройки","/тишина"],
+["/сервер","/синхронизация"],
+["/зов","/админы"],
+["/передатьроль ID ранг"],
+["/настройки NOVA"],
+["/управление NOVA"]
+];
+export function botRankHelp(rank=1){
+ const level=Math.max(1,Math.min(12,Number(rank)||1));
+ const sections=rankCommands.slice(0,level).map((commands,index)=>"├─ РАНГ "+(index+1)+" · "+rankNames[index]+"\n"+commands.map(x=>"│  "+x).join("\n"));
+ return "╭━━ ✦ NOVA · КОМАНДЫ ПО РАНГУ\n│ Твой ранг: "+level+"/12 · "+rankNames[level-1]+"\n│ Команды ниже доступны на твоём и младших рангах.\n"+sections.join("\n")+"\n╰━━━━━━━━━━━━";
+}
+
 export function botAlternativeHelp(){
  const titles={users:"Команды пользователей",moderators:"Команды модераторов",seniorModerators:"Команды старших модераторов",admins:"Команды администраторов",seniorAdmins:"Команды старших администраторов",deputySpecialAdmins:"Команды зама спец. администратора",specialAdmins:"Команды спец. администратора"};
  return Object.entries(groups).map(([role,commands])=>"✦ "+titles[role]+"\n"+Object.entries(commands).map(([canonical,names])=>"/"+canonical+" — "+names.filter(x=>x!==canonical).join(", ")).join("\n")).join("\n\n");
