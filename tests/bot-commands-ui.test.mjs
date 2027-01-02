@@ -26,3 +26,18 @@ test("NOVA profile and wallet show formatted balance, bank and total", async () 
   assert.match(source, /Пожертвовано/);
   assert.match(source, /Итого:/);
 });
+
+test("NOVA moderation reports use real line breaks and readable sections", async () => {
+  const source = await readFile(new URL("moderation.js", root), "utf8");
+  assert.doesNotMatch(source, /СТАТИСТИКА NOVA\\\\n/);
+  assert.doesNotMatch(source, /СПИСОК КИКОВ NOVA\\\\n/);
+  assert.match(source, /ИСТОРИЯ КИКОВ/);
+});
+
+test("NOVA help shows command access across twelve ranks", async () => {
+  const aliases = await readFile(new URL("command-aliases.js", root), "utf8");
+  const features = await readFile(new URL("chat-features.js", root), "utf8");
+  assert.match(aliases, /rankNames=\[.*Основатель NOVA/s);
+  assert.match(aliases, /export function botRankHelp/);
+  assert.match(features, /botRankHelp\(userRank\)/);
+});
