@@ -476,12 +476,11 @@ test("Cloudflare VK bot keeps command guides without sending reply keyboards", a
   assert.match(webhook, /guide\(raw/);
 });
 
-test("Telegram webhook offers Russian and English command buttons and keeps callback compatibility", async () => {
+test("Telegram webhook uses Russian-only command help and keeps callback compatibility", async () => {
   const webhook = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
   assert.match(webhook, /processChatCommand/);
-  assert.match(webhook, /inline_keyboard/);
-  assert.ok(webhook.includes('commands_ru:"/команды рус"'));
-  assert.ok(webhook.includes('commands_en:"/команды англ"'));
+  assert.doesNotMatch(webhook, /inline_keyboard|commands_en|languageKeyboard/);
+  assert.match(webhook, /Используй русские команды/);
   assert.match(webhook, /callback_query/);
   assert.match(webhook, /startGuessRound/);
   assert.match(webhook, /guessNumber/);
@@ -573,7 +572,7 @@ test("alternate moderation commands reset warnings and expose scoped audit logs"
   assert.match(moderation, /command==="clearwarn"/);
   assert.match(moderation, /DELETE FROM nova_warnings WHERE platform=\? AND chat_id=\? AND user_id=\?/);
   for (const command of ["logadmin","logkick","logban","mutelogs","invlogs"]) assert.match(moderation, new RegExp(command));
-  assert.match(aliases, /aban/);
+  assert.match(aliases, /бан/);\n  assert.doesNotMatch(aliases, /aban/);
   assert.match(aliases, /clearwarn/);
 });
 
