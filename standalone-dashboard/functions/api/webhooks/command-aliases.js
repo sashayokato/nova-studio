@@ -66,6 +66,5 @@ export function botRankHelpEnglish(rank=1){
 }
 
 export function botAlternativeHelp(){
- const titles={users:"Команды пользователей",moderators:"Команды модераторов",seniorModerators:"Команды старших модераторов",admins:"Команды администраторов",seniorAdmins:"Команды старших администраторов",deputySpecialAdmins:"Команды зама спец. администратора",specialAdmins:"Команды спец. администратора"};
- return Object.entries(groups).map(([role,commands])=>"✦ "+titles[role]+"\n"+Object.entries(commands).map(([canonical,names])=>"/"+canonical+" — "+names.filter(x=>x!==canonical).join(", ")).join("\n")).join("\n\n");
+ return "✦ NOVA · РУССКИЕ КОМАНДЫ\\nПолный список команд и доступных прав: /команды.";
 }
