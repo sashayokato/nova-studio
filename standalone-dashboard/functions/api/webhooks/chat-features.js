@@ -73,7 +73,8 @@ export async function processChatCommand(env,platform,userId,chatId,input,displa
  if(c==="команды"||c==="игры"){
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_roles (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,role TEXT NOT NULL,rank INTEGER NOT NULL,granted_by TEXT NOT NULL,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id,user_id))").run();
   const assigned=await env.NOVA_DB.prepare("SELECT rank FROM nova_chat_roles WHERE platform=? AND chat_id=? AND user_id=?").bind(platform,String(chatId),String(userId)).first().catch(()=>null);
-  const userRank=isBotOwner(env,platform,userId)?12:Math.max(1,Math.min(12,Number(assigned?.rank||1)));
+  const chatOwner=await env.NOVA_DB.prepare("SELECT owner_user_id FROM nova_managed_chats WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first().catch(()=>null);
+  const userRank=isBotOwner(env,platform,userId)?12:String(chatOwner?.owner_user_id||"")===String(userId)?11:Math.max(1,Math.min(10,Number(assigned?.rank||1)));
   if(c==="команды")return botRankHelp(userRank);
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_help_preferences (platform TEXT NOT NULL,user_id TEXT NOT NULL,style TEXT NOT NULL DEFAULT 'new',updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();
   const pref=await env.NOVA_DB.prepare("SELECT style FROM nova_help_preferences WHERE platform=? AND user_id=?").bind(platform,String(userId)).first();
