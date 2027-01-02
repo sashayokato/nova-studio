@@ -22,3 +22,15 @@ jobs:
           workingDirectory: standalone-dashboard
           wranglerVersion: 4.177.0
           command: pages deploy public --project-name=nova-dashboard --branch=nova-cloudflare-dashboard
+      - name: Publish NOVA release announcement
+        if: ${{ secrets.NOVA_RELEASE_SECRET != '' }}
+        env:
+          NOVA_RELEASE_SECRET: ${{ secrets.NOVA_RELEASE_SECRET }}
+          RELEASE_SHA: ${{ github.sha }}
+          RELEASE_SUBJECT: ${{ github.event.head_commit.message || 'Обновление бота' }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            -X POST "https://nova-dashboard-7i9.pages.dev/api/internal/release" \
+            -H "Authorization: Bearer ${NOVA_RELEASE_SECRET}" \
+            -H "Content-Type: application/json" \
+            --data "$(jq -n --arg sha "$RELEASE_SHA" --arg subject "$RELEASE_SUBJECT" '{sha:$sha,subject:$subject}')"
