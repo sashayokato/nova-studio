@@ -113,7 +113,7 @@ async function ownerDmCommand(env,token,message){
  let cmd=m[1].toLowerCase();let arg=(m[2]||"").trim();const isUpdate=cmd==="обнова";let wallPostUrl="";if(cmd==="рассылка")cmd="админрассылка";if(cmd==="промосоздать")cmd="админпромо";
  const resolvedParts=arg.split(/\s+/u);
  if(cmd==="админбаланс"||cmd==="админопыт"){if(resolvedParts[0]){const id=await resolveVkUserInput(token,resolvedParts[0]);if(id){resolvedParts[0]=id;arg=resolvedParts.join(" ");}}}
- else if(!["админчаты","админпомощь","админрассылка","админбанбеседы","админразбанбеседы","админпромо"].includes(cmd)&&resolvedParts[1]){const id=await resolveVkUserInput(token,resolvedParts[1]);if(id){resolvedParts[1]=id;arg=resolvedParts.join(" ");}}
+ else if(!["админчаты","админпомощь","админрассылка","рассылка","админбанбеседы","админразбанбеседы","админпромо","промосоздать","обнова"].includes(cmd)&&resolvedParts[1]){const id=await resolveVkUserInput(token,resolvedParts[1]);if(id){resolvedParts[1]=id;arg=resolvedParts.join(" ");}}
  if(cmd==="админпромо"){
   const p=arg.split(/\s+/u),typeMap={деньги:"money",монеты:"money",money:"money",xp:"xp",опыт:"xp",вип:"vip"};const rewardType=typeMap[String(p[0]||"").toLowerCase()],amount=Number(p[1]),maxUses=Number(p[2]),durationDays=Number(p[3]),code=String(p[4]||"").toUpperCase();
   if(!rewardType||!Number.isSafeInteger(amount)||amount<1||amount>1000000000||!Number.isSafeInteger(maxUses)||maxUses<1||maxUses>100000||!Number.isSafeInteger(durationDays)||durationDays<0||durationDays>3650||!/^[A-Z0-9_-]{4,32}$/.test(code)||p.length!==5)return "Формат: /админпромо деньги|xp|вип сумма лимит срок_дней КОД. Для бессрочного срока — 0. Пример: /админпромо деньги 50000 20 30 NOVA50";
