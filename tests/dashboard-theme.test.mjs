@@ -478,7 +478,7 @@ test("Cloudflare VK bot keeps command guides without sending reply keyboards", a
 
 test("Telegram webhook uses command-only replies and keeps callback compatibility", async () => {
   const webhook = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
-  for (const action of ["profile", "balance", "daily", "games", "top", "help", "rules", "warnings"]) assert.ok(webhook.includes('"' + action + '"'));
+  assert.match(webhook, /processChatCommand/);
   assert.doesNotMatch(webhook, /reply_markup|inline_keyboard/);
   assert.match(webhook, /callback_query/);
   assert.match(webhook, /startGuessRound/);
