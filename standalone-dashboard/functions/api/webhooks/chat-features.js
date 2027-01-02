@@ -61,10 +61,10 @@ export async function processChatCommand(env,platform,userId,chatId,input,displa
  const aliases={balance:"баланс",wallet:"баланс",кошелек:"баланс",daily:"дейлик",bonus:"дейлик",profile:"профиль",me:"профиль",stats:"профиль",стата:"профиль",coin:"монетка",flip:"монетка",dice:"кубик",roll:"кубик",pay:"перевод",send:"перевод",передать:"перевод",deposit:"положить",withdraw:"снять",top:"топ",rating:"топ",help:"команды",помощь:"команды",menu:"команды",меню:"команды",games:"игры",tickets:"моиобращения",support:"моиобращения",applications:"моизаявки",myapps:"моизаявки"};
  const c=aliases[cmd]||cmd;
  if(c==="семья"){return await familyCommand(env,platform,userId,raw);}
- const known=["команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация","положить","снять","моиобращения","моизаявки","thanks","topthanks","buyvip","магазин","promo","helpstyle"];
+ const known=["getid","команды","игры","баланс","дейлик","профиль","монетка","кубик","перевод","топ","репутация","положить","снять","моиобращения","моизаявки","thanks","topthanks","buyvip","магазин","promo","helpstyle"];
  if(!known.includes(c))return null;
  await ensure(env);const w=await wallet(env,platform,userId);const s=await stats(env,platform,userId);
- if(c==="helpstyle"){
+ if(c==="getid")return "🪪 ID УЧАСТНИКА\\nТвой ID: "+String(userId)+"\\nID беседы: "+String(chatId)+"\\nПлатформа: "+(platform==="vk"?"VK":"Telegram")+".";\n if(c==="helpstyle"){
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_help_preferences (platform TEXT NOT NULL,user_id TEXT NOT NULL,style TEXT NOT NULL DEFAULT 'new',updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,user_id))").run();
   const pref=await env.NOVA_DB.prepare("SELECT style FROM nova_help_preferences WHERE platform=? AND user_id=?").bind(platform,String(userId)).first();
   const next=pref?.style==="new"?"old":"new";
