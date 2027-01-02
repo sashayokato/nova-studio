@@ -530,7 +530,7 @@ test("shared command aliases cover user and staff command names", async () => {
   for (const command of ["getid","stats","thanks","topthanks","buyvip","warnhistory","getban","warnlist","addsenmoder","addadmin","addsenadmin","addzsa","clearwarn","gssnick","srroleall"]) assert.match(aliases, new RegExp(command));
   assert.match(chat, /normalizeBotCommand\(input\)/);
   assert.match(moderation, /normalizeBotCommand\(message\?\.text\)/);
-  assert.match(telegram, /normalizeBotCommand\(incoming\.text\)/);
+  assert.match(telegram, /normalizeBotCommand\(telegramActionCommand\(menuText\)\|\|incoming\.text\)/);
   assert.match(vk, /normalizeBotCommand\(message\?\.text\)/);
   assert.match(telegram, /botAlternativeHelp/);
   assert.match(vk, /botAlternativeHelp/);
@@ -550,7 +550,7 @@ test("moderation commands include warning, ban, mute and staff lists", async () 
 test("economy commands include charity, VIP, promo and selectable help styles", async () => {
   const features = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
   assert.match(features, /nova_charity_donations/);
-  assert.match(features, /nova_promos/);
+  assert.match(features, /nova_promo_codes/);
   assert.match(features, /vip_until/);
   assert.match(features, /nova_help_preferences/);
   assert.match(features, /c==="topthanks"/);
