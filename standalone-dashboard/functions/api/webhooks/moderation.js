@@ -276,7 +276,7 @@ export async function processModeration(env,platform,token,message){
    }
    const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});
    const profiles=new Map((members.profiles||[]).map(x=>[String(x.id),x]));
-   const names=(members.items||[]).filter(x=>Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Участник";return "[id"+p.id+"|"+name+"]";});
+   const names=(members.items||[]).filter(x=>Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Участник";return "[id"+(p.id||x.member_id)+"|"+name+"]";});
    return "✦ ВЫЗОВ ВСЕХ УЧАСТНИКОВ БЕСЕДЫ\n"+(names.join(" ")||"В беседе не найдены участники.")+"\n\nУпомянуто участников: "+names.length+".";
   }
   if(command==="staff"){
