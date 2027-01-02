@@ -8,7 +8,8 @@ async function auditModeration(env,action,platform,chatId,actorId,targetId,reaso
  await ensureModerationAuditSchema(env.NOVA_DB);
  const users=await env.NOVA_DB.prepare("SELECT user_id,username,display_name FROM nova_users WHERE platform=? AND user_id IN (?,?)").bind(platform,String(actorId),String(targetId)).all();
  const byId=new Map((users.results||[]).map(x=>[String(x.user_id),x]));
- const label=id=>{const user=byId.get(String(id));return (user?.display_name||"Участник")+(user?.username?" (@"+user.username+")":"");};
+ const profileUrl=id=>platform==="telegram"?(byId.get(String(id))?.username?"https://t.me/"+byId.get(String(id)).username:"tg://user?id="+String(id)):(byId.get(String(id))?.username?"https://vk.com/"+byId.get(String(id)).username:"https://vk.com/id"+String(id));
+ const label=id=>{const user=byId.get(String(id));return (user?.display_name||"Участник")+(user?.username?" (@"+user.username+")":"")+" · "+profileUrl(id);};
  const details="Чат "+chatId+" · модератор "+label(actorId)+" · участник "+label(targetId)+(reason?" · причина: "+String(reason).slice(0,240):"");
  await env.NOVA_DB.prepare("INSERT INTO nova_audit_logs(action,platform,details,chat_id,actor_id,target_id) VALUES(?,?,?,?,?,?)").bind("moderation."+action,platform,details,String(chatId),String(actorId),String(targetId)).run();
 }
@@ -263,7 +264,7 @@ export async function processModeration(env,platform,token,message){
   }
   if(command==="kicklist"){
    const rows=await env.NOVA_DB.prepare("SELECT a.created_at,a.actor_id,a.target_id,a.details,actor.display_name AS actor_name,actor.username AS actor_username,target.display_name AS target_name,target.username AS target_username FROM nova_audit_logs a LEFT JOIN nova_users actor ON actor.platform=a.platform AND actor.user_id=a.actor_id LEFT JOIN nova_users target ON target.platform=a.platform AND target.user_id=a.target_id WHERE a.platform=? AND a.action='moderation.kick' AND (a.chat_id=? OR (a.chat_id IS NULL AND a.details LIKE ?)) ORDER BY a.id DESC LIMIT 30").bind(platform,String(chatId),"%Чат "+String(chatId)+" ·%").all();
-   const label=(name,username,id)=>(name||username||("Участник "+id))+(username?" (@"+username+")":"");
+   const label=(name,username,id)=>(name||username||"Участник")+(username?" (@"+username+")":"")+" · "+(platform==="telegram"?(username?"https://t.me/"+username:"tg://user?id="+id):(username?"https://vk.com/"+username:"https://vk.com/id"+id));
    return "╭━━ 📜 NOVA · ИСТОРИЯ КИКОВ\n"+((rows.results||[]).map(x=>x.created_at+"\n│ 👤 Кого исключили: "+label(x.target_name,x.target_username,x.target_id)+"\n│ 🛡 Модератор: "+label(x.actor_name,x.actor_username,x.actor_id)+(x.details.includes(" · причина:")?"\n"+x.details.slice(x.details.indexOf(" · причина:")+3):"")).join("\n├────────────\n")||"│ Записей о киках пока нет.")+"\n╰━━━━━━━━━━━━\nПоказаны последние 30 киков через NOVA.";
   }
   if(command==="zov"){
