@@ -77,8 +77,8 @@ test("moderation — /зов mentions available participants on Telegram and all
   assert.match(source, /if\(command===\"zov\"\)/);
   assert.match(source, /nova_chat_members/);
   assert.match(source, /messages\.getConversationMembers/);
-  assert.match(source, /ВЫЗОВ ВСЕХ УЧАСТНИКОВ БЕСЕДЫ/);
-  assert.match(source, /Упомянуто участников/);
+  assert.match(source, /Вы были вызваны администратором беседы/);
+  assert.match(source, /Вызваны участники/);
 });
 
 test("moderation — chat statistics use platform APIs and disclose local NOVA counters", () => {
