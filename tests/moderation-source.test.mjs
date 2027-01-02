@@ -100,3 +100,11 @@ test("moderation — bot owner and conversation owner receive privileged ranks",
   assert.match(source, /if\(isChatOwner\)novaRank=Math\.max\(novaRank,11\)/);
   assert.match(source, /const actorRank=botOwner\?12:isChatOwner\?11/);
 });
+
+
+test("moderation — visible participant labels include clickable Telegram and VK profile URLs", () => {
+  assert.match(source, /https:\/\/t\.me\//);
+  assert.match(source, /tg:\/\/user\?id=/);
+  assert.match(source, /https:\/\/vk\.com\//);
+  assert.match(source, /https:\/\/vk\.com\/id/);
+});
