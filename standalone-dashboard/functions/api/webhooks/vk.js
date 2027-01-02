@@ -116,21 +116,23 @@ async function ownerDmCommand(env,token,message){
  else if(cmd!=="админчаты"&&cmd!=="админпомощь"&&resolvedParts[1]){const id=await resolveVkUserInput(token,resolvedParts[1]);if(id){resolvedParts[1]=id;arg=resolvedParts.join(" ");}}
  if(cmd==="админрассылка"){
   if(!arg)return "Напиши текст рассылки после команды /админрассылка.";
-  const rows=await env.NOVA_DB.prepare("SELECT chat_id,title FROM nova_managed_chats WHERE platform='vk' AND CAST(chat_id AS INTEGER)>=2000000000 ORDER BY updated_at DESC").all();
-  let sent=0,failed=0;for(const chat of rows.results||[]){try{await vkApi(token,"messages.send",{peer_id:String(chat.chat_id),random_id:crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff,message:"📢 NOVA · СООБЩЕНИЕ ВЛАДЕЛЬЦА\\n\\n"+arg.slice(0,3500)});sent++;}catch{failed++;}}
-  return "📢 РАССЫЛКА ЗАВЕРШЕНА\\nДоставлено: "+sent+"\\nОшибок: "+failed+"\\nВсего бесед: "+((rows.results||[]).length)+".";
+  const rows=await env.NOVA_DB.prepare("SELECT platform,chat_id,title FROM nova_managed_chats WHERE chat_type IN ('group','supergroup','chat') OR chat_id IS NOT NULL ORDER BY updated_at DESC").all();
+  const telegramRow=await env.NOVA_DB.prepare("SELECT encrypted_token FROM bot_integrations WHERE platform='telegram' AND enabled=1").first().catch(()=>null);
+  let telegramToken=null;try{if(telegramRow?.encrypted_token)telegramToken=JSON.parse(await decrypt(telegramRow.encrypted_token,env)).token;}catch{}
+  let sent=0,failed=0;for(const chat of rows.results||[]){try{const message="📢 NOVA · СООБЩЕНИЕ ВЛАДЕЛЬЦА\n\n"+arg.slice(0,3500);if(chat.platform==="vk")await vkApi(token,"messages.send",{peer_id:String(chat.chat_id),random_id:crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff,message});else if(chat.platform==="telegram"&&telegramToken){const r=await fetch("https://api.telegram.org/bot"+telegramToken+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat.chat_id,text:message})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.description||"Telegram send failed");}else throw Error("Нет подключения бота Telegram");sent++;}catch{failed++;}}
+  return "📢 РАССЫЛКА ЗАВЕРШЕНА\nДоставлено: "+sent+"\nОшибок: "+failed+"\nВсего бесед: "+((rows.results||[]).length)+".";
  }
  if(cmd==="админбанбеседы"||cmd==="админразбанбеседы"){
-  const p=arg.split(/\\s+/u),chatId=p.shift(),reason=p.join(" ").trim();
-  if(!/^2\\d{9,14}$/.test(chatId||""))return "Укажи peer_id беседы. Пример: 2000000001 причина блокировки.";
+  const p=arg.split(/\s+/u),chatId=p.shift(),reason=p.join(" ").trim();
+  if(!/^-?\d{5,20}$/.test(chatId||""))return "Укажи ID беседы. Пример для VK: 2000000001 причина; для Telegram: -1001234567890 причина.";
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_managed_chats (platform TEXT NOT NULL,chat_id TEXT NOT NULL,title TEXT,chat_type TEXT,owner_user_id TEXT,last_admin_user_id TEXT,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id))").run();
   try{await env.NOVA_DB.prepare("ALTER TABLE nova_managed_chats ADD COLUMN owner_blocked INTEGER NOT NULL DEFAULT 0").run();}catch{}
-  const exists=await env.NOVA_DB.prepare("SELECT chat_id,title FROM nova_managed_chats WHERE platform='vk' AND chat_id=?").bind(chatId).first();
-  if(!exists)return "Беседа не найдена среди подключённых VK-бесед. Сначала добавь NOVA в неё и активируй командой /начать.";
+  const exists=await env.NOVA_DB.prepare("SELECT platform,chat_id,title FROM nova_managed_chats WHERE chat_id=?").bind(chatId).first();
+  if(!exists)return "Беседа не найдена среди подключённых чатов. Сначала добавь NOVA в неё и активируй командой /начать.";
   const banned=cmd==="админбанбеседы";
-  await env.NOVA_DB.prepare("UPDATE nova_managed_chats SET owner_blocked=?,updated_at=CURRENT_TIMESTAMP WHERE platform='vk' AND chat_id=?").bind(banned?1:0,chatId).run();
-  const notice=banned?"⛔ БЕСЕДА ЗАБЛОКИРОВАНА ВЛАДЕЛЬЦЕМ БОТА\\n\\nДоступ к функциям NOVA в этой беседе ограничен."+(reason?"\\nПричина: "+reason.slice(0,400):"")+'\\n\\nДля обжалования и разблокировки свяжитесь с владельцем: VK https://vk.ru/orgaps · Telegram https://t.me/vlodt':"🔓 БЕСЕДА РАЗБЛОКИРОВАНА ВЛАДЕЛЬЦЕМ БОТА\\n\\nРабота NOVA в беседе восстановлена.";
-  try{await vkApi(token,"messages.send",{peer_id:chatId,random_id:crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff,message:notice});}catch(error){return (banned?"Блокировка сохранена, но уведомление не отправлено: ":"Разблокировка сохранена, но уведомление не отправлено: ")+String(error?.message||"ошибка VK").slice(0,180);}
+  await env.NOVA_DB.prepare("UPDATE nova_managed_chats SET owner_blocked=?,updated_at=CURRENT_TIMESTAMP WHERE platform=? AND chat_id=?").bind(banned?1:0,exists.platform,chatId).run();
+  const notice=banned?"⛔ БЕСЕДА ЗАБЛОКИРОВАНА ВЛАДЕЛЬЦЕМ БОТА\n\nДоступ к функциям NOVA в этой беседе ограничен."+(reason?"\nПричина: "+reason.slice(0,400):"")+"\n\nДля обжалования и разблокировки свяжитесь с владельцем:\nVK https://vk.ru/orgaps\nTelegram https://t.me/vlodt":"🔓 БЕСЕДА РАЗБЛОКИРОВАНА ВЛАДЕЛЬЦЕМ БОТА\n\nРабота NOVA в беседе восстановлена.";
+  try{if(exists.platform==="vk")await vkApi(token,"messages.send",{peer_id:chatId,random_id:crypto.getRandomValues(new Uint32Array(1))[0]&0x7fffffff,message:notice});else{const telegramRow=await env.NOVA_DB.prepare("SELECT encrypted_token FROM bot_integrations WHERE platform='telegram' AND enabled=1").first();if(!telegramRow?.encrypted_token)throw Error("Нет подключения Telegram");const telegramToken=JSON.parse(await decrypt(telegramRow.encrypted_token,env)).token;const r=await fetch("https://api.telegram.org/bot"+telegramToken+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:notice})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.description||"Telegram send failed");}}catch(error){return (banned?"Блокировка сохранена, но уведомление не отправлено: ":"Разблокировка сохранена, но уведомление не отправлено: ")+String(error?.message||"ошибка API").slice(0,180);}
   return (banned?"⛔ Беседа заблокирована. ":"🔓 Беседа разблокирована. ")+(exists.title||chatId)+".";
  }
  if(cmd==="админпомощь")return "✦ NOVA · ПАНЕЛЬ ВЛАДЕЛЬЦА\n/админчаты — список подключённых бесед\n/админбан peer_id user_id причина\n/админкик peer_id user_id причина\n/админмут peer_id user_id минуты причина\n/админразбан peer_id user_id\n/админроль peer_id user_id уровень(1–10)\n/админбаланс user_id сумма\n/админопыт user_id XP\n\npeer_id беседы можно узнать командой /id внутри неё. Все действия выполняются от имени бота; он должен иметь права администратора в выбранной беседе.";
