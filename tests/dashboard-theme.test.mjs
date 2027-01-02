@@ -488,7 +488,7 @@ test("Telegram webhook offers Russian and English command buttons and keeps call
 });
 
 
-test("VK menu action steps persist target selection and explicit confirmation", async () => {
+test("NOVA owner DM panel supports cross-platform broadcast and owner conversation bans", async () => {\n  const webhook = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");\n  const protection = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-protection.js", import.meta.url), "utf8");\n  assert.match(webhook, /actor!==ownerId/);\n  assert.match(webhook, /panel:"broadcast"/);\n  assert.match(webhook, /panel:"chatban"/);\n  assert.match(webhook, /админрассылка/);\n  assert.match(webhook, /админбанбеседы/);\n  assert.match(webhook, /админразбанбеседы/);\n  assert.match(webhook, /https:\\/\\/vk\\.ru\\/orgaps/);\n  assert.match(webhook, /https:\\/\\/t\\.me\\/vlodt/);\n  assert.match(protection, /owner_blocked/);\n});\n\ntest("VK menu action steps persist target selection and explicit confirmation", async () => {
   const vk = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
   assert.match(vk, /CREATE TABLE IF NOT EXISTS nova_vk_menu_steps/);
   assert.match(vk, /async function advanceVkMenu/);
