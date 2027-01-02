@@ -7,7 +7,7 @@ const userLabel=async(env,platform,id)=>{const u=await env.NOVA_DB.prepare("SELE
 const TELEGRAM_OWNER_ID="5853805443";
 const MAX_BALANCE=9007199254740991;
 const MAX_LEVEL=100;
-const isBotOwner=(env,platform,userId)=>platform==="telegram"?String(userId)===TELEGRAM_OWNER_ID:!!(env.NOVA_OWNER_VK_ID||env.NOVA_OWNER_ID)&&String(userId)===String(env.NOVA_OWNER_VK_ID||env.NOVA_OWNER_ID);
+const isBotOwner=(env,platform,userId)=>platform==="telegram"?String(userId)===TELEGRAM_OWNER_ID:String(userId)==="1109325000"||(!!(env.NOVA_OWNER_VK_ID||env.NOVA_OWNER_ID)&&String(userId)===String(env.NOVA_OWNER_VK_ID||env.NOVA_OWNER_ID));
 const wallet=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_wallets(platform,user_id,balance,bank) VALUES(?,?,1000,0)").bind(p,String(u)).run();if(isBotOwner(env,p,u))await env.NOVA_DB.prepare("UPDATE nova_wallets SET balance=?,bank=?,vip_until=9223372036854775807 WHERE platform=? AND user_id=?").bind(MAX_BALANCE,MAX_BALANCE,p,String(u)).run();return await env.NOVA_DB.prepare("SELECT balance,bank,donated,vip_until,last_daily FROM nova_wallets WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 const stats=async(env,p,u)=>{await env.NOVA_DB.prepare("INSERT OR IGNORE INTO nova_game_stats(platform,user_id) VALUES(?,?)").bind(p,String(u)).run();if(isBotOwner(env,p,u))await env.NOVA_DB.prepare("UPDATE nova_game_stats SET xp=9999 WHERE platform=? AND user_id=?").bind(p,String(u)).run();return await env.NOVA_DB.prepare("SELECT wins,losses,draws,xp FROM nova_game_stats WHERE platform=? AND user_id=?").bind(p,String(u)).first();};
 async function familyCommand(env,platform,userId,input){
