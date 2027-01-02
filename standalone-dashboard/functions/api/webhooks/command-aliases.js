@@ -27,7 +27,9 @@ for(const [role,commands] of Object.entries(groups))for(const [canonical,names] 
 export function normalizeBotCommand(input){
  const raw=String(input||"").trim();const match=raw.match(/^\/([\p{L}\p{N}_]+)(@[a-zA-Z0-9_]+)?([\s\S]*)$/u);
  if(!match)return raw;
- const name=match[1].toLowerCase().replace(/ё/g,"е"),canonical=aliases.get(name);
+ const name=match[1].toLowerCase().replace(/ё/g,"е");
+ if(/^[a-z][a-z0-9_]*$/i.test(name))return "/__только_русские_команды__";
+ const canonical=aliases.get(name);
  return canonical?"/"+canonical+(match[2]||"")+match[3]:raw;
 }
 export function botCommandAliases(name){
