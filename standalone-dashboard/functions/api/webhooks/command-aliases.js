@@ -1,6 +1,6 @@
 const groups={
 users:{
-info:["info"],helpstyle:["хелпрежим","видхелп"],stats:["stats","стата","статистика","статистикабеседы","stata","statistic"],getid:["getid","id","ид","гетид","получитьид","giveid"],balance:["баланс","balance"],thanks:["благо","thanks","спасибо"],topthanks:["топблаго","topthanks"],buyvip:["buyvip","купитьвипку"],rules:["правила","rules"],shop:["магазин","shop"],start:["start","старт","активировать","начать"],help:["help","помощь","хелп","команды","commands"],thelp:["тхелп","thelp"],bug:["bug","баг"],
+info:["info"],helpstyle:["хелпрежим","видхелп"],stats:["stats","стата","статистика","статистикабеседы","stata","statistic"],getid:["getid","id","ид","гетид","получитьид","giveid"],balance:["баланс","balance"],thanks:["благо","thanks","спасибо"],topthanks:["топблаго","topthanks"],buyvip:["buyvip","купитьвипку"],rules:["правила","rules"],shop:["магазин","shop"],begin:["начать"],help:["help","помощь","хелп","команды","commands"],thelp:["тхелп","thelp"],bug:["bug","баг"],
 prize:["приз"],duel:["дуэль"],businessduel:["дуэльбиз"],family:["семья"],transfer:["передать"],top:["топ"],deposit:["положить"],withdraw:["снять"],promo:["промо"],depositopen:["открытьдепозит"],depositclose:["закрытьдепозит"],roulette:["рулетка"],businessroulette:["рулеткабиз"],buybusiness:["купитьбиз"],sellbusiness:["продатьбиз"],business:["бизнес"],restock:["ппрод"],businesswithdraw:["снятьбиз"],businesstop:["топбиз"],securitycheck:["проверка"],auction:["аукцион"],bid:["ставка"],tax:["налог"],subscribe:["подписка"],vipremove:["снятьвип"]
 },
 moderators:{
