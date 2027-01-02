@@ -1,25 +1,25 @@
 const groups={
 users:{
-info:["info"],helpstyle:["хелпрежим","видхелп"],stats:["stats","стата","статистика","статистикабеседы","stata","statistic"],getid:["getid","id","ид","гетид","получитьид","giveid"],balance:["баланс","balance"],thanks:["благо","thanks","спасибо"],topthanks:["топблаго","topthanks"],buyvip:["buyvip","купитьвипку"],rules:["правила","rules"],shop:["магазин","shop"],begin:["начать"],help:["help","помощь","хелп","команды","commands"],thelp:["тхелп","thelp"],bug:["bug","баг"],
+info:[],helpstyle:["хелпрежим","видхелп"],stats:["стата","статистика","статистикабеседы"],getid:["ид","гетид","получитьид"],balance:["баланс"],thanks:["благо","спасибо"],topthanks:["топблаго"],buyvip:["купитьвипку"],rules:["правила"],shop:["магазин"],begin:["начать"],help:["помощь","хелп","команды"],thelp:["тхелп"],bug:["баг"],
 prize:["приз"],duel:["дуэль"],businessduel:["дуэльбиз"],family:["семья"],transfer:["передать"],top:["топ"],deposit:["положить"],withdraw:["снять"],promo:["промо"],depositopen:["открытьдепозит"],depositclose:["закрытьдепозит"],roulette:["рулетка"],businessroulette:["рулеткабиз"],buybusiness:["купитьбиз"],sellbusiness:["продатьбиз"],business:["бизнес"],restock:["ппрод"],businesswithdraw:["снятьбиз"],businesstop:["топбиз"],securitycheck:["проверка"],auction:["аукцион"],bid:["ставка"],tax:["налог"],subscribe:["подписка"],vipremove:["снятьвип"]
 },
 moderators:{
-kick:["kick","кик","исключить"],mute:["mute","мут","мьют","муте","addmute"],unmute:["unmute","снятьмут","анмут","анмьют","унмут"],warn:["warn","пред","варн","pred","предупреждение"],unwarn:["unwarn","унварн","анварн","снятьпред","снятьварн","минуспред"],getban:["getban","чекбан","гетбан","checkban"],ban:["ban","aban","бан","блокировка"],getwarn:["getwarn","getwarns","gwarn","гетварн","гварн"],warnhistory:["warnhistory","historywarns","whistory","историяварнов","историяпредов"],staff:["staff","стафф","админы","администрация","роли"],setnick:["setnick","snick","nick","addnick","ник","сетник","аддник"],removenick:["removenick","rnick","clearnick","cnick","рник","удалитьник","снятьник"],nlist:["nlist","никлист","ники","всеники","nickslist","nicklist","nicks"],nonick:["nonick","nonicks","nonicklist","nolist","nnlist","безников","ноникс"],getnick:["getnick","gnick","гник","гетник"],alt:["alt","альт","альтернативные"],getacc:["getacc","acc","гетакк","аккаунт","account"],warnlist:["warnlist","warns","wlist","варны","варнлист"],clear:["clear","очистка","чистка","очистить"],mutelist:["mutelist","mutes","муты","мутлист"],mutelogs:["mutelogs","логмут"],mclear:["mclear","сспам"],getbynick:["getbynick","поискника"],delete:["delete","удалить"],banlogs:["логбан","banlogs"],ping:["пинг"]
+kick:["кик","исключить"],mute:["мут","мьют","муте"],unmute:["снятьмут","анмут","анмьют","унмут"],warn:["пред","варн","предупреждение"],unwarn:["унварн","анварн","снятьпред","снятьварн","минуспред"],getban:["чекбан","гетбан"],ban:["бан","блокировка"],getwarn:["гетварн","гварн"],warnhistory:["историяварнов","историяпредов"],staff:["стафф","админы","администрация","роли"],setnick:["ник","сетник","аддник"],removenick:["рник","удалитьник","снятьник"],nlist:["никлист","ники","всеники"],nonick:["безников","ноникс"],getnick:["гник","гетник"],alt:["альт","альтернативные"],getacc:["гетакк","аккаунт"],warnlist:["варны","варнлист"],clear:["очистка","чистка","очистить"],mutelist:["муты","мутлист"],mutelogs:["логмут"],mclear:["сспам"],getbynick:["поискника"],delete:["удалить"],banlogs:["логбан"],ping:["пинг"]
 },
 seniorModerators:{
-unban:["unban","унбан","снятьбан","разбан"],addmoder:["addmoder","moder","модер"],removerole:["removerole","rrole","снятьроль"],zov:["zov","зов","вызов"],onlinelist:["onlinelist","olist","олист"],banlist:["banlist","bans","банлист","баны"],inactivelist:["inactivelist","inactive","ilist"],rolelogs:["логадм","rolelogs","история"],ssetnick:["ssetnick","ssnick"],nickhistory:["nickhistory"],newrole:["новаяроль"],grantrole:["выдатьроль"],roles:["роли"],invlogs:["invlogs"]
+unban:["унбан","снятьбан","разбан"],addmoder:["модер"],removerole:["снятьроль"],zov:["зов","вызов"],onlinelist:["олист"],banlist:["банлист","баны"],inactivelist:[],rolelogs:["логадм","история"],ssetnick:[],nickhistory:[],newrole:["новаяроль"],grantrole:["выдатьроль"],roles:["роли"],invlogs:[]
 },
 admins:{
-quiet:["quiet","silence","тишина"],addsenmoder:["addsenmoder","senmoder","смодер"],rnickall:["rnickall","allrnick","arnick","mrnick"],sremovenick:["sremovenick","srnick"],skick:["skick","снятый","скик"],kicklogs:["логкик","kicklogs","кик-лист"]
+quiet:["тишина"],addsenmoder:["смодер"],rnickall:[],sremovenick:[],skick:["снятый","скик"],kicklogs:["логкик","кик-лист"]
 },
 seniorAdmins:{
-addadmin:["addadmin","admin","админ"],serverinfo:["serverinfo","serveri"],filter:["filter","фильтр"],sban:["sban","сбан"],sunban:["sunban"],szov:["szov","serverzov","сзов","gzovpl"],srole:["srole","prole","pullrole","grolepl"],sremoverole:["sremoverole","srrole"]
+addadmin:["админ"],serverinfo:[],filter:["фильтр"],sban:["сбан"],sunban:[],szov:["сзов"],srole:[],sremoverole:[]
 },
 deputySpecialAdmins:{
-addsenadmin:["addsenadmin","addsenadm","senadm","senadmin","садмин"],sync:["sync"],pin:["pin","закреп"],unpin:["unpin","откреп"],gsrnick:["gsrnick"],gssnick:["gssnick","gssetnick"],gsrole:["gsrole"],gsrrole:["gsrrole"],points:["тбаллы","баллы"]
+addsenadmin:["садмин"],sync:[],pin:["закреп"],unpin:["откреп"],gsrnick:[],gssnick:[],gsrole:[],gsrrole:[],points:["тбаллы","баллы"]
 },
 specialAdmins:{
-addzsa:["addzsa","зса"],server:["server"],settings:["настройки","настроки"],clearwarn:["clearwarn","очиститьварны"],title:["title","название"],srroleall:["srroleall"],srnickall:["srnickall"],businessrate:["ткурсбиз"]
+addzsa:["зса"],server:[],settings:["настройки","настроки"],clearwarn:["очиститьварны"],title:["название"],srroleall:[],srnickall:[],businessrate:["ткурсбиз"]
 }
 };
 const aliases=new Map();
