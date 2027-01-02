@@ -78,10 +78,13 @@ async function saveUser(env,message,token){const id=Number(message?.from_id);if(
 
 async function resolveVkUserInput(token,input){
  const value=String(input||"").trim();
- const mention=value.match(/^\\[id(\\d+)\\|[^\\]]+\\]$/iu);
+ const mention=value.match(/^\[id(\d+)\|[^\]]+\]$/iu);
  if(mention)return mention[1];
- if(/^\\d{1,20}$/.test(value))return value;
- const screen=value.replace(/^@/,"").replace(/^https?:\\/\\/(?:m\\.)?vk\\.com\\//i,"").replace(/^vk\\.com\\//i,"").replace(/\\?.*$/,"");
+ if(/^\d{1,20}$/.test(value))return value;
+ let screen=value.replace(/^@/,"");
+ if(screen.startsWith("https://"))screen=screen.slice(8);
+ if(screen.startsWith("http://"))screen=screen.slice(7);
+ screen=screen.replace(/^(?:m\.)?vk\.com\//i,"").replace(/\?.*$/,"");
  if(!/^[a-zA-Z][a-zA-Z0-9_.]{1,39}$/.test(screen))return null;
  const rows=await vkApi(token,"users.get",{user_ids:screen,fields:"screen_name"});
  return rows?.[0]?.id?String(rows[0].id):null;
