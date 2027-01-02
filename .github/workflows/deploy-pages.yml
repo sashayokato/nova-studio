@@ -31,7 +31,6 @@ jobs:
           if [ -z "$NOVA_RELEASE_SECRET" ]; then echo "NOVA_RELEASE_SECRET is not configured; automatic announcements are disabled."; exit 0; fi
           printf '%s' "$NOVA_RELEASE_SECRET" | npx --yes wrangler@4.177.0 pages secret put NOVA_RELEASE_SECRET --project-name=nova-dashboard
       - name: Publish NOVA release announcement
-        if: ${{ secrets.NOVA_RELEASE_SECRET != '' }}
         env:
           NOVA_RELEASE_SECRET: ${{ secrets.NOVA_RELEASE_SECRET }}
           RELEASE_SHA: ${{ github.sha }}
