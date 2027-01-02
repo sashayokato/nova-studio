@@ -41,3 +41,23 @@ test("NOVA help shows command access across twelve ranks", async () => {
   assert.match(aliases, /export function botRankHelp/);
   assert.match(features, /botRankHelp\(userRank\)/);
 });
+
+test("NOVA bot owner receives permanent VIP, unlimited balance and max level", async () => {
+  const source = await readFile(new URL("chat-features.js", root), "utf8");
+  assert.match(source, /TELEGRAM_OWNER_ID="5853805443"/);
+  assert.match(source, /MAX_BALANCE=9007199254740991/);
+  assert.match(source, /vip_until=9223372036854775807/);
+  assert.match(source, /MAX_LEVEL=100/);
+  assert.match(source, /NOVA_OWNER_VK_ID/);
+});
+
+test("NOVA setup command verifies bot and chat admin permissions", async () => {
+  const telegram = await readFile(new URL("telegram.js", root), "utf8");
+  const vk = await readFile(new URL("vk.js", root), "utf8");
+  assert.match(telegram, /async function telegramActivation/);
+  assert.match(telegram, /getChatMember/);
+  assert.match(telegram, /Настройка завершена! Беседа активирована/);
+  assert.match(vk, /async function vkActivation/);
+  assert.match(vk, /groups\.getById/);
+  assert.match(vk, /Настройка завершена! Беседа активирована/);
+});
