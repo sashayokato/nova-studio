@@ -259,23 +259,23 @@ export async function processModeration(env,platform,token,message){
    let memberCount=null;
    try{if(platform==="telegram")memberCount=await apiTelegram(token,"getChatMemberCount",{chat_id:chatId});else{const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId,count:1});memberCount=members.count;}}catch{}
    const sanctionText=(sanctions.results||[]).map(x=>x.kind+": "+x.total).join(" · ")||"нет";
-   return "📊 СТАТИСТИКА NOVA\\nУчастников беседы: "+(memberCount??"недоступно")+"\\nПользователей в базе NOVA (платформа): "+Number(tracked?.users||0)+"\\nСообщений, учтённых NOVA: "+Number(tracked?.messages||0)+"\\nАктивных за 7 дней в базе платформы: "+Number(tracked?.active7||0)+"\\nВыданных ролей: "+Number(roles?.total||0)+"\\nАктивные санкции NOVA: "+sanctionText+"\\n\\nСтатистика по локальным данным NOVA; это не полный счётчик всех сообщений беседы.";
+   return "╭━━ 📊 NOVA · СТАТИСТИКА\n│ 👥 Участников беседы: "+(memberCount??"недоступно")+"\n│ 👤 В базе NOVA (платформа): "+Number(tracked?.users||0)+"\n│ 💬 Учтено сообщений: "+Number(tracked?.messages||0)+"\n│ 🟢 Активны за 7 дней: "+Number(tracked?.active7||0)+"\n│ 🛡 Выдано ролей: "+Number(roles?.total||0)+"\n│ ⚖️ Активные санкции: "+sanctionText+"\n╰━━━━━━━━━━━━\nℹ️ Счётчики относятся к данным NOVA и не являются полной историей беседы.";
   }
   if(command==="kicklist"){
    const rows=await env.NOVA_DB.prepare("SELECT a.created_at,a.actor_id,a.target_id,a.details,actor.display_name AS actor_name,actor.username AS actor_username,target.display_name AS target_name,target.username AS target_username FROM nova_audit_logs a LEFT JOIN nova_users actor ON actor.platform=a.platform AND actor.user_id=a.actor_id LEFT JOIN nova_users target ON target.platform=a.platform AND target.user_id=a.target_id WHERE a.platform=? AND a.action='moderation.kick' AND (a.chat_id=? OR (a.chat_id IS NULL AND a.details LIKE ?)) ORDER BY a.id DESC LIMIT 30").bind(platform,String(chatId),"%Чат "+String(chatId)+" ·%").all();
    const label=(name,username,id)=>(name||"Участник")+(username?" (@"+username+")":"")+" [ID "+id+"]";
-   return "📜 СПИСОК КИКОВ NOVA\\n"+((rows.results||[]).map(x=>x.created_at+" · "+label(x.target_name,x.target_username,x.target_id)+"\\nМодератор: "+label(x.actor_name,x.actor_username,x.actor_id)+(x.details.includes(" · причина:")?"\\n"+x.details.slice(x.details.indexOf(" · причина:")+3):"")).join("\\n\\n")||"Записей о киках в журнале NOVA пока нет.")+"\\n\\nПоказаны последние 30 действий, выполненных через NOVA.";
+   return "╭━━ 📜 NOVA · ИСТОРИЯ КИКОВ\n"+((rows.results||[]).map(x=>x.created_at+"\n│ 👤 Кого исключили: "+label(x.target_name,x.target_username,x.target_id)+"\n│ 🛡 Модератор: "+label(x.actor_name,x.actor_username,x.actor_id)+(x.details.includes(" · причина:")?"\n"+x.details.slice(x.details.indexOf(" · причина:")+3):"")).join("\n├────────────\n")||"│ Записей о киках пока нет.")+"\n╰━━━━━━━━━━━━\nПоказаны последние 30 киков через NOVA.";
   }
   if(command==="zov"){
    if(platform==="telegram"){
     const admins=await apiTelegram(token,"getChatAdministrators",{chat_id:chatId});
     const names=(admins||[]).filter(x=>!x.user?.is_bot).map(x=>{const u=x.user||{};return (u.username?"@"+u.username:[u.first_name,u.last_name].filter(Boolean).join(" "))+" · ID "+u.id;});
-    return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\\n"+(names.join("\\n")||"В беседе не найдены администраторы.")+"\\n\\nУведомление сформировано по запросу участника ID "+actorId+".";
+    return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nУведомление сформировано по запросу участника ID "+actorId+".";
    }
    const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});
    const profiles=new Map((members.profiles||[]).map(x=>[String(x.id),x]));
    const names=(members.items||[]).filter(x=>(x.is_admin||x.is_owner)&&Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Администратор";return (p.screen_name?"@"+p.screen_name:name)+" · ID "+x.member_id;});
-   return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\\n"+(names.join("\\n")||"В беседе не найдены администраторы.")+"\\n\\nУведомление сформировано по запросу участника ID "+actorId+".";
+   return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nУведомление сформировано по запросу участника ID "+actorId+".";
   }
   if(command==="staff"){
 
