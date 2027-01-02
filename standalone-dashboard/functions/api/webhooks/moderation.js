@@ -268,16 +268,21 @@ export async function processModeration(env,platform,token,message){
    return "╭━━ 📜 NOVA · ИСТОРИЯ КИКОВ\n"+((rows.results||[]).map(x=>x.created_at+"\n│ 👤 Кого исключили: "+label(x.target_name,x.target_username,x.target_id)+"\n│ 🛡 Модератор: "+label(x.actor_name,x.actor_username,x.actor_id)+(x.details.includes(" · причина:")?"\n"+x.details.slice(x.details.indexOf(" · причина:")+3):"")).join("\n├────────────\n")||"│ Записей о киках пока нет.")+"\n╰━━━━━━━━━━━━\nПоказаны последние 30 киков через NOVA.";
   }
   if(command==="zov"){
+   const reason=args.trim();
+   if(!reason)return "Укажите причину вызова!\nФормат: /зов причина";
+   const divider="🖤".repeat(27);
+   const body="🔔 Вы были вызваны администратором беседы\n\n"+divider+"\n\n❗ Причина вызова: "+reason.slice(0,700);
    if(platform==="telegram"){
     await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_chat_members (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(platform,chat_id,user_id))").run();
     const rows=await env.NOVA_DB.prepare("SELECT user_id,username,display_name FROM nova_chat_members WHERE platform=? AND chat_id=? ORDER BY display_name LIMIT 500").bind(platform,String(chatId)).all();
     const names=(rows.results||[]).map(x=>x.username?"@"+x.username:(x.display_name||"Участник"));
-    return "✦ ВЫЗОВ УЧАСТНИКОВ БЕСЕДЫ\n"+(names.join(" ")||"Пока нет сохранённых участников. Список наполняется по мере сообщений в группе.")+"\n\nОтмечено участников: "+names.length+". Telegram не предоставляет ботам полный список участников; доступны только пользователи, чьи сообщения бот уже видел.";
+    if(!names.length)return "Пока нет сохранённых участников. Список наполняется по мере сообщений в группе.";
+    return body+"\n\n"+names.join(" ")+"\n\nВызваны участники: "+names.length+".";
    }
    const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});
    const profiles=new Map((members.profiles||[]).map(x=>[String(x.id),x]));
    const names=(members.items||[]).filter(x=>Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Участник";return "[id"+(p.id||x.member_id)+"|"+name+"]";});
-   return "✦ ВЫЗОВ ВСЕХ УЧАСТНИКОВ БЕСЕДЫ\n"+(names.join(" ")||"В беседе не найдены участники.")+"\n\nУпомянуто участников: "+names.length+".";
+   return body+"\n\n"+(names.join(" ")||"В беседе не найдены участники.")+"\n\nУпомянуто участников: "+names.length+".";
   }
   if(command==="staff"){
 
