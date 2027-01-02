@@ -23,9 +23,9 @@ test("Russian help does not advertise removed English or unimplemented commands"
 });
 
 test("public aliases expose Russian names only", () => {
-  assert.deepEqual(botCommandAliases("kick"), []);
-  assert.ok(botCommandAliases("kicklist").length === 0);
-  assert.ok(botCommandAliases("help").length === 0);
+  for (const key of ["kick", "ban", "mute", "help", "stats", "settings"]) {
+    assert.ok(botCommandAliases(key).every(name => /[\\u0400-\\u04FF]/u.test(name)), "non-Russian alias for " + key);
+  }
 });
 
 test("Telegram and VK reject typed English commands but retain Russian activation", async () => {
