@@ -1,6 +1,6 @@
 const groups={
 users:{
-info:["info"],helpstyle:["хелпрежим","видхелп"],stats:["stats","стата","статистика","статс","статистикабеседы","stata","statistic"],getid:["getid","id","ид","гетид","получитьид","giveid"],balance:["баланс","balance"],thanks:["благо","thanks","спасибо"],topthanks:["топблаго","topthanks"],buyvip:["buyvip","купитьвипку"],rules:["правила","rules"],shop:["магазин","shop"],start:["start","старт","активировать"],help:["help","помощь","хелп","команды","commands"],thelp:["тхелп","thelp"],bug:["bug","баг"],
+info:["info"],helpstyle:["хелпрежим","видхелп"],stats:["stats","стата","статистика","статистикабеседы","stata","statistic"],getid:["getid","id","ид","гетид","получитьид","giveid"],balance:["баланс","balance"],thanks:["благо","thanks","спасибо"],topthanks:["топблаго","topthanks"],buyvip:["buyvip","купитьвипку"],rules:["правила","rules"],shop:["магазин","shop"],start:["start","старт","активировать"],help:["help","помощь","хелп","команды","commands"],thelp:["тхелп","thelp"],bug:["bug","баг"],
 prize:["приз"],duel:["дуэль"],businessduel:["дуэльбиз"],family:["семья"],transfer:["передать"],top:["топ"],deposit:["положить"],withdraw:["снять"],promo:["промо"],depositopen:["открытьдепозит"],depositclose:["закрытьдепозит"],roulette:["рулетка"],businessroulette:["рулеткабиз"],buybusiness:["купитьбиз"],sellbusiness:["продатьбиз"],business:["бизнес"],restock:["ппрод"],businesswithdraw:["снятьбиз"],businesstop:["топбиз"],securitycheck:["проверка"],auction:["аукцион"],bid:["ставка"],tax:["налог"],subscribe:["подписка"],vipremove:["снятьвип"]
 },
 moderators:{
@@ -10,7 +10,7 @@ seniorModerators:{
 unban:["unban","унбан","снятьбан","разбан"],addmoder:["addmoder","moder","модер"],removerole:["removerole","rrole","снятьроль"],zov:["zov","зов","вызов"],onlinelist:["onlinelist","olist","олист"],banlist:["banlist","bans","банлист","баны"],inactivelist:["inactivelist","inactive","ilist"],rolelogs:["логадм","rolelogs","история"],ssetnick:["ssetnick","ssnick"],nickhistory:["nickhistory"],newrole:["новаяроль"],grantrole:["выдатьроль"],roles:["роли"],invlogs:["invlogs"]
 },
 admins:{
-quiet:["quiet","silence","тишина"],addsenmoder:["addsenmoder","senmoder","смодер"],rnickall:["rnickall","allrnick","arnick","mrnick"],sremovenick:["sremovenick","srnick"],skick:["skick","снятый","скик"],kicklogs:["логкик","kicklogs","киклист"]
+quiet:["quiet","silence","тишина"],addsenmoder:["addsenmoder","senmoder","смодер"],rnickall:["rnickall","allrnick","arnick","mrnick"],sremovenick:["sremovenick","srnick"],skick:["skick","снятый","скик"],kicklogs:["логкик","kicklogs","кик-лист"]
 },
 seniorAdmins:{
 addadmin:["addadmin","admin","админ"],serverinfo:["serverinfo","serveri"],filter:["filter","фильтр"],sban:["sban","сбан"],sunban:["sunban"],szov:["szov","serverzov","сзов","gzovpl"],srole:["srole","prole","pullrole","grolepl"],sremoverole:["sremoverole","srrole"]
