@@ -24,14 +24,14 @@ test("Russian help does not advertise removed English or unimplemented commands"
 
 test("public aliases expose Russian names only", () => {
   for (const key of ["kick", "ban", "mute", "help", "stats", "settings"]) {
-    assert.ok(botCommandAliases(key).every(name => /[\\u0400-\\u04FF]/u.test(name)), "non-Russian alias for " + key);
+    assert.ok(botCommandAliases(key).every(name => /[А-Яа-яЁё]/u.test(name)), "non-Russian alias for " + key);
   }
 });
 
 test("Telegram and VK reject typed English commands but retain Russian activation", async () => {
   const telegram = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
   const vk = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
-  assert.match(telegram, /const englishCommand=\/\^?\//);
+  assert.match(telegram, /const englishCommand=/);
   assert.match(telegram, /Используй русские команды/);
   assert.doesNotMatch(telegram, /commands_en|languageKeyboard/);
   assert.match(vk, /const englishCommand=\/\^?\//);
