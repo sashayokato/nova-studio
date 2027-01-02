@@ -62,3 +62,12 @@ test("moderation — Stellar Manager aliases are available to NOVA bot commands"
   assert.match(aliases, /киклист/);
   assert.match(aliases, /история/);
 });
+
+
+test("moderation — custom role catalog supports creation, listing and assignment", () => {
+  assert.match(source, /nova_role_catalog/);
+  assert.match(source, /command==="newrole"/);
+  assert.match(source, /command==="grantrole"/);
+  assert.match(source, /command==="roles"/);
+  assert.match(source, /Нельзя выдать роль своего или более высокого уровня/);
+});
