@@ -476,10 +476,12 @@ test("Cloudflare VK bot keeps command guides without sending reply keyboards", a
   assert.match(webhook, /guide\(raw/);
 });
 
-test("Telegram webhook uses command-only replies and keeps callback compatibility", async () => {
+test("Telegram webhook offers Russian and English command buttons and keeps callback compatibility", async () => {
   const webhook = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
   assert.match(webhook, /processChatCommand/);
-  assert.doesNotMatch(webhook, /reply_markup|inline_keyboard/);
+  assert.match(webhook, /inline_keyboard/);
+  assert.match(webhook, /commands_ru:"\\/команды рус"/);
+  assert.match(webhook, /commands_en:"\\/команды англ"/);
   assert.match(webhook, /callback_query/);
   assert.match(webhook, /startGuessRound/);
   assert.match(webhook, /guessNumber/);
