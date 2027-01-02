@@ -56,10 +56,10 @@ test("moderation — per-user audit history is scoped to current chat and target
 
 test("moderation — Stellar Manager aliases are available to NOVA bot commands", async () => {
   const aliases = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/command-aliases.js", import.meta.url), "utf8");
-  assert.match(aliases, /статс/);
+  assert.match(source, /статс:"chatstats"/);
   assert.match(aliases, /админы/);
   assert.match(aliases, /снятьварн/);
-  assert.match(aliases, /киклист/);
+  assert.match(source, /киклист:"kicklist"/);
   assert.match(aliases, /история/);
 });
 
