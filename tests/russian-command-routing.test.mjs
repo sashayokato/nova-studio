@@ -39,3 +39,23 @@ test("Telegram and VK reject typed English commands but retain Russian activatio
   assert.match(vk, /String\(message\?\.text\|\|""\)\.trim\(\)/);
   assert.doesNotMatch(vk, /languageKeyboard/);
 });
+
+test("NOVA guide is published and linked from command help", async () => {
+  const guide = await readFile(new URL("../standalone-dashboard/public/commands.html", import.meta.url), "utf8");
+  const help = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/command-aliases.js", import.meta.url), "utf8");
+  const telegram = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
+  assert.match(guide, /id="telegram"/);
+  assert.match(guide, /id="vk"/);
+  assert.match(guide, /id="owner"/);
+  assert.match(help, /nova-dashboard-7i9\.pages\.dev\/commands\.html/);
+  assert.match(telegram, /КОМАНДА НЕ НАЙДЕНА/);
+  assert.match(telegram, /nova-dashboard-7i9\.pages\.dev\/commands\.html/);
+});
+
+test("coin transfers resolve Telegram and VK @usernames from chat membership", async () => {
+  const source = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/chat-features.js", import.meta.url), "utf8");
+  assert.match(source, /const resolveChatUserId=/);
+  assert.match(source, /lower\(username\)=\?/);
+  assert.match(source, /Формат: \/перевод @username сумма/);
+  assert.match(source, /shop:"магазин"/);
+});
