@@ -572,7 +572,8 @@ test("alternate moderation commands reset warnings and expose scoped audit logs"
   assert.match(moderation, /command==="clearwarn"/);
   assert.match(moderation, /DELETE FROM nova_warnings WHERE platform=\? AND chat_id=\? AND user_id=\?/);
   for (const command of ["logadmin","logkick","logban","mutelogs","invlogs"]) assert.match(moderation, new RegExp(command));
-  assert.match(aliases, /бан/);\n  assert.doesNotMatch(aliases, /aban/);
+  assert.match(aliases, /бан/);
+  assert.doesNotMatch(aliases, /aban/);
   assert.match(aliases, /clearwarn/);
 });
 
