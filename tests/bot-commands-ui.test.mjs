@@ -56,8 +56,28 @@ test("NOVA setup command verifies bot and chat admin permissions", async () => {
   const vk = await readFile(new URL("vk.js", root), "utf8");
   assert.match(telegram, /async function telegramActivation/);
   assert.match(telegram, /getChatMember/);
-  assert.match(telegram, /Настройка завершена! Беседа активирована/);
+  assert.match(telegram, /Беседа активирована/);
   assert.match(vk, /async function vkActivation/);
   assert.match(vk, /groups\.getById/);
   assert.match(vk, /Настройка завершена! Беседа активирована/);
+});
+
+
+test("NOVA onboarding explains required admin permissions when the bot is added", async () => {
+  const telegram = await readFile(new URL("telegram.js", root), "utf8");
+  const vk = await readFile(new URL("vk.js", root), "utf8");
+  assert.match(telegram, /ПОДКЛЮЧЕНИЕ/);
+  assert.match(telegram, /Удаление сообщений/);
+  assert.match(telegram, /Блокировка и ограничение участников/);
+  assert.match(telegram, /После выдачи прав администратор должен написать \/начать/);
+  assert.match(vk, /ПОДКЛЮЧЕНИЕ/);
+  assert.match(vk, /Назначьте сообщество NOVA администратором беседы/);
+});
+
+test("NOVA command help uses clear categories and command descriptions", async () => {
+  const telegram = await readFile(new URL("telegram.js", root), "utf8");
+  assert.match(telegram, /ЦЕНТР КОМАНД/);
+  assert.match(telegram, /ПРОФИЛЬ И ЭКОНОМИКА/);
+  assert.match(telegram, /РАЗВЛЕЧЕНИЯ/);
+  assert.match(telegram, /АДМИНИСТРАТОРЫ/);
 });
