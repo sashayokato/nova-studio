@@ -23,12 +23,12 @@ jobs:
           wranglerVersion: 4.177.0
           command: pages deploy public --project-name=nova-dashboard --branch=nova-cloudflare-dashboard
       - name: Configure release announcement secret
-        if: ${{ secrets.NOVA_RELEASE_SECRET != '' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NOVA_RELEASE_SECRET: ${{ secrets.NOVA_RELEASE_SECRET }}
         run: |
+          if [ -z "$NOVA_RELEASE_SECRET" ]; then echo "NOVA_RELEASE_SECRET is not configured; automatic announcements are disabled."; exit 0; fi
           printf '%s' "$NOVA_RELEASE_SECRET" | npx --yes wrangler@4.177.0 pages secret put NOVA_RELEASE_SECRET --project-name=nova-dashboard
       - name: Publish NOVA release announcement
         if: ${{ secrets.NOVA_RELEASE_SECRET != '' }}
@@ -37,6 +37,7 @@ jobs:
           RELEASE_SHA: ${{ github.sha }}
           RELEASE_SUBJECT: ${{ github.event.head_commit.message || 'Обновление бота' }}
         run: |
+          if [ -z "$NOVA_RELEASE_SECRET" ]; then echo "Skipping release announcement: NOVA_RELEASE_SECRET is not configured."; exit 0; fi
           curl --fail-with-body --silent --show-error \
             -X POST "https://nova-dashboard-7i9.pages.dev/api/internal/release" \
             -H "Authorization: Bearer ${NOVA_RELEASE_SECRET}" \
