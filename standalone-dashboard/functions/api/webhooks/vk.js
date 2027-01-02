@@ -100,9 +100,14 @@ async function syncVkProfileTarget(env,token,input){
  return String(id);
 }
 async function ownerDmCommand(env,token,message){
- const ownerId="1109325000",actor=String(message?.from_id||""),peer=Number(message?.peer_id),raw=String(message?.text||"").trim();
+ const ownerId="1109325000",actor=String(message?.from_id||""),peer=Number(message?.peer_id);
  if(actor!==ownerId||!Number.isSafeInteger(peer)||peer>=2000000000)return null;
- const m=raw.match(/^\/(админчаты|админпомощь|админбан|админкик|админмут|админразбан|админроль|админбаланс|админопыт)(?:\s+([\s\S]+))?$/iu);
+ await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_owner_dm_steps (user_id TEXT PRIMARY KEY,operation TEXT NOT NULL,expires_at INTEGER NOT NULL)").run();
+ let raw=String(message?.text||"").trim(),panel=null;try{panel=JSON.parse(message?.payload||"{}")?.panel||null;}catch{}
+ if(panel){const op={chats:"chats",sanctions:"sanctions",role:"role",balance:"balance",xp:"xp",help:"help"}[panel];if(op==="chats")raw="/админчаты";else if(op==="help")raw="/админпомощь";else if(op){await env.NOVA_DB.prepare("INSERT INTO nova_owner_dm_steps(user_id,operation,expires_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET operation=excluded.operation,expires_at=excluded.expires_at").bind(actor,op,Date.now()+600000).run();return op==="sanctions"?"🛡 УПРАВЛЕНИЕ САНКЦИЯМИ\\nОтправь: бан peer_id username причина\\nИли: кик peer_id username причина\\nМут: мут peer_id username минуты причина\\nРазбан: разбан peer_id username":op==="role"?"🎖 ВЫДАЧА РОЛИ\\nОтправь: peer_id username уровень (1–10).":op==="balance"?"💰 ИЗМЕНЕНИЕ БАЛАНСА\\nОтправь: username сумма.": "✨ ИЗМЕНЕНИЕ ОПЫТА\\nОтправь: username XP.";}}
+ let step=await env.NOVA_DB.prepare("SELECT operation,expires_at FROM nova_owner_dm_steps WHERE user_id=?").bind(actor).first();
+ if(step&&Number(step.expires_at)>Date.now()&&!raw.startsWith("/")){await env.NOVA_DB.prepare("DELETE FROM nova_owner_dm_steps WHERE user_id=?").bind(actor).run();const p=raw.split(/\\s+/u);if(step.operation==="sanctions"){const action=(p.shift()||"").toLowerCase(),map={бан:"админбан",кик:"админкик",мут:"админмут",разбан:"админразбан"};raw=map[action]?"/"+map[action]+" "+p.join(" "):"/админпомощь";}else if(step.operation==="role")raw="/админроль "+raw;else if(step.operation==="balance")raw="/админбаланс "+raw;else if(step.operation==="xp")raw="/админопыт "+raw;}
+ const m=raw.match(/^\\/(админчаты|админпомощь|админбан|админкик|админмут|админразбан|админроль|админбаланс|админопыт)(?:\\s+([\\s\\S]+))?$/iu);
  if(!m)return null;
  const cmd=m[1].toLowerCase(),arg=(m[2]||"").trim();
  if(cmd==="админпомощь")return "✦ NOVA · ПАНЕЛЬ ВЛАДЕЛЬЦА\n/админчаты — список подключённых бесед\n/админбан peer_id user_id причина\n/админкик peer_id user_id причина\n/админмут peer_id user_id минуты причина\n/админразбан peer_id user_id\n/админроль peer_id user_id уровень(1–10)\n/админбаланс user_id сумма\n/админопыт user_id XP\n\npeer_id беседы можно узнать командой /id внутри неё. Все действия выполняются от имени бота; он должен иметь права администратора в выбранной беседе.";
