@@ -87,7 +87,7 @@ export async function processModeration(env,platform,token,message){
    if(command==="getwarn"&&!targetId)return "Укажи ID или ответь на сообщение: /getwarn ID."; 
    const user=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(target)).first();
    const rows=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at FROM nova_warnings WHERE platform=? AND chat_id=? AND user_id=? "+(command==="getwarn"?"AND created_at>=datetime('now','-30 days') ":"")+"ORDER BY created_at DESC LIMIT 30").bind(platform,String(chatId),String(target)).all();
-   const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"")+" · ID "+target;
+   const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"");
    return (command==="getwarn"?"🛡 Активные предупреждения ":"📜 История предупреждений ")+label+" · "+(rows.results||[]).length+"\n"+((rows.results||[]).map((x,i)=>(i+1)+". "+x.reason+" · модератор "+x.moderator_id+" · "+x.created_at).join("\n")||"Записей нет.");
   }
   if(command==="warnlist"){
@@ -108,7 +108,7 @@ export async function processModeration(env,platform,token,message){
     :command==="logadmin"
     ?await env.NOVA_DB.prepare("SELECT a.action,a.details,a.created_at,a.actor_id,a.target_id,actor.username AS actor_username,actor.display_name AS actor_name,target.username AS target_username,target.display_name AS target_name FROM nova_audit_logs a LEFT JOIN nova_users actor ON actor.platform=a.platform AND actor.user_id=a.actor_id LEFT JOIN nova_users target ON target.platform=a.platform AND target.user_id=a.target_id WHERE a.platform=? AND a.action LIKE 'moderation.%' AND (a.chat_id=? OR (a.chat_id IS NULL AND a.details LIKE ?)) ORDER BY a.id DESC LIMIT 30").bind(platform,String(chatId),"%Чат "+String(chatId)+" ·%").all()
     :await env.NOVA_DB.prepare("SELECT a.action,a.details,a.created_at,a.actor_id,a.target_id,actor.username AS actor_username,actor.display_name AS actor_name,target.username AS target_username,target.display_name AS target_name FROM nova_audit_logs a LEFT JOIN nova_users actor ON actor.platform=a.platform AND actor.user_id=a.actor_id LEFT JOIN nova_users target ON target.platform=a.platform AND target.user_id=a.target_id WHERE a.platform=? AND a.action IN (?,?) AND (a.chat_id=? OR (a.chat_id IS NULL AND a.details LIKE ?)) ORDER BY a.id DESC LIMIT 30").bind(platform,command==="logkick"?"moderation.kick":command==="logban"?"moderation.ban":command==="mutelogs"?"moderation.mute":"moderation.invite",command==="logban"?"moderation.auto_ban":command==="mutelogs"?"moderation.auto_mute":"",String(chatId),"%Чат "+String(chatId)+" ·%").all();
-   const label=(name,username,id)=>id?(name||"Участник")+(username?" (@"+username+")":"")+" [ID "+id+"]":null;
+   const label=(name,username,id)=>id?(name||"Участник")+(username?" (@"+username+")":"")":null;
    return "📜 ЖУРНАЛ "+({userlogs:"УЧАСТНИКА",logadmin:"АДМИНИСТРАЦИИ",logkick:"КИКОВ",logban:"БЛОКИРОВОК",mutelogs:"МУТОВ",invlogs:"ПРИГЛАШЕНИЙ"}[command])+"\n"+((rows.results||[]).map(x=>x.created_at+" · "+x.action+"\n"+(x.actor_id?"Модератор: "+label(x.actor_name,x.actor_username,x.actor_id)+"\nУчастник: "+label(x.target_name,x.target_username,x.target_id)+(x.details.includes(" · причина:")?"\n│ 📝 Причина: "+x.details.slice(x.details.indexOf(" · причина:")+11):"\n│ 📝 Причина: не указана"):""+x.details)).join("\n")||"Записей в журнале NOVA пока нет.");
   }
   if(command==="getban"){
@@ -116,10 +116,10 @@ export async function processModeration(env,platform,token,message){
 
    const user=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(target)).first();
    const row=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at FROM nova_chat_sanctions WHERE platform=? AND chat_id=? AND user_id=? AND kind='ban' AND active=1 AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP) ORDER BY id DESC LIMIT 1").bind(platform,String(chatId),String(target)).first();
-   const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"")+" · ID "+target;
+   const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"");
    if(!row)return "В локальном журнале NOVA активный бан не найден для "+label+". Это не исключает блокировку, сделанную вне NOVA.";
    const moderator=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(row.moderator_id)).first();
-   return "⛔ Активная блокировка\nУчастник: "+label+"\nПричина: "+row.reason+"\nМодератор: "+(moderator?.display_name||"Участник")+(moderator?.username?" · @"+moderator.username:"")+" · ID "+row.moderator_id+"\nДата: "+row.created_at;
+   return "⛔ Активная блокировка\nУчастник: "+label+"\nПричина: "+row.reason+"\nМодератор: "+(moderator?.display_name||"Участник")+(moderator?.username?" · @"+moderator.username:"")+"\nДата: "+row.created_at;
   }
   if(command==="lists"){
  
@@ -128,7 +128,7 @@ export async function processModeration(env,platform,token,message){
      env.NOVA_DB.prepare("SELECT s.user_id,s.reason,s.expires_at,u.username,u.display_name FROM nova_chat_sanctions s LEFT JOIN nova_users u ON u.platform=s.platform AND u.user_id=s.user_id WHERE s.platform=? AND s.chat_id=? AND s.kind='mute' AND s.active=1 AND (s.expires_at IS NULL OR s.expires_at>CURRENT_TIMESTAMP) ORDER BY s.id DESC LIMIT 15").bind(platform,String(chatId)).all(),
      env.NOVA_DB.prepare("SELECT w.user_id,COUNT(*) AS total,u.username,u.display_name FROM nova_warnings w LEFT JOIN nova_users u ON u.platform=w.platform AND u.user_id=w.user_id WHERE w.platform=? AND w.chat_id=? AND w.created_at>=datetime('now','-30 days') GROUP BY w.user_id,u.username,u.display_name ORDER BY total DESC LIMIT 15").bind(platform,String(chatId)).all()
     ]);
-    const person=x=>(x.display_name||"Участник")+(x.username?" (@"+x.username+")":"")+" [ID "+x.user_id+"]";
+    const person=x=>(x.display_name||"Участник")+(x.username?" (@"+x.username+")":"");
     const section=(title,rows,warning=false)=>title+"\n"+((rows||[]).map(x=>person(x)+(warning?" — "+x.total+" предупрежд.":" — "+x.reason+(x.expires_at?" · до "+x.expires_at:""))).join("\n")||"Пусто");
     return "📋 СВОДКА МОДЕРАЦИИ\n"+section("⛔ БАНЫ",bans.results)+"\n\n"+section("🔇 МУТЫ",mutes.results)+"\n\n"+section("⚠️ ПРЕДУПРЕЖДЕНИЯ ЗА 30 ДНЕЙ",warns.results,true);
    }
@@ -137,10 +137,10 @@ export async function processModeration(env,platform,token,message){
  
     const user=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(target)).first();
     const row=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at,expires_at FROM nova_chat_sanctions WHERE platform=? AND chat_id=? AND user_id=? AND kind='mute' AND active=1 AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP) ORDER BY id DESC LIMIT 1").bind(platform,String(chatId),String(target)).first();
-    const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"")+" · ID "+target;
+    const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"");
     if(!row)return "В локальном журнале NOVA активный мут не найден для "+label+". Это не исключает ограничение, выданное вне NOVA.";
     const moderator=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(row.moderator_id)).first();
-    return "🔇 Активный мут\nУчастник: "+label+"\nПричина: "+row.reason+"\nМодератор: "+(moderator?.display_name||"Участник")+(moderator?.username?" · @"+moderator.username:"")+" · ID "+row.moderator_id+"\nВыдан: "+row.created_at+"\nДо: "+(row.expires_at||"без срока");
+    return "🔇 Активный мут\nУчастник: "+label+"\nПричина: "+row.reason+"\nМодератор: "+(moderator?.display_name||"Участник")+(moderator?.username?" · @"+moderator.username:"")+"\nВыдан: "+row.created_at+"\nДо: "+(row.expires_at||"без срока");
    }
    if(command==="banlist"||command==="mutelist"){
    const kind=command==="banlist"?"ban":"mute";
@@ -171,11 +171,11 @@ export async function processModeration(env,platform,token,message){
     if(!parts.length)return "Укажи часть ника: /getbynick текст.";
     const q="%"+parts.join(" ").slice(0,40)+"%";
     const rows=await env.NOVA_DB.prepare("SELECT user_id,game_nick,display_name FROM nova_users WHERE platform=? AND game_nick LIKE ? ORDER BY game_nick LIMIT 20").bind(platform,q).all();
-    return "🔎 Поиск по нику\n"+((rows.results||[]).map(x=>(x.game_nick||"—")+" · ID "+x.user_id+(x.display_name?" · "+x.display_name:"")).join("\n")||"Совпадений нет.");
+    return "🔎 Поиск по нику\n"+((rows.results||[]).map(x=>(x.game_nick||"—")+(x.display_name?" · "+x.display_name:"")).join("\n")||"Совпадений нет.");
    }
    const has=command==="nlist";
    const rows=await env.NOVA_DB.prepare("SELECT user_id,game_nick FROM nova_users WHERE platform=? AND "+(has?"game_nick IS NOT NULL AND trim(game_nick)<>''":"(game_nick IS NULL OR trim(game_nick)='')")+" ORDER BY user_id LIMIT 50").bind(platform).all();
-   return (has?"📋 СПИСОК НИКОВ":"👤 УЧАСТНИКИ БЕЗ НИКОВ")+"\n"+((rows.results||[]).map(x=>(x.game_nick||"—")+" · ID "+x.user_id).join("\n")||"Список пуст.");
+   return (has?"📋 СПИСОК НИКОВ":"👤 УЧАСТНИКИ БЕЗ НИКОВ")+"\n"+((rows.results||[]).map(x=>(x.game_nick||"—")+(x.display_name?" · "+x.display_name:"")).join("\n")||"Список пуст.");
   }
   if(command==="setnick"||command==="removenick"){
    if(!targetId)return "Ответь на сообщение участника или укажи ID: /setnick ID Новый_Ник.";
@@ -207,7 +207,7 @@ export async function processModeration(env,platform,token,message){
    const actorMember=platform==="telegram"?await apiTelegram(token,"getChatMember",{chat_id:chatId,user_id:actorId}):(await apiVk(token,"messages.getConversationMembers",{peer_id:chatId})).items?.find(x=>String(x.member_id)===String(actorId));
    const actorRank=Math.max(novaRank,platform==="telegram"?(actorMember.status==="creator"?10:3):(actorMember?.is_owner?10:3));
    const current=await env.NOVA_DB.prepare("SELECT role,rank FROM nova_chat_roles WHERE platform=? AND chat_id=? AND user_id=?").bind(platform,String(chatId),String(targetId)).first();
-   if(command==="role")return "✦ Роль ID "+targetId+": "+(current?.role||"Участник")+" · уровень "+Number(current?.rank||0)+".";
+   if(command==="role")return  "✦ Роль пользователя: "+(current?.role||"Участник")+" · уровень "+Number(current?.rank||0)+".";
    const desired=({addmoder:{role:"Модератор",rank:2},addsenmoder:{role:"Старший модератор",rank:4},addadmin:{role:"Администратор",rank:5},addsenadmin:{role:"Старший администратор",rank:7},addzsa:{role:"Зам. спец. администратора",rank:8}})[command];
    if(current&&Number(current.rank)>=actorRank)return "⛔ Нельзя изменить роль участника с равным или более высоким уровнем.";
    if(command==="removerole"){
@@ -280,7 +280,7 @@ export async function processModeration(env,platform,token,message){
   if(command==="staff"){
 
    const roles=await env.NOVA_DB.prepare("SELECT r.user_id,r.role,u.username,u.display_name FROM nova_chat_roles r LEFT JOIN nova_users u ON u.platform=r.platform AND u.user_id=r.user_id WHERE r.platform=? AND r.chat_id=? ORDER BY r.rank DESC").bind(platform,String(chatId)).all();
-   const format=(id,name,role)=>"ID "+id+" · "+(name||"Участник")+(role?" · "+role:"");
+   const format=(id,name,role)=>(name||"Участник")+(role?" · "+role:"");
    if(platform==="telegram"){const rows=await apiTelegram(token,"getChatAdministrators",{chat_id:chatId});return "✦ АДМИНИСТРАТОРЫ БЕСЕДЫ\n"+(rows||[]).map(x=>format(x.user.id,[x.user.first_name,x.user.last_name].filter(Boolean).join(" ")+(x.user.username?" · @"+x.user.username:""),x.status)).join("\n")+"\n\n✦ РОЛИ NOVA\n"+((roles.results||[]).map(x=>format(x.user_id,(x.display_name||"")+(x.username?" · @"+x.username:""),x.role)).join("\n")||"Назначенных ролей нет.");}
    const rows=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});const profiles=new Map((rows.profiles||[]).map(x=>[String(x.id),[x.first_name,x.last_name].filter(Boolean).join(" ")+(x.screen_name?" · @"+x.screen_name:"")]));return "✦ АДМИНИСТРАТОРЫ БЕСЕДЫ\n"+(rows.items||[]).filter(x=>x.is_admin||x.is_owner).map(x=>format(x.member_id,profiles.get(String(x.member_id)),x.is_owner?"владелец":"администратор")).join("\n")+"\n\n✦ РОЛИ NOVA\n"+((roles.results||[]).map(x=>format(x.user_id,(x.display_name||"")+(x.username?" · @"+x.username:""),x.role)).join("\n")||"Назначенных ролей нет.");
   }
@@ -291,7 +291,7 @@ export async function processModeration(env,platform,token,message){
   await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_users (platform TEXT NOT NULL,user_id TEXT NOT NULL,username TEXT,display_name TEXT,status TEXT NOT NULL DEFAULT 'active',first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,last_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,message_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(platform,user_id))").run();
   const user=await env.NOVA_DB.prepare("SELECT username,display_name FROM nova_users WHERE platform=? AND user_id=?").bind(platform,String(who)).first();
   const rows=await env.NOVA_DB.prepare("SELECT reason,moderator_id,created_at FROM nova_warnings WHERE platform=? AND chat_id=? AND user_id=? AND created_at>=datetime('now','-30 days') ORDER BY created_at DESC LIMIT 10").bind(platform,String(chatId),String(who)).all();
-  const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"")+" · ID "+who;
+  const label=(user?.display_name||"Участник")+(user?.username?" · @"+user.username:"");
   return "✦ Предупреждения пользователя "+label+"\n"+((rows.results||[]).map((x,i)=>(i+1)+". "+x.reason+" · модератор "+x.moderator_id+" · "+x.created_at).join("\n")||"Предупреждений нет.");
  }
  if(command==="unwarn"){if(!targetId)return "Укажи ID участника: /unwarn ID.";await env.NOVA_DB.prepare("CREATE TABLE IF NOT EXISTS nova_warnings (platform TEXT NOT NULL,chat_id TEXT NOT NULL,user_id TEXT NOT NULL,moderator_id TEXT NOT NULL,reason TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();const latest=await env.NOVA_DB.prepare("SELECT rowid FROM nova_warnings WHERE platform=? AND chat_id=? AND user_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1").bind(platform,String(chatId),String(targetId)).first();if(!latest)return "У участника "+targetId+" нет предупреждений для снятия.";await env.NOVA_DB.prepare("DELETE FROM nova_warnings WHERE rowid=?").bind(latest.rowid).run();await auditModeration(env,"unwarn",platform,chatId,actorId,targetId,"Снято последнее предупреждение");return "✅ Последнее предупреждение участника "+targetId+" снято.";}
