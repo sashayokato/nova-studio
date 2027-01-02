@@ -35,6 +35,7 @@ export async function processChatProtection(env,platform,token,message){
  if(platform==="vk"&&Number(chatId)<2000000000)return null;
  try{
   await ensure(env);
+  try{const ownerBan=await env.NOVA_DB.prepare("SELECT owner_blocked FROM nova_managed_chats WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first();if(Number(ownerBan?.owner_blocked||0)===1)return "blocked";}catch{}
   const settings=await env.NOVA_DB.prepare("SELECT links_enabled,flood_enabled,flood_limit,banned_words,quiet_enabled FROM nova_chat_guard_settings WHERE platform=? AND chat_id=?").bind(platform,String(chatId)).first();
   if(settings?.quiet_enabled===1){
    let exempt=false;
