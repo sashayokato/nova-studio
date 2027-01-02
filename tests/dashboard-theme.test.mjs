@@ -467,19 +467,19 @@ test("overview keeps useful clock widgets and moves server controls off the home
 });
 
 
-test("Cloudflare VK bot uses the original NOVA keyboard menu hierarchy", async () => {
+test("Cloudflare VK bot keeps command guides without sending reply keyboards", async () => {
   const menu = await readFile(new URL("../standalone-dashboard/functions/lib/bot-menu.js", import.meta.url), "utf8");
   const webhook = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
   for (const name of ["main:", "room:", "profile:", "chat:", "moderation:", "team:", "reports:", "family:", "money:", "bank:", "sanctions:", "roles:", "business:", "games:", "guesses:", "guide:", "logs:"]) assert.match(menu, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(menu, /type:"callback"/);
-  assert.match(webhook, /keyboard\(menuName,true\)/);
+  assert.doesNotMatch(webhook, /params\.keyboard/);
   assert.match(webhook, /guide\(raw/);
 });
 
-test("Telegram webhook restores source inline menus and handles callback game rounds", async () => {
+test("Telegram webhook uses command-only replies and keeps callback compatibility", async () => {
   const webhook = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
   for (const action of ["profile", "balance", "daily", "games", "top", "help", "rules", "warnings"]) assert.ok(webhook.includes('"' + action + '"'));
-  assert.match(webhook, /inline_keyboard/);
+  assert.doesNotMatch(webhook, /reply_markup|inline_keyboard/);
   assert.match(webhook, /callback_query/);
   assert.match(webhook, /startGuessRound/);
   assert.match(webhook, /guessNumber/);
