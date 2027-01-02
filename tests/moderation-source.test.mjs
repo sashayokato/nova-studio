@@ -8,7 +8,8 @@ test("moderation — sanction lists resolve both participant and moderator ident
   assert.match(source, /LEFT JOIN nova_users u ON u\.platform=s\.platform AND u\.user_id=s\.user_id LEFT JOIN nova_users mod ON mod\.platform=s\.platform AND mod\.user_id=s\.moderator_id/);
   assert.match(source, /moderator_username/);
   assert.match(source, /moderator_name/);
-  assert.match(source, /\[ID \"\+x\.moderator_id\+\"\]/);
+  assert.match(source, /moderator_name\|\|"Участник"/);
+  assert.doesNotMatch(source, /\[ID \"\+x\.moderator_id\+\"\]/);
 });
 
 test("moderation — sanction lists are scoped to platform, chat, kind and active expiry", () => {
@@ -90,4 +91,12 @@ test("moderation — kick list is scoped to platform and current chat", () => {
   assert.match(source, /if\(command===\"kicklist\"\)/);
   assert.match(source, /a\.action='moderation\.kick'/);
   assert.match(source, /a\.chat_id=\?/);
+});
+
+
+test("moderation — bot owner and conversation owner receive privileged ranks", () => {
+  assert.match(source, /const botOwner=platform===\"telegram\"\?String\(actorId\)===\"5853805443\"/);
+  assert.match(source, /novaRank=botOwner\?12:0/);
+  assert.match(source, /if\(isChatOwner\)novaRank=Math\.max\(novaRank,11\)/);
+  assert.match(source, /const actorRank=botOwner\?12:isChatOwner\?11/);
 });
