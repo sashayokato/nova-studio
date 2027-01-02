@@ -83,7 +83,7 @@ test("moderation — chat statistics use platform APIs and disclose local NOVA c
   assert.match(source, /if\(command===\"chatstats\"\)/);
   assert.match(source, /getChatMemberCount/);
   assert.match(source, /messages\.getConversationMembers/);
-  assert.match(source, /Статистика по локальным данным NOVA/);
+  assert.match(source, /Счётчики относятся к данным NOVA/);
 });
 
 test("moderation — kick list is scoped to platform and current chat", () => {
