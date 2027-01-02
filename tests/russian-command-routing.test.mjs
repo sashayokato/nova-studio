@@ -32,10 +32,12 @@ test("Telegram and VK reject typed English commands but retain Russian activatio
   const telegram = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/telegram.js", import.meta.url), "utf8");
   const vk = await readFile(new URL("../standalone-dashboard/functions/api/webhooks/vk.js", import.meta.url), "utf8");
   assert.match(telegram, /const englishCommand=/);
-  assert.match(telegram, /РУССКИЕ КОМАНДЫ/);\n  assert.match(telegram, /commands.html/);
+  assert.match(telegram, /РУССКИЕ КОМАНДЫ/);
+  assert.match(telegram, /commands.html/);
   assert.doesNotMatch(telegram, /commands_en|languageKeyboard/);
   assert.match(vk, /const englishCommand=/);
-  assert.match(vk, /РУССКИЕ КОМАНДЫ/);\n  assert.match(vk, /commands.html/);
+  assert.match(vk, /РУССКИЕ КОМАНДЫ/);
+  assert.match(vk, /commands.html/);
   assert.match(vk, /String\(message\?\.text\|\|""\)\.trim\(\)/);
   assert.doesNotMatch(vk, /languageKeyboard/);
 });
@@ -57,5 +59,6 @@ test("coin transfers resolve Telegram and VK @usernames from chat membership", a
   assert.match(source, /const resolveChatUserId=/);
   assert.match(source, /lower\(username\)=\?/);
   assert.match(source, /Формат: \/перевод @username сумма/);
-  assert.match(source, /shop:"магазин"/);\n  assert.match(source, /arg\?await resolveChatUserId/);
+  assert.match(source, /shop:"магазин"/);
+  assert.match(source, /arg\?await resolveChatUserId/);
 });
