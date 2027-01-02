@@ -270,12 +270,12 @@ export async function processModeration(env,platform,token,message){
    if(platform==="telegram"){
     const admins=await apiTelegram(token,"getChatAdministrators",{chat_id:chatId});
     const names=(admins||[]).filter(x=>!x.user?.is_bot).map(x=>{const u=x.user||{};return (u.username?"@"+u.username:[u.first_name,u.last_name].filter(Boolean).join(" "))+" · ID "+u.id;});
-    return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nУведомление сформировано по запросу участника ID "+actorId+".";
+    return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nСписок администраторов выведен по запросу участника ID "+actorId+".";
    }
    const members=await apiVk(token,"messages.getConversationMembers",{peer_id:chatId});
    const profiles=new Map((members.profiles||[]).map(x=>[String(x.id),x]));
    const names=(members.items||[]).filter(x=>(x.is_admin||x.is_owner)&&Number(x.member_id)>0).map(x=>{const p=profiles.get(String(x.member_id))||{};const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||"Администратор";return (p.screen_name?"@"+p.screen_name:name)+" · ID "+x.member_id;});
-   return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nУведомление сформировано по запросу участника ID "+actorId+".";
+   return "✦ ВЫЗОВ АДМИНИСТРАТОРОВ\n"+(names.join("\n")||"В беседе не найдены администраторы.")+"\n\nСписок администраторов выведен по запросу участника ID "+actorId+".";
   }
   if(command==="staff"){
 
